@@ -87,3 +87,18 @@ export const getHasPlus = (): boolean | null => {
 export const setHasPlus = (hasPlus: boolean): void => {
   localStorage.setItem(HAS_PLUS_STORAGE_KEY, String(hasPlus));
 };
+
+const AUTO_CHATS_STORAGE_KEY = "sniffies-auto-chats";
+
+export const getAutoChats = (): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(AUTO_CHATS_STORAGE_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((text) => typeof text === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+export const setAutoChats = (chats: string[]): void => {
+  localStorage.setItem(AUTO_CHATS_STORAGE_KEY, JSON.stringify(chats));
+};

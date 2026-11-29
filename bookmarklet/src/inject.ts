@@ -7,6 +7,7 @@ import {
   getProfileBorderOpen,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
+  installAutoChats,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installProfileBorderRedirect,
@@ -78,6 +79,7 @@ const main = () => {
   );
   installHidePhotoMenuButtons(isPhotosEnabled);
   installReadReceipt(() => premiumEnabled && premiumFlags.readReceipts);
+  installAutoChats();
 
   // Takes effect the next time the filter menu is opened. The other profile filters need to hook
   // the page's network requests from the start, which a bookmarklet can't.

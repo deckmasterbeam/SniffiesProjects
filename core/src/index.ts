@@ -1,3 +1,4 @@
+export { installAutoChats } from "@core/auto-chat-hook.js";
 export { countDistinctBlockedBotsLast24h, recordBlockedBotIds } from "@core/blocked-bot-log.js";
 export type { BlockedBotDailyLog } from "@core/blocked-bot-log.js";
 export { BOT_BLOCK_CSS, BOT_BLOCK_HTML, wireBotBlockForm } from "@core/bot-block-ui.js";
@@ -121,7 +122,9 @@ export type {
 export * from "@core/sniffies-api.js";
 export {
   APP_SCREEN_SELECTOR,
+  CHAT_COMPOSER_SELECTOR,
   CHAT_MESSAGE_CONTAINER_SELECTOR,
+  CHAT_TEXTAREA_SELECTOR,
   CITIES_INPUT_SELECTOR,
   CONNECTED_NOW_FILTER_LABEL_SELECTOR,
   ENDOWMENT_FILTER_LABEL_SELECTOR,

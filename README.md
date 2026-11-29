@@ -20,6 +20,10 @@ Click profiles outside the free radius to view them without hitting the paywall.
 
 Hide photos you've sent in conversations.
 
+### Auto chats
+
+A row of saved messages above the chat input. Tap `+` to save a message, tap a message to fill the chat input with it (you still press Send), and tap `×` to remove it. Saved in the browser's storage for sniffies.com.
+
 ### Profile online notification service
 
 _(In progress)_ — Favorite profiles and receive an SMS when they come online.

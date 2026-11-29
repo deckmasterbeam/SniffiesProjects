@@ -1,4 +1,5 @@
 import {
+  installAutoChats,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installReadReceipt,
@@ -17,6 +18,7 @@ import {
   );
   installHidePhotoMenuButtons(isEnabled);
   installReadReceipt(() => readReceiptsEnabled);
+  installAutoChats();
 
   window.addEventListener("message", (event) => {
     if (event.source !== window) {

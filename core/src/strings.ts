@@ -70,6 +70,12 @@ export const STRINGS = {
   readReceipt: {
     seen: "Seen",
   },
+  autoChat: {
+    add: "Add auto chat",
+    addPrompt: "New auto chat message",
+    remove: (text: string): string => `Remove auto chat: ${text}`,
+    removeConfirm: (text: string): string => `Remove auto chat "${text}"?`,
+  },
   filterMenu: {
     gender: "Gender",
     man: "Man",

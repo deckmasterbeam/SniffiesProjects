@@ -11,6 +11,7 @@ import {
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
   hasCapturedCoords,
+  installAutoChats,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installLocationOverrideController,
@@ -100,6 +101,7 @@ function installHooks(): HookState {
   refreshBlockedBotsIfStale(reportState);
   installSelectionLimitOverride(getProfileFiltersEnabled);
   installPlusHook(setHasPlus);
+  installAutoChats();
 
   // Each premium hook is live only while the master switch and its own switch are both on.
   const isPhotosEnabled = (): boolean => premium.enabled && premium.flags.photos;

@@ -91,6 +91,14 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     description: "The account's own map marker. Its element id is the user id the bookmarklet logs",
     source: "core/src/own-id-dom.ts",
   },
+  CHAT_COMPOSER_SELECTOR: {
+    description: "The chat input row. Our auto chat row mounts just above it",
+    source: "core/src/auto-chat-hook.ts",
+  },
+  CHAT_TEXTAREA_SELECTOR: {
+    description: "The message textarea in the chat input row. Tapping an auto chat fills it",
+    source: "core/src/auto-chat-hook.ts",
+  },
 };
 
 export interface SelectorContractEntry {
