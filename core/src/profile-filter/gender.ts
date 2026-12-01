@@ -1,5 +1,5 @@
 import { type ProfileFilterRule } from "@core/profile-filter/matcher.js";
-import { type FilterableProfile, type SniffiesGender } from "@core/sniffies-api.js";
+import { type FilterableProfile } from "@core/sniffies-api.js";
 
 export const GENDERS = ["man", "woman", "nonbinary", "undefined"] as const;
 export type Gender = (typeof GENDERS)[number];
@@ -21,18 +21,12 @@ export const parseGenderFilter = (value: unknown): GenderFilter => {
 export const allowedGenders = (filter: GenderFilter): readonly Gender[] =>
   filter.enabled ? filter.genders : GENDERS;
 
-const WIRE_GENDERS: Partial<Record<Exclude<SniffiesGender, null>, Gender>> = {
-  man: "man",
-  woman: "woman",
-  nonbinary: "nonbinary",
-};
-
 export const profileGender = (profile: FilterableProfile): Gender | null => {
   if (!profile.data) {
     return null;
   }
   const raw = profile.data.profile?.extended?.sexuality?.gender;
-  return (raw && WIRE_GENDERS[raw]) || "undefined";
+  return GENDERS.find((gender) => gender === raw) ?? "undefined";
 };
 
 export const genderRule = (getFilter: () => GenderFilter): ProfileFilterRule => ({

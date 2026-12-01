@@ -20,6 +20,10 @@ Click profiles outside the free radius to view them without hitting the paywall.
 
 Hide photos you've sent in conversations.
 
+### Auto chats
+
+A row of saved messages that appear above the chat input. Tap `+` to save a new message. Tap a message to fill the chat input with that text. These saved messages are saved in the browser's storage.
+
 ### Profile online notification service
 
 _(In progress)_ — Favorite profiles and receive an SMS when they come online.

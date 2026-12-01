@@ -1,6 +1,10 @@
 import PANEL_HTML from "@bookmarklet/panel.html";
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
+  getAutoChatsEnabled,
+  getAutoChatsSectionOpen,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
@@ -20,17 +24,21 @@ import {
   PREMIUM_FEATURES_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
   setProfileBorderOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
+  syncAutoChats,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
   watchOwnIdInDom,
+  wireAutoChatsForm,
   wirePremiumFeaturesForm,
   wireProfileFiltersForm,
   wireUpdateBanner,
@@ -78,6 +86,7 @@ const main = () => {
   );
   installHidePhotoMenuButtons(isPhotosEnabled);
   installReadReceipt(() => premiumEnabled && premiumFlags.readReceipts);
+  syncAutoChats(getAutoChatsEnabled());
 
   // Takes effect the next time the filter menu is opened. The other profile filters need to hook
   // the page's network requests from the start, which a bookmarklet can't.
@@ -88,6 +97,10 @@ const main = () => {
   const shellStyle = document.createElement("style");
   shellStyle.textContent = PANEL_CSS;
   document.head.appendChild(shellStyle);
+
+  const autoChatsStyle = document.createElement("style");
+  autoChatsStyle.textContent = AUTO_CHATS_CSS;
+  document.head.appendChild(autoChatsStyle);
 
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
@@ -157,6 +170,18 @@ const main = () => {
     },
     initialOpen: getPremiumSectionOpen(),
     onToggle: setPremiumSectionOpen,
+  });
+
+  const autoChatsRoot = panel.querySelector<HTMLElement>("#snp-auto-chats-root")!;
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: getAutoChatsEnabled(),
+    onToggleEnabled: (enabled) => {
+      setAutoChatsEnabled(enabled);
+      syncAutoChats(enabled);
+    },
+    initialOpen: getAutoChatsSectionOpen(),
+    onToggle: setAutoChatsSectionOpen,
   });
 
   const profileFiltersRoot = panel.querySelector<HTMLElement>("#snp-profile-filters-root")!;

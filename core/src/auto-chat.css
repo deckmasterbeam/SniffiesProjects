@@ -1,0 +1,64 @@
+.snp-auto-chats {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The profile view has a chat input too. Only show the row inside a conversation. */
+.snp-auto-chats:has(+ :not([data-context="chatHistory"])) {
+  display: none;
+}
+
+.snp-auto-chat,
+.snp-auto-chat-add {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 9999px;
+}
+
+.snp-auto-chat {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 30, 53, 0.48);
+}
+
+.snp-auto-chats button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: Roboto, RedactionSquare, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.snp-auto-chats .snp-auto-chat-add {
+  justify-content: center;
+  width: 36px;
+  background: rgb(75, 132, 230);
+  font-size: 20px;
+}
+
+.snp-auto-chats .snp-auto-chat-fill {
+  max-width: 200px;
+  height: 100%;
+  padding-left: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.snp-auto-chats .snp-auto-chat-remove {
+  height: 100%;
+  padding: 0 12px 0 8px;
+  color: rgb(118, 142, 184);
+  font-size: 16px;
+}

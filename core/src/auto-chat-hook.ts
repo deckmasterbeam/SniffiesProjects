@@ -1,0 +1,151 @@
+import RAW_CSS from "@core/auto-chat.css";
+import { getAutoChats, setAutoChats } from "@core/local-storage.js";
+import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
+import { STRINGS } from "@core/strings.js";
+
+const BAR_CLASS = "snp-auto-chats";
+
+const makeButton = (className: string, text: string, onClick: () => void): HTMLButtonElement => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
+};
+
+const fillChatField = (composer: Element, text: string): void => {
+  const field = composer.querySelector<HTMLTextAreaElement>(CHAT_TEXTAREA_SELECTOR);
+  if (!field) {
+    return;
+  }
+  field.value = text;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.focus();
+};
+
+const renderBar = (bar: HTMLElement, composer: Element): void => {
+  const save = (next: string[]): void => {
+    setAutoChats(next);
+    renderBar(bar, composer);
+  };
+
+  const add = makeButton("snp-auto-chat-add", "+", () => {
+    const text = window.prompt(STRINGS.autoChat.addPrompt)?.trim();
+    const saved = getAutoChats();
+    if (text && !saved.includes(text)) {
+      save([...saved, text]);
+    }
+  });
+  add.setAttribute("aria-label", STRINGS.autoChat.add);
+
+  const chips = getAutoChats().map((text) => {
+    const chip = document.createElement("span");
+    chip.className = "snp-auto-chat";
+    const remove = makeButton("snp-auto-chat-remove", "×", () => {
+      if (window.confirm(STRINGS.autoChat.removeConfirm(text))) {
+        save(getAutoChats().filter((saved) => saved !== text));
+      }
+    });
+    remove.setAttribute("aria-label", STRINGS.autoChat.remove(text));
+    chip.append(
+      makeButton("snp-auto-chat-fill", text, () => fillChatField(composer, text)),
+      remove,
+    );
+    return chip;
+  });
+
+  bar.replaceChildren(add, ...chips);
+};
+
+/** Pointer travel, in px, past which a press counts as a slide and not a click. */
+const DRAG_THRESHOLD = 5;
+
+/** Touch slides the row natively; a mouse needs this. */
+const enableMouseDrag = (bar: HTMLElement): void => {
+  let startX = 0;
+  let startScroll = 0;
+  let dragged = false;
+
+  bar.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+    startScroll = bar.scrollLeft;
+    dragged = false;
+  });
+  bar.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !(event.buttons & 1)) {
+      return;
+    }
+    const distance = event.clientX - startX;
+    if (!dragged && Math.abs(distance) > DRAG_THRESHOLD) {
+      dragged = true;
+      // Keeps the drag going when the pointer leaves the row.
+      bar.setPointerCapture(event.pointerId);
+    }
+    if (dragged) {
+      bar.scrollLeft = startScroll - distance;
+    }
+  });
+  // Releasing after a slide must not also tap the chip underneath.
+  bar.addEventListener(
+    "click",
+    (event) => {
+      if (dragged) {
+        event.stopPropagation();
+        dragged = false;
+      }
+    },
+    true,
+  );
+};
+
+/** Shows a row of saved messages above the chat field; tapping one fills the field with it. */
+export const installAutoChats = (): (() => void) => {
+  const style = document.createElement("style");
+  style.textContent = RAW_CSS;
+
+  const mount = (): void => {
+    for (const composer of document.querySelectorAll(CHAT_COMPOSER_SELECTOR)) {
+      if (composer.previousElementSibling?.classList.contains(BAR_CLASS)) {
+        continue;
+      }
+      const bar = document.createElement("div");
+      bar.className = BAR_CLASS;
+      renderBar(bar, composer);
+      enableMouseDrag(bar);
+      composer.before(bar);
+    }
+  };
+
+  const observer = new MutationObserver(mount);
+  const start = (): void => {
+    document.head.appendChild(style);
+    mount();
+    observer.observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) {
+    start();
+  } else {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  }
+  return () => {
+    document.removeEventListener("DOMContentLoaded", start);
+    observer.disconnect();
+    style.remove();
+    for (const bar of document.querySelectorAll(`.${BAR_CLASS}`)) {
+      bar.remove();
+    }
+  };
+};
+
+let uninstall: (() => void) | null = null;
+
+/** Shows or removes the row to match the Auto Chats setting; saved messages are kept either way. */
+export const syncAutoChats = (enabled: boolean): void => {
+  if (enabled && !uninstall) {
+    uninstall = installAutoChats();
+  } else if (!enabled && uninstall) {
+    uninstall();
+    uninstall = null;
+  }
+};

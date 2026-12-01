@@ -87,9 +87,22 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
       "Sniffies' own Seen marker in a message row (paid accounts). The read-receipt hook skips drawing its own when present",
     source: "core/src/read-receipt-hook.ts",
   },
+  READ_RECEIPT_PROMPT_SELECTOR: {
+    description:
+      "Sniffies upgrade-to-see-read-receipts row in a chat (free accounts). The read-receipt hook hides it",
+    source: "core/src/read-receipt-hook.ts",
+  },
   OWN_MARKER_SELECTOR: {
     description: "The account's own map marker. Its element id is the user id the bookmarklet logs",
     source: "core/src/own-id-dom.ts",
+  },
+  CHAT_COMPOSER_SELECTOR: {
+    description: "The chat input row. Our auto chat row mounts just above it",
+    source: "core/src/auto-chat-hook.ts",
+  },
+  CHAT_TEXTAREA_SELECTOR: {
+    description: "The message textarea in the chat input row. Tapping an auto chat fills it",
+    source: "core/src/auto-chat-hook.ts",
   },
 };
 
