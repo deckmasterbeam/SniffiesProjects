@@ -87,6 +87,11 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
       "Sniffies' own Seen marker in a message row (paid accounts). The read-receipt hook skips drawing its own when present",
     source: "core/src/read-receipt-hook.ts",
   },
+  READ_RECEIPT_PROMPT_SELECTOR: {
+    description:
+      "Sniffies upgrade-to-see-read-receipts row in a chat (free accounts). The read-receipt hook hides it",
+    source: "core/src/read-receipt-hook.ts",
+  },
   OWN_MARKER_SELECTOR: {
     description: "The account's own map marker. Its element id is the user id the bookmarklet logs",
     source: "core/src/own-id-dom.ts",

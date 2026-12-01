@@ -22,7 +22,7 @@ Hide photos you've sent in conversations.
 
 ### Auto chats
 
-A row of saved messages above the chat input. Tap `+` to save a message, tap a message to fill the chat input with it (you still press Send), and tap `×` to remove it. Saved in the browser's storage for sniffies.com.
+A row of saved messages that appear above the chat input. Tap `+` to save a new message. Tap a message to fill the chat input with that text. These saved messages are saved in the browser's storage.
 
 ### Profile online notification service
 

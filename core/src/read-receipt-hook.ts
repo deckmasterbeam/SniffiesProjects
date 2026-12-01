@@ -1,6 +1,10 @@
 import { createLogger } from "@core/log.js";
 import { MESSAGES_PATH, isSniffiesApiHost, type MessagesPayload } from "@core/sniffies-api.js";
-import { CHAT_MESSAGE_CONTAINER_SELECTOR, READ_MARKER_SELECTOR } from "@core/sniffies-selectors.js";
+import {
+  CHAT_MESSAGE_CONTAINER_SELECTOR,
+  READ_MARKER_SELECTOR,
+  READ_RECEIPT_PROMPT_SELECTOR,
+} from "@core/sniffies-selectors.js";
 import { STRINGS } from "@core/strings.js";
 
 const log = createLogger("read-receipt");
@@ -39,6 +43,10 @@ const buildMarker = (container: Element): HTMLElement => {
 };
 
 const render = (seenId: string | null, enabled: boolean): void => {
+  for (const prompt of document.querySelectorAll<HTMLElement>(READ_RECEIPT_PROMPT_SELECTOR)) {
+    prompt.style.visibility = enabled ? "hidden" : "";
+    prompt.style.height = enabled ? "0" : "";
+  }
   // Drop our marker from anywhere but the current target (e.g. after switching chats).
   const target =
     enabled && seenId

@@ -1,17 +1,20 @@
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
   DEFAULT_GEO_OVERRIDE,
   DEFAULT_PROFILE_FILTERS,
+  getAutoChatsEnabled,
+  getAutoChatsSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
   hasCapturedCoords,
-  installAutoChats,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installLocationOverrideController,
@@ -26,14 +29,18 @@ import {
   PREMIUM_FEATURES_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
+  syncAutoChats,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
+  wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProfileFiltersForm,
@@ -101,7 +108,7 @@ function installHooks(): HookState {
   refreshBlockedBotsIfStale(reportState);
   installSelectionLimitOverride(getProfileFiltersEnabled);
   installPlusHook(setHasPlus);
-  installAutoChats();
+  syncAutoChats(getAutoChatsEnabled());
 
   // Each premium hook is live only while the master switch and its own switch are both on.
   const isPhotosEnabled = (): boolean => premium.enabled && premium.flags.photos;
@@ -162,6 +169,10 @@ export function mountUI(state: HookState | null): void {
   const profileFiltersStyle = document.createElement("style");
   profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
   document.head.appendChild(profileFiltersStyle);
+
+  const autoChatsStyle = document.createElement("style");
+  autoChatsStyle.textContent = AUTO_CHATS_CSS;
+  document.head.appendChild(autoChatsStyle);
 
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
@@ -238,6 +249,18 @@ export function mountUI(state: HookState | null): void {
 
   geoController?.subscribeChange((next) => {
     premiumFormHandle.setOverride(next);
+  });
+
+  const autoChatsRoot = panel.querySelector<HTMLElement>("#snp-auto-chats-root")!;
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: getAutoChatsEnabled(),
+    onToggleEnabled: (enabled) => {
+      setAutoChatsEnabled(enabled);
+      syncAutoChats(enabled);
+    },
+    initialOpen: getAutoChatsSectionOpen(),
+    onToggle: setAutoChatsSectionOpen,
   });
 
   const botBlockRoot = panel.querySelector<HTMLElement>("#snp-bot-block-root")!;

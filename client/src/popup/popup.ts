@@ -1,6 +1,8 @@
 import { DEBUG, FAVORITES_NOTIFICATIONS_ENABLED } from "@client/shared/env.js";
 import {
   getLocalSettings,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setBotBlockingEnabled,
   setBotBlockingSectionOpen,
   setFavoritesEnabled,
@@ -13,6 +15,8 @@ import {
   setProfileFiltersSectionOpen,
 } from "@client/shared/settings.js";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
@@ -26,6 +30,7 @@ import {
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
+  wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProfileFiltersForm,
@@ -47,6 +52,10 @@ document.head.appendChild(botBlockStyle);
 const profileFiltersStyle = document.createElement("style");
 profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
 document.head.appendChild(profileFiltersStyle);
+
+const autoChatsStyle = document.createElement("style");
+autoChatsStyle.textContent = AUTO_CHATS_CSS;
+document.head.appendChild(autoChatsStyle);
 
 const versionStyle = document.createElement("style");
 versionStyle.textContent = VERSION_BADGE_CSS;
@@ -100,6 +109,17 @@ const init = async (): Promise<void> => {
     initialOpen: settings.premiumSectionOpen,
     onToggle: (open) => {
       void setPremiumSectionOpen(open);
+    },
+  });
+
+  const autoChatsRoot = document.getElementById("snp-auto-chats-root")!;
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: settings.autoChatsEnabled,
+    onToggleEnabled: setAutoChatsEnabled,
+    initialOpen: settings.autoChatsSectionOpen,
+    onToggle: (open) => {
+      void setAutoChatsSectionOpen(open);
     },
   });
 

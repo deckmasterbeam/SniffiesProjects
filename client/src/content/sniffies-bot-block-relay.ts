@@ -24,6 +24,7 @@ const postState = (
   premiumFeaturesEnabled: boolean,
   boundaryEnabled: boolean,
   readReceiptsEnabled: boolean,
+  autoChatsEnabled: boolean,
 ): void => {
   window.postMessage(
     {
@@ -35,6 +36,7 @@ const postState = (
       premiumFeaturesEnabled,
       boundaryEnabled,
       readReceiptsEnabled,
+      autoChatsEnabled,
     },
     "*",
   );
@@ -52,7 +54,7 @@ const relay = (settings: ExtensionLocalSettings): void => {
 
   const effective = gateProfileFilters(stored, profileFiltersEnabled);
   appliedFilters ??= effective;
-  // What the next page load will apply; the hook reads it before its first request.
+  // What the next page load starts from, until this relay's message reaches the hook.
   saveFiltersMirror(effective, profileFiltersEnabled);
   postState(
     blockedBots,
@@ -62,6 +64,7 @@ const relay = (settings: ExtensionLocalSettings): void => {
     premiumFeaturesEnabled,
     settings.premiumFeaturesEnabled && settings.premiumFeatureFlags.boundary,
     settings.premiumFeaturesEnabled && settings.premiumFeatureFlags.readReceipts,
+    settings.autoChatsEnabled,
   );
 
   if (profileFiltersEnabled && !removeFiltersMenu) {
@@ -94,7 +97,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     !changes[SETTINGS_KEYS.profileFilters] &&
     !changes[SETTINGS_KEYS.profileFiltersEnabled] &&
     !changes[SETTINGS_KEYS.premiumFeaturesEnabled] &&
-    !changes[SETTINGS_KEYS.premiumFeatureFlags]
+    !changes[SETTINGS_KEYS.premiumFeatureFlags] &&
+    !changes[SETTINGS_KEYS.autoChatsEnabled]
   ) {
     return;
   }

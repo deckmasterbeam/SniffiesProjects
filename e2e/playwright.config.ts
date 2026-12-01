@@ -70,6 +70,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
+      // Installs the built userscript through a real Tampermonkey, see
+      // fixtures/tampermonkey.ts. Local only: skips without e2e/.tampermonkey.
+      name: "tampermonkey",
+      testDir: "./tests/tampermonkey",
+    },
+    {
       // Fixture-based bookmarklet tests — see fixtures/bookmarklet.ts. Same
       // fixture page as "userscript", but the script is injected after load.
       name: "bookmarklet",

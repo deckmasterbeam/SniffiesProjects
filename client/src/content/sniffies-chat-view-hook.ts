@@ -1,9 +1,9 @@
 import {
-  installAutoChats,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installReadReceipt,
   installSentPhotoHider,
+  syncAutoChats,
 } from "@sniffies-projects/core";
 
 (() => {
@@ -18,7 +18,6 @@ import {
   );
   installHidePhotoMenuButtons(isEnabled);
   installReadReceipt(() => readReceiptsEnabled);
-  installAutoChats();
 
   window.addEventListener("message", (event) => {
     if (event.source !== window) {
@@ -30,6 +29,7 @@ import {
     } else if (msg?.source === "sniffies-bot-block-relay") {
       enabled = msg.premiumFeaturesEnabled === true;
       readReceiptsEnabled = msg.readReceiptsEnabled === true;
+      syncAutoChats(msg.autoChatsEnabled === true);
     }
   });
 })();

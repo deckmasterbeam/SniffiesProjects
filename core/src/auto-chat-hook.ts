@@ -129,7 +129,23 @@ export const installAutoChats = (): (() => void) => {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   }
   return () => {
+    document.removeEventListener("DOMContentLoaded", start);
     observer.disconnect();
     style.remove();
+    for (const bar of document.querySelectorAll(`.${BAR_CLASS}`)) {
+      bar.remove();
+    }
   };
+};
+
+let uninstall: (() => void) | null = null;
+
+/** Shows or removes the row to match the Auto Chats setting; saved messages are kept either way. */
+export const syncAutoChats = (enabled: boolean): void => {
+  if (enabled && !uninstall) {
+    uninstall = installAutoChats();
+  } else if (!enabled && uninstall) {
+    uninstall();
+    uninstall = null;
+  }
 };

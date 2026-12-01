@@ -9,6 +9,11 @@
   -webkit-user-select: none;
 }
 
+/* The profile view has a chat input too. Only show the row inside a conversation. */
+.snp-auto-chats:has(+ :not([data-context="chatHistory"])) {
+  display: none;
+}
+
 .snp-auto-chat,
 .snp-auto-chat-add {
   box-sizing: border-box;

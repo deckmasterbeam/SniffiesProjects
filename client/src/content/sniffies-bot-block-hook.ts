@@ -10,6 +10,8 @@ import {
   type BotBlockState,
 } from "@sniffies-projects/core";
 
+const SETTINGS_WAIT_MS = 2000;
+
 (() => {
   const log = createLogger("bot-block");
 
@@ -18,6 +20,13 @@ import {
   let profileFilters = mirror.filters;
   let profileFiltersEnabled = mirror.enabled;
   let boundaryEnabled = false;
+
+  let markSettingsReady = (): void => {};
+  const settingsReady = new Promise<void>((resolve) => {
+    markSettingsReady = resolve;
+    // If the relay never answers, requests go out with the page's copy rather than hang.
+    setTimeout(resolve, SETTINGS_WAIT_MS);
+  });
 
   window.addEventListener("message", (event) => {
     if (event.source !== window) {
@@ -32,6 +41,7 @@ import {
     profileFilters = parseProfileFilters(msg.profileFilters);
     profileFiltersEnabled = msg.profileFiltersEnabled === true;
     boundaryEnabled = msg.boundaryEnabled === true;
+    markSettingsReady();
     log("state updated", {
       count: state.blockedIds.size,
       enabled: state.enabled,
@@ -58,6 +68,7 @@ import {
     () => boundaryEnabled,
     takeover.rewriteBody,
     takeover.disableSavedStats,
+    settingsReady,
   );
   log("profile-filter hook installed", result);
 

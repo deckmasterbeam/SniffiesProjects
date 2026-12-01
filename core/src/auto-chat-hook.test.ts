@@ -1,4 +1,4 @@
-import { installAutoChats } from "@core/auto-chat-hook.js";
+import { installAutoChats, syncAutoChats } from "@core/auto-chat-hook.js";
 import { getAutoChats, setAutoChats } from "@core/local-storage.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -84,6 +84,23 @@ describe("installAutoChats", () => {
     pointer("pointermove", 98); // a shaky click, not a slide
     fill.click();
     expect(field.value).toBe("hey");
+  });
+
+  it("takes the row away when switched off and brings it back when switched on", async () => {
+    setAutoChats(["hey"]);
+    document.body.innerHTML = CHAT;
+    syncAutoChats(true);
+    syncAutoChats(true);
+    expect(document.querySelectorAll(".snp-auto-chats")).toHaveLength(1);
+
+    syncAutoChats(false);
+    document.body.append(document.createElement("div"));
+    await Promise.resolve();
+    expect(document.querySelector(".snp-auto-chats")).toBeNull();
+
+    syncAutoChats(true);
+    expect(document.querySelectorAll(".snp-auto-chat")).toHaveLength(1);
+    syncAutoChats(false);
   });
 
   it("removes an auto chat only once confirmed", async () => {

@@ -71,6 +71,8 @@ export const STRINGS = {
     seen: "Seen",
   },
   autoChat: {
+    label: "Auto Chats",
+    hint: "Shows your saved messages above the chat field. Tap one to fill it in, or + to save a new one.",
     add: "Add auto chat",
     addPrompt: "New auto chat message",
     remove: (text: string): string => `Remove auto chat: ${text}`,

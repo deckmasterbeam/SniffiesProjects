@@ -36,6 +36,8 @@ export const SNIFFIES_SELECTORS = {
   CHAT_MESSAGE_CONTAINER_SELECTOR: ".chat-message-container",
   /** Sniffies' own "Seen" marker inside a chat message row (paid accounts only). */
   READ_MARKER_SELECTOR: ".read-marker",
+  /** Sniffies' "Have they seen it? Upgrade to find out" row in a chat (free accounts only). */
+  READ_RECEIPT_PROMPT_SELECTOR: ".read-receipt-warn",
   /** The account's own marker on the map; its element id is the user id. */
   OWN_MARKER_SELECTOR: '[data-testid="cv-marker-container"][id]',
   /** The chat input row. Our auto chat row mounts just above it. */
@@ -65,6 +67,7 @@ export const {
   UNHIDE_ALL_PHOTOS_BUTTON_SELECTOR,
   CHAT_MESSAGE_CONTAINER_SELECTOR,
   READ_MARKER_SELECTOR,
+  READ_RECEIPT_PROMPT_SELECTOR,
   OWN_MARKER_SELECTOR,
   CHAT_COMPOSER_SELECTOR,
   CHAT_TEXTAREA_SELECTOR,

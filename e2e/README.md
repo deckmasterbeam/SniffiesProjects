@@ -65,11 +65,56 @@ plain `localStorage`/DOM/`fetch`/geolocation — no `GM_*` APIs a manager would 
 [`fixtures/userscript.ts`](fixtures/userscript.ts) for `injectUserscript`/`mockSniffiesPage`/
 `seedUserscriptStorage`.
 
-**Not yet covered:** a real userscript-manager-based test (e.g. Tampermonkey loaded into a
-persistent context, installing the `.user.js` through it) — tracked as a follow-up in
-[`PLAYWRIGHT_TESTING_TODO.md`](../featureTODOs/PLAYWRIGHT_TESTING_TODO.md). Direct injection is the primary
-strategy for actual feature testing either way; the manager-based test exists to catch drift in the
-install/match/run-at pipeline itself, which direct injection can't.
+Direct injection is the primary strategy for feature testing. The [Tampermonkey
+test](#tampermonkey-test) below covers the install/match/run-at pipeline, which direct injection
+can't.
+
+## Tampermonkey test
+
+```bash
+yarn test:tampermonkey
+```
+
+Loads a real Tampermonkey into a headed persistent context, turns on Chrome's "Allow User Scripts"
+switch, installs the built `.user.js` by opening its URL (served from localhost) and clicking
+**Install**, then opens the mock page. Rebuild the userscript first, as above. See
+[`fixtures/tampermonkey.ts`](fixtures/tampermonkey.ts).
+
+It runs on your machine only: it **skips** when `e2e/.tampermonkey/` is missing, and CI doesn't run
+it. To create that folder, copy your installed Tampermonkey (it's third-party code, gitignored). Find
+the version folders (PowerShell):
+
+```powershell
+Resolve-Path "$env:LOCALAPPDATA\Google\Chrome\User Data\*\Extensions\dhdgffkkebhmkfjojejmpbldmpobfkfo\*"
+```
+
+Then, from `e2e/`, copy one of them and delete `_metadata/`, which can stop Chrome loading it
+unpacked (replace `<path>`; delete an old `.tampermonkey` first):
+
+```powershell
+Copy-Item -Recurse "<path>" .tampermonkey
+```
+
+```powershell
+Remove-Item -Recurse .tampermonkey\_metadata
+```
+
+**Run-at timing depends on a Tampermonkey setting** (measured with 5.5.1 in Playwright's Chromium
+151, same result for a `route.fulfill` page and a real local HTTPS server):
+
+- **Content Script API: UserScripts API** (the default): the userscript runs after the page's first
+  inline script, despite `@run-at document-start`. Against the HTTPS server it landed 46–113 ms
+  after navigation started, ahead of external scripts that took 50 ms or more to arrive.
+- **UserScripts API Dynamic**: it runs before the page's first script. To set it: Tampermonkey
+  Dashboard → Settings → Config mode: Advanced → Content Script API, then that section's **Save**.
+
+The [smoke tests](tests/tampermonkey/smoke.spec.ts) cover:
+
+1. Default settings: it installs and runs.
+2. Dynamic mode: it runs before the page's first script.
+3. Default settings, run-first check: an **expected failure** (`test.fail()`, set only after install
+   and run have passed). If Playwright reports that it unexpectedly passed, the default now runs the
+   userscript first: remove `test.fail()` and update this section.
 
 ## Fixture-based bookmarklet tests
 
@@ -88,7 +133,7 @@ first if you've changed `bookmarklet/` or `core/` source (`cd bookmarklet && yar
 yarn test:all
 ```
 
-Runs `canary` + `extension` + `userscript` together (not `setup` — that's the manual login step, not
+Runs `canary` + `extension` + `userscript` + `bookmarklet` + `tampermonkey` together (not `setup` — that's the manual login step, not
 a test). Still needs `yarn auth:capture` run at least once first, same as `test:canary` alone.
 
 ## The drift canary

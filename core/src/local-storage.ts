@@ -102,3 +102,23 @@ export const getAutoChats = (): string[] => {
 export const setAutoChats = (chats: string[]): void => {
   localStorage.setItem(AUTO_CHATS_STORAGE_KEY, JSON.stringify(chats));
 };
+
+const AUTO_CHATS_ENABLED_STORAGE_KEY = "sniffies-auto-chats-enabled";
+const AUTO_CHATS_SECTION_OPEN_STORAGE_KEY = "sniffies-auto-chats-section-open";
+
+export const getAutoChatsEnabled = (): boolean => {
+  const raw = localStorage.getItem(AUTO_CHATS_ENABLED_STORAGE_KEY);
+  return raw === null ? DEFAULT_LOCAL_SETTINGS.autoChatsEnabled : raw === "true";
+};
+
+export const setAutoChatsEnabled = (enabled: boolean): void => {
+  localStorage.setItem(AUTO_CHATS_ENABLED_STORAGE_KEY, String(enabled));
+};
+
+export const getAutoChatsSectionOpen = (): boolean => {
+  return localStorage.getItem(AUTO_CHATS_SECTION_OPEN_STORAGE_KEY) === "true";
+};
+
+export const setAutoChatsSectionOpen = (open: boolean): void => {
+  localStorage.setItem(AUTO_CHATS_SECTION_OPEN_STORAGE_KEY, String(open));
+};

@@ -1,12 +1,14 @@
 # Playwright E2E — TODO
 
 What is still uncovered by the e2e suites in `e2e/` (see `e2e/README.md` for setup and what exists).
-Items are open unless noted; nothing here is done.
+Items are open unless ticked.
 
 ## Infrastructure
 
-- **Tampermonkey smoke test.** Install the built `.user.js` through a real userscript manager, to
-  exercise its install/match/run-at pipeline (direct injection covers feature logic today).
+- [x] **Tampermonkey smoke test.** Install the built `.user.js` through a real userscript manager, to
+  exercise its install/match/run-at pipeline (direct injection covers feature logic today). Runs
+  locally only, not in CI. With Tampermonkey's default settings the script does not run before the
+  page's scripts (kept as an expected failure); see `e2e/README.md`.
 - **Replay a sanitized HAR instead of hand-built mocks.** Strip tokens, cookies, ids, photos and
   messages from a capture and commit only the result. Then:
   - serve its API responses by path only (the API host has changed before), templating ids and
@@ -33,8 +35,8 @@ Covered: the filters through Sniffies' network traffic, the stat takeover, and t
 Gender, Height, Online After and metric units through the mock menu.
 
 - Stat takeover with the filters off, in the userscript (the extension is covered).
-- The first request after a reload uses the filters mirror (`snp-applied-profile-filters`) before the
-  extension's message arrives. Same ordering problem as the bot-blocking race below.
+- [x] A request made as the page loads waits for the extension's settings instead of using the
+  filters mirror (`snp-applied-profile-filters`).
 - The Position / Body Type / Sexuality sheets (a wheel with check marks) and the Endowment sheet
   (range plus cut / uncut) open, and their picks survive a reload.
 - Sniffies' Cruiser Stats switch shows on while a pick is set, and every row stays usable with it
@@ -43,13 +45,15 @@ Gender, Height, Online After and metric units through the mock menu.
   it, for every row (only Gender and Height are checked).
 - The master Profile filters switch (popup / userscript panel) turns every filter and the takeover
   off and on. Off is checked through storage; clicking the real switch is not.
+  - [x] Clicking the real switch is remembered across a reload and turns Gender filtering on and off
+    (both builds), and turns the takeover on (extension).
 
 ## Bot blocking
 
 Mostly covered by `tests/{userscript,extension}/bot-block.spec.ts`.
 
-- Responses pass through unfiltered before the relay delivers state. Needs a request fired before
-  the content script's first message, which Playwright can't order reliably; unit-tested only.
+- A request made before the content script's first message waits for it, so its response is
+  filtered. Unit-tested; the browser check covers profile filters only.
 - Filtered ids are recorded and the popup's "N bots blocked in the last 24 hours" reflects them,
   including a day-boundary case (`core/src/blocked-bot-log.ts`).
 - `newConversation` WebSocket frames (not in the fixture yet).
