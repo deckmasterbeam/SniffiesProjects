@@ -72,7 +72,7 @@ export const STRINGS = {
   },
   autoChat: {
     label: "Auto Chats",
-    hint: "Shows your saved messages above the chat field. Tap one to fill it in, or + to save a new one.",
+    hint: "When chatting with someone, you can pretty the + sign above the chat input to create a new Auto Chat. When you click on an auto chat, the chat input is filled with that saved message.",
     add: "Add auto chat",
     message: "Message",
     title: "Title (optional)",

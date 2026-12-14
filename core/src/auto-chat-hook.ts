@@ -1,24 +1,23 @@
 import RAW_DIALOG_HTML from "@core/auto-chat-dialog.html";
 import RAW_CSS from "@core/auto-chat.css";
 import { getAutoChats, setAutoChats, type AutoChat } from "@core/local-storage.js";
+import { makeButton } from "@core/make-button.js";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
 import { render, STRINGS } from "@core/strings.js";
 
 const BAR_CLASS = "snp-auto-chats";
 const DIALOG_CLASS = "snp-auto-chat-dialog";
 const DIALOG_HTML = render(RAW_DIALOG_HTML);
+const DRAG_THRESHOLD = 5;
 
-const makeButton = (className: string, text: string, onClick: () => void): HTMLButtonElement => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.textContent = text;
-  button.addEventListener("click", onClick);
-  return button;
-};
-
+/**
+ * Replaces the chat field's text with a saved message. Focuses the chat field.
+ *
+ * @param bar - The auto chat row
+ * @param text - The message to put in the field
+ * @returns None
+ */
 const fillChatField = (bar: Element, text: string): void => {
-  // Looked up on each tap: the page can swap the chat field out from under the row.
   const field = bar.nextElementSibling?.querySelector<HTMLTextAreaElement>(CHAT_TEXTAREA_SELECTOR);
   if (!field) {
     return;
@@ -28,13 +27,25 @@ const fillChatField = (bar: Element, text: string): void => {
   field.focus();
 };
 
-/** Asks for a new auto chat's message and optional title. */
+/**
+ * Opens a dialog asking for a new auto chat message and title.
+ * The dialog removes itself once closed.
+ *
+ * @param onSave - Run with the trimmed input on Save. Not run on Cancel or Escape.
+ * @returns None
+ */
 const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
   const dialog = document.createElement("dialog");
   dialog.className = DIALOG_CLASS;
   dialog.setAttribute("aria-label", STRINGS.autoChat.add);
   dialog.innerHTML = DIALOG_HTML;
 
+  /**
+   * Reads one of the dialog's form fields.
+   *
+   * @param name - The field's `name` attribute.
+   * @returns The field's value without surrounding whitespace.
+   */
   const field = (name: string): string =>
     dialog.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value.trim();
   dialog.querySelector("form")!.addEventListener("submit", (event) => {
@@ -55,6 +66,12 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
   dialog.showModal();
 };
 
+/**
+ * Redraws the row: the create new auto chat button and a chip for each saved auto chat.
+ *
+ * @param bar - The row whose contents are replaced.
+ * @returns None
+ */
 const renderBar = (bar: HTMLElement): void => {
   const save = (next: AutoChat[]): void => {
     setAutoChats(next);
@@ -91,10 +108,12 @@ const renderBar = (bar: HTMLElement): void => {
   bar.replaceChildren(add, ...chips);
 };
 
-/** Pointer travel, in px, past which a press counts as a slide and not a click. */
-const DRAG_THRESHOLD = 5;
-
-/** Touch slides the row natively; a mouse needs this. */
+/**
+ * Lets a mouse slide the row by dragging; touch already does this natively.
+ *
+ * @param bar - The row to make draggable.
+ * @returns Nothing.
+ */
 const enableMouseDrag = (bar: HTMLElement): void => {
   let startX = 0;
   let startScroll = 0;
@@ -132,26 +151,31 @@ const enableMouseDrag = (bar: HTMLElement): void => {
   );
 };
 
-const createBar = (): HTMLElement => {
-  const bar = document.createElement("div");
-  bar.className = BAR_CLASS;
-  renderBar(bar);
-  enableMouseDrag(bar);
-  bar.addEventListener("mousedown", (event) => event.preventDefault());
-  return bar;
-};
-
-/** Shows a row of saved messages above the chat field; tapping one fills the field with it. */
+/**
+ * Shows a row of saved messages above each chat field.
+ * Tapping a message fills the field with it.
+ *
+ * @returns A function that removes the rows, any open dialog and the styles.
+ */
 export const installAutoChats = (): (() => void) => {
   const style = document.createElement("style");
   style.textContent = RAW_CSS;
+
+  const createBar = (): HTMLElement => {
+    const bar = document.createElement("div");
+    bar.className = BAR_CLASS;
+    renderBar(bar);
+    enableMouseDrag(bar);
+    bar.addEventListener("mousedown", (event) => event.preventDefault());
+    return bar;
+  };
 
   const mount = (): void => {
     for (const composer of document.querySelectorAll(CHAT_COMPOSER_SELECTOR)) {
       if (composer.previousElementSibling?.classList.contains(BAR_CLASS)) {
         continue;
       }
-      
+
       const stray = [...composer.parentElement!.children].find(
         (child) =>
           child.classList.contains(BAR_CLASS) &&
@@ -162,6 +186,7 @@ export const installAutoChats = (): (() => void) => {
   };
 
   const observer = new MutationObserver(mount);
+
   const start = (): void => {
     document.head.appendChild(style);
     mount();
@@ -184,7 +209,12 @@ export const installAutoChats = (): (() => void) => {
 
 let uninstall: (() => void) | null = null;
 
-/** Shows or removes the row to match the Auto Chats setting; saved messages are kept either way. */
+/**
+ * Shows the auto chat row if Auto Chats setting is enabled.
+ *
+ * @param enabled - Whether Auto Chats is switched on.
+ * @returns Nothing.
+ */
 export const syncAutoChats = (enabled: boolean): void => {
   if (enabled && !uninstall) {
     uninstall = installAutoChats();

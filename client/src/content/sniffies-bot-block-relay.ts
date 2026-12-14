@@ -54,7 +54,7 @@ const relay = (settings: ExtensionLocalSettings): void => {
 
   const effective = gateProfileFilters(stored, profileFiltersEnabled);
   appliedFilters ??= effective;
-  // What the next page load starts from, until this relay's message reaches the hook.
+
   saveFiltersMirror(effective, profileFiltersEnabled);
   postState(
     blockedBots,
