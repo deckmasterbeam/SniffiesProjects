@@ -37,6 +37,36 @@ describe("installAutoChats", () => {
     expect(bar.nextElementSibling!.getAttribute("data-testid")).toBe("chatInputComposer");
   });
 
+  it("moves its row back when the page puts something above the chat field", async () => {
+    const bar = await openChat();
+    const composer = bar.nextElementSibling!;
+    composer.before(document.createElement("div"));
+    await Promise.resolve();
+
+    expect(document.querySelectorAll(".snp-auto-chats")).toHaveLength(1);
+    expect(bar.nextElementSibling).toBe(composer);
+  });
+
+  it("gives each of two chat fields in one container its own row", async () => {
+    const bar = await openChat();
+    bar.parentElement!.append(bar.nextElementSibling!.cloneNode(true));
+    await Promise.resolve();
+
+    expect(document.querySelectorAll(".snp-auto-chats")).toHaveLength(2);
+  });
+
+  it("fills the new chat field after the page swaps it out", async () => {
+    setAutoChats(["hey"]);
+    const bar = await openChat();
+    const next = bar.nextElementSibling!.cloneNode(true) as Element;
+    bar.nextElementSibling!.replaceWith(next);
+    await Promise.resolve();
+
+    click(".snp-auto-chat-fill");
+
+    expect(next.querySelector("textarea")!.value).toBe("hey");
+  });
+
   it("saves a new auto chat from +, ignoring blanks, cancels and repeats", async () => {
     const bar = await openChat();
     const prompt = vi.spyOn(window, "prompt");

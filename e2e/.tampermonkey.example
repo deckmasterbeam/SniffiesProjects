@@ -1,0 +1,20 @@
+Example of what e2e/.tampermonkey/ looks like. This file is documentation only, nothing reads it.
+
+.tampermonkey is a FOLDER: an unpacked copy of the Tampermonkey extension already installed in your
+Chrome. You don't write anything in it. It is gitignored because it is third-party code.
+
+  e2e/.tampermonkey/
+    manifest.json        <- must be at the top level, not inside a 5.5.1_0/ subfolder
+    background.js
+    content.js
+    options.html
+    images/
+    vendor/
+    _locales/
+    ...                  (every other file from the extension, minus _metadata/)
+
+To create it, run from e2e/ (PowerShell; change "Default" and "5.5.1_0" if yours differ). Delete any
+old .tampermonkey first, or the copy lands in a subfolder inside it:
+
+  Copy-Item -Recurse "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Extensions\dhdgffkkebhmkfjojejmpbldmpobfkfo\5.5.1_0" .tampermonkey
+  Remove-Item -Recurse .tampermonkey\_metadata

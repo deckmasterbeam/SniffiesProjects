@@ -90,13 +90,15 @@ export const useDynamicContentScriptApi = async (context: BrowserContext) => {
 
 /** A context with the real Tampermonkey loaded and the built userscript installed in it. */
 export const test = base.extend<{ context: BrowserContext }>({
-  context: async ({}, use) => {
+  context: async ({}, use, testInfo) => {
     base.skip(
       !existsSync(TAMPERMONKEY_PATH),
       "No Tampermonkey copy in e2e/.tampermonkey — see e2e/README.md",
     );
     const context = await chromium.launchPersistentContext("", {
       headless: false,
+      // The config's `video` option doesn't reach a context we launch ourselves.
+      recordVideo: { dir: testInfo.outputDir },
       args: [
         `--disable-extensions-except=${TAMPERMONKEY_PATH}`,
         `--load-extension=${TAMPERMONKEY_PATH}`,
@@ -112,8 +114,17 @@ export const test = base.extend<{ context: BrowserContext }>({
     await allowUserScripts(context, new URL(worker.url()).host);
     await installUserscript(context);
 
+    // Only the tabs the test itself opens, not the setup ones above.
+    const testPages: Page[] = [];
+    context.on("page", (page) => testPages.push(page));
     await use(context);
-    await context.close();
+    await context.close(); // finishes writing the videos
+    for (const page of testPages) {
+      await testInfo.attach("video", {
+        path: await page.video()!.path(),
+        contentType: "video/webm",
+      });
+    }
   },
 });
 

@@ -40,12 +40,9 @@ test("in UserScripts API Dynamic mode, it runs before the page's scripts", async
   expect(await page.evaluate("window.__ranBeforePage")).toBe(true);
 });
 
-test("with default settings, it runs before the page's scripts", async ({ context }) => {
+test("with default settings, it runs after the page's first script", async ({ context }) => {
   const page = await openAndExpectRunning(context);
-  // Expected to fail: Tampermonkey's default "UserScripts API" mode injects the userscript after
-  // the page's first inline script, despite `@run-at document-start`. Marked only here, so an
-  // install or run failure above still counts. If this starts passing, Playwright reports it:
-  // the default now runs us first, so drop this line and update e2e/README.md.
-  test.fail();
-  expect(await page.evaluate("window.__ranBeforePage")).toBe(true);
+  // A known limitation, pinned: Tampermonkey's default "UserScripts API" mode injects the
+  // userscript after the page's first inline script, despite `@run-at document-start`.
+  expect(await page.evaluate("window.__ranBeforePage")).toBe(false);
 });

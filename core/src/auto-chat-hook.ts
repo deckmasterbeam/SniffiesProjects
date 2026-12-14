@@ -14,8 +14,9 @@ const makeButton = (className: string, text: string, onClick: () => void): HTMLB
   return button;
 };
 
-const fillChatField = (composer: Element, text: string): void => {
-  const field = composer.querySelector<HTMLTextAreaElement>(CHAT_TEXTAREA_SELECTOR);
+const fillChatField = (bar: Element, text: string): void => {
+  // Looked up on each tap: the page can swap the chat field out from under the row.
+  const field = bar.nextElementSibling?.querySelector<HTMLTextAreaElement>(CHAT_TEXTAREA_SELECTOR);
   if (!field) {
     return;
   }
@@ -24,10 +25,10 @@ const fillChatField = (composer: Element, text: string): void => {
   field.focus();
 };
 
-const renderBar = (bar: HTMLElement, composer: Element): void => {
+const renderBar = (bar: HTMLElement): void => {
   const save = (next: string[]): void => {
     setAutoChats(next);
-    renderBar(bar, composer);
+    renderBar(bar);
   };
 
   const add = makeButton("snp-auto-chat-add", "+", () => {
@@ -49,7 +50,7 @@ const renderBar = (bar: HTMLElement, composer: Element): void => {
     });
     remove.setAttribute("aria-label", STRINGS.autoChat.remove(text));
     chip.append(
-      makeButton("snp-auto-chat-fill", text, () => fillChatField(composer, text)),
+      makeButton("snp-auto-chat-fill", text, () => fillChatField(bar, text)),
       remove,
     );
     return chip;
@@ -99,6 +100,14 @@ const enableMouseDrag = (bar: HTMLElement): void => {
   );
 };
 
+const createBar = (): HTMLElement => {
+  const bar = document.createElement("div");
+  bar.className = BAR_CLASS;
+  renderBar(bar);
+  enableMouseDrag(bar);
+  return bar;
+};
+
 /** Shows a row of saved messages above the chat field; tapping one fills the field with it. */
 export const installAutoChats = (): (() => void) => {
   const style = document.createElement("style");
@@ -109,11 +118,13 @@ export const installAutoChats = (): (() => void) => {
       if (composer.previousElementSibling?.classList.contains(BAR_CLASS)) {
         continue;
       }
-      const bar = document.createElement("div");
-      bar.className = BAR_CLASS;
-      renderBar(bar, composer);
-      enableMouseDrag(bar);
-      composer.before(bar);
+      
+      const stray = [...composer.parentElement!.children].find(
+        (child) =>
+          child.classList.contains(BAR_CLASS) &&
+          !child.nextElementSibling?.matches(CHAT_COMPOSER_SELECTOR),
+      );
+      composer.before(stray ?? createBar());
     }
   };
 

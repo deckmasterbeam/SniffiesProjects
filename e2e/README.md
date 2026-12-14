@@ -112,9 +112,11 @@ The [smoke tests](tests/tampermonkey/smoke.spec.ts) cover:
 
 1. Default settings: it installs and runs.
 2. Dynamic mode: it runs before the page's first script.
-3. Default settings, run-first check: an **expected failure** (`test.fail()`, set only after install
-   and run have passed). If Playwright reports that it unexpectedly passed, the default now runs the
-   userscript first: remove `test.fail()` and update this section.
+3. Default settings: it runs after the page's first script (a known limitation).
+
+```bash
+yarn test:canary tests/canary/tampermonkey.spec.ts
+```
 
 ## Fixture-based bookmarklet tests
 
