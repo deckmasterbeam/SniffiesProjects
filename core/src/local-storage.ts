@@ -90,16 +90,18 @@ export const setHasPlus = (hasPlus: boolean): void => {
 
 const AUTO_CHATS_STORAGE_KEY = "sniffies-auto-chats";
 
-export const getAutoChats = (): string[] => {
+export type AutoChat = { message: string; title?: string };
+
+export const getAutoChats = (): AutoChat[] => {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(AUTO_CHATS_STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((text) => typeof text === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter((chat) => typeof chat?.message === "string") : [];
   } catch {
     return [];
   }
 };
 
-export const setAutoChats = (chats: string[]): void => {
+export const setAutoChats = (chats: AutoChat[]): void => {
   localStorage.setItem(AUTO_CHATS_STORAGE_KEY, JSON.stringify(chats));
 };
 

@@ -1,9 +1,12 @@
+import RAW_DIALOG_HTML from "@core/auto-chat-dialog.html";
 import RAW_CSS from "@core/auto-chat.css";
-import { getAutoChats, setAutoChats } from "@core/local-storage.js";
+import { getAutoChats, setAutoChats, type AutoChat } from "@core/local-storage.js";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
-import { STRINGS } from "@core/strings.js";
+import { render, STRINGS } from "@core/strings.js";
 
 const BAR_CLASS = "snp-auto-chats";
+const DIALOG_CLASS = "snp-auto-chat-dialog";
+const DIALOG_HTML = render(RAW_DIALOG_HTML);
 
 const makeButton = (className: string, text: string, onClick: () => void): HTMLButtonElement => {
   const button = document.createElement("button");
@@ -25,32 +28,61 @@ const fillChatField = (bar: Element, text: string): void => {
   field.focus();
 };
 
+/** Asks for a new auto chat's message and optional title. */
+const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
+  const dialog = document.createElement("dialog");
+  dialog.className = DIALOG_CLASS;
+  dialog.setAttribute("aria-label", STRINGS.autoChat.add);
+  dialog.innerHTML = DIALOG_HTML;
+
+  const field = (name: string): string =>
+    dialog.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value.trim();
+  dialog.querySelector("form")!.addEventListener("submit", (event) => {
+    const message = field("message");
+    const title = field("title");
+    // `required` lets a message of only spaces through.
+    if (!message) {
+      event.preventDefault();
+      return;
+    }
+    onSave({ message, ...(title && { title }) });
+  });
+  dialog.querySelector(".snp-auto-chat-cancel")!.addEventListener("click", () => dialog.close());
+  // Fires on Save, Cancel and Escape alike.
+  dialog.addEventListener("close", () => dialog.remove());
+
+  document.body.append(dialog);
+  dialog.showModal();
+};
+
 const renderBar = (bar: HTMLElement): void => {
-  const save = (next: string[]): void => {
+  const save = (next: AutoChat[]): void => {
     setAutoChats(next);
     renderBar(bar);
   };
 
   const add = makeButton("snp-auto-chat-add", "+", () => {
-    const text = window.prompt(STRINGS.autoChat.addPrompt)?.trim();
-    const saved = getAutoChats();
-    if (text && !saved.includes(text)) {
-      save([...saved, text]);
-    }
+    openAddDialog((added) => {
+      const saved = getAutoChats();
+      if (!saved.some((chat) => chat.message === added.message)) {
+        save([...saved, added]);
+      }
+    });
   });
   add.setAttribute("aria-label", STRINGS.autoChat.add);
 
-  const chips = getAutoChats().map((text) => {
+  const chips = getAutoChats().map(({ message, title }) => {
+    const label = title || message;
     const chip = document.createElement("span");
     chip.className = "snp-auto-chat";
     const remove = makeButton("snp-auto-chat-remove", "×", () => {
-      if (window.confirm(STRINGS.autoChat.removeConfirm(text))) {
-        save(getAutoChats().filter((saved) => saved !== text));
+      if (window.confirm(STRINGS.autoChat.removeConfirm(label))) {
+        save(getAutoChats().filter((chat) => chat.message !== message));
       }
     });
-    remove.setAttribute("aria-label", STRINGS.autoChat.remove(text));
+    remove.setAttribute("aria-label", STRINGS.autoChat.remove(label));
     chip.append(
-      makeButton("snp-auto-chat-fill", text, () => fillChatField(bar, text)),
+      makeButton("snp-auto-chat-fill", label, () => fillChatField(bar, message)),
       remove,
     );
     return chip;
@@ -105,6 +137,7 @@ const createBar = (): HTMLElement => {
   bar.className = BAR_CLASS;
   renderBar(bar);
   enableMouseDrag(bar);
+  bar.addEventListener("mousedown", (event) => event.preventDefault());
   return bar;
 };
 
@@ -143,8 +176,8 @@ export const installAutoChats = (): (() => void) => {
     document.removeEventListener("DOMContentLoaded", start);
     observer.disconnect();
     style.remove();
-    for (const bar of document.querySelectorAll(`.${BAR_CLASS}`)) {
-      bar.remove();
+    for (const added of document.querySelectorAll(`.${BAR_CLASS}, .${DIALOG_CLASS}`)) {
+      added.remove();
     }
   };
 };

@@ -62,3 +62,72 @@
   color: rgb(118, 142, 184);
   font-size: 16px;
 }
+
+.snp-auto-chat-dialog {
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgb(15, 30, 53);
+  color: #ffffff;
+  font-family: Roboto, RedactionSquare, sans-serif;
+  font-size: 14px;
+}
+
+.snp-auto-chat-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.snp-auto-chat-dialog form,
+.snp-auto-chat-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.snp-auto-chat-dialog form {
+  gap: 12px;
+}
+
+.snp-auto-chat-dialog input,
+.snp-auto-chat-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-family: inherit;
+  /* Below 16px, iOS zooms the page on focus. */
+  font-size: 16px;
+}
+
+.snp-auto-chat-dialog textarea {
+  resize: vertical;
+}
+
+.snp-auto-chat-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.snp-auto-chat-dialog button {
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.snp-auto-chat-dialog .snp-auto-chat-save {
+  background: rgb(75, 132, 230);
+}

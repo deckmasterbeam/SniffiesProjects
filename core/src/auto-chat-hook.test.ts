@@ -20,6 +20,29 @@ const openChat = async (): Promise<HTMLElement> => {
 
 const click = (selector: string): void => document.querySelector<HTMLElement>(selector)!.click();
 
+const addAutoChat = (message: string, title = ""): void => {
+  click(".snp-auto-chat-add");
+  const dialog = document.querySelector("dialog")!;
+  dialog.querySelector<HTMLInputElement>('[name="message"]')!.value = message;
+  dialog.querySelector<HTMLInputElement>('[name="title"]')!.value = title;
+  // jsdom submits a method="dialog" form without closing the dialog.
+  dialog.querySelector("form")!.addEventListener("submit", (event) => {
+    if (!event.defaultPrevented) {
+      dialog.close();
+    }
+  });
+  click(".snp-auto-chat-save");
+};
+
+// jsdom has no showModal/close.
+HTMLDialogElement.prototype.showModal = function (): void {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function (): void {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};
+
 afterEach(() => {
   uninstall?.();
   localStorage.clear();
@@ -56,7 +79,7 @@ describe("installAutoChats", () => {
   });
 
   it("fills the new chat field after the page swaps it out", async () => {
-    setAutoChats(["hey"]);
+    setAutoChats([{ message: "hey" }]);
     const bar = await openChat();
     const next = bar.nextElementSibling!.cloneNode(true) as Element;
     bar.nextElementSibling!.replaceWith(next);
@@ -67,20 +90,37 @@ describe("installAutoChats", () => {
     expect(next.querySelector("textarea")!.value).toBe("hey");
   });
 
+  it("leaves focus in the chat field when the row is pressed", async () => {
+    const bar = await openChat();
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    bar.querySelector(".snp-auto-chat-add")!.dispatchEvent(press);
+
+    expect(press.defaultPrevented).toBe(true);
+  });
+
   it("saves a new auto chat from +, ignoring blanks, cancels and repeats", async () => {
     const bar = await openChat();
-    const prompt = vi.spyOn(window, "prompt");
-    for (const answer of ["  hey  ", "hey", "   ", null]) {
-      prompt.mockReturnValueOnce(answer);
-      click(".snp-auto-chat-add");
-    }
+    addAutoChat("  hey  ");
+    addAutoChat("hey");
+    addAutoChat("   "); // blank, so the dialog stays open
+    click(".snp-auto-chat-cancel");
 
-    expect(getAutoChats()).toEqual(["hey"]);
+    expect(getAutoChats()).toEqual([{ message: "hey" }]);
     expect(bar.querySelectorAll(".snp-auto-chat")).toHaveLength(1);
+    expect(document.querySelector("dialog")).toBeNull();
+  });
+
+  it("shows the title on the chip but fills in the message", async () => {
+    await openChat();
+    addAutoChat("what's up?", " Greet ");
+
+    expect(document.querySelector(".snp-auto-chat-fill")!.textContent).toBe("Greet");
+    click(".snp-auto-chat-fill");
+    expect(document.querySelector("textarea")!.value).toBe("what's up?");
   });
 
   it("fills the chat field and tells the page it changed", async () => {
-    setAutoChats(["what's up?"]);
+    setAutoChats([{ message: "what's up?" }]);
     await openChat();
     const field = document.querySelector("textarea")!;
     const onInput = vi.fn();
@@ -93,7 +133,7 @@ describe("installAutoChats", () => {
   });
 
   it("slides on a mouse drag without also tapping the chip", async () => {
-    setAutoChats(["hey"]);
+    setAutoChats([{ message: "hey" }]);
     const bar = await openChat();
     bar.setPointerCapture = vi.fn(); // jsdom lacks it
     const fill = bar.querySelector<HTMLElement>(".snp-auto-chat-fill")!;
@@ -117,7 +157,7 @@ describe("installAutoChats", () => {
   });
 
   it("takes the row away when switched off and brings it back when switched on", async () => {
-    setAutoChats(["hey"]);
+    setAutoChats([{ message: "hey" }]);
     document.body.innerHTML = CHAT;
     syncAutoChats(true);
     syncAutoChats(true);
@@ -134,14 +174,14 @@ describe("installAutoChats", () => {
   });
 
   it("removes an auto chat only once confirmed", async () => {
-    setAutoChats(["a", "b"]);
+    setAutoChats([{ message: "a" }, { message: "b" }]);
     await openChat();
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
     click(".snp-auto-chat-remove");
-    expect(getAutoChats()).toEqual(["a", "b"]);
+    expect(getAutoChats()).toEqual([{ message: "a" }, { message: "b" }]);
 
     confirm.mockReturnValueOnce(true);
     click(".snp-auto-chat-remove");
-    expect(getAutoChats()).toEqual(["b"]);
+    expect(getAutoChats()).toEqual([{ message: "b" }]);
   });
 });

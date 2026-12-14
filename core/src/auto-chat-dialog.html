@@ -1,0 +1,14 @@
+<form method="dialog">
+  <label>
+    {{autoChat.title}}
+    <input name="title" autocomplete="off" />
+  </label>
+  <label>
+    {{autoChat.message}}
+    <textarea name="message" rows="4" required></textarea>
+  </label>
+  <div class="snp-auto-chat-actions">
+    <button type="button" class="snp-auto-chat-cancel">{{autoChat.cancel}}</button>
+    <button type="submit" class="snp-auto-chat-save">{{autoChat.save}}</button>
+  </div>
+</form>
