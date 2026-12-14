@@ -357,58 +357,20 @@ the client on init (and cached for 24h) to build the "blocked bots" filter list.
 ## Manual review workflow
 
 There is no admin UI for reviewing reports (see the TODO's "Future TODO" section). Everything below
-is done with direct database access — paste these into the Neon console's SQL Editor (the queries
-below run as a real session there, so `BEGIN`/`COMMIT` work as written; the project's `POSTGRES_URL`
-in `.env` names which Neon project/branch to open it against).
+is done with direct database access — paste the statements from [`queries.sql`](./queries.sql) into
+the Neon console's SQL Editor.
 
-**Reviewing what's still pending**, ordered so the accounts reported by the most distinct people
-surface first (the strongest signal):
+**Reviewing what's still pending:** the `pending reports` query, ordered so the accounts reported by
+the most distinct people surface first (the strongest signal).
 
-```sql
-SELECT
-  id,
-  reported_user_id,
-  report_type,
-  report_count,
-  reporting_user_ids,
-  messages,
-  first_reported_at,
-  last_reported_at
-FROM pending_reports
-WHERE status = 'pending'
-ORDER BY report_count DESC, last_reported_at DESC;
-```
+**Promoting a confirmed bot report:** the `review report` transactions insert a corresponding row
+into `validated_reports` (`source_report_id` keeps a pointer back to the `pending_reports` row it
+came from) and mark the pending row handled. It's kept, not deleted: `validated_reports` doesn't
+carry `reporting_user_ids` or `messages`, so `pending_reports` is the only place that audit trail
+(who reported it, and what they said) lives, and `source_report_id` is a foreign key that would
+reject deleting a row it still points to anyway. Swap in the `pending_reports.id` you're promoting.
 
-**Promoting a confirmed bot report** — insert a corresponding row into `validated_reports`
-(`source_report_id` keeps a pointer back to the `pending_reports` row it came from) and mark the
-pending row handled. It's kept, not deleted: `validated_reports` doesn't carry `reporting_user_ids`
-or `messages`, so `pending_reports` is the only place that audit trail (who reported it, and what
-they said) lives, and `source_report_id` is a foreign key that would reject deleting a row it still
-points to anyway. Swap in the `pending_reports.id` you're promoting (from the query above):
-
-```sql
-BEGIN;
-
-INSERT INTO validated_reports (reported_user_id, report_type, source_report_id, note)
-SELECT reported_user_id, report_type, id, 'promoted after manual review'
-FROM pending_reports
-WHERE id = 123;  -- the pending_reports.id you're promoting
-
-UPDATE pending_reports
-SET status = 'validated'
-WHERE id = 123;
-
-COMMIT;
-```
-
-It's a one-way promotion — there's currently no code path to un-block/expire a validated report, so
-`DELETE FROM validated_reports WHERE reported_user_id = '...'` manually if one needs to be reversed.
-
-**Blocking an abusive reporter:** insert a row into `blocked_reporters` — `sniffies_user_id` is the
-only required column, `reason` is a free-text note for whoever's looking at the table later. Once
-blocked, that reporter's `/api/report` calls are silently dropped (see above).
-
-```sql
-INSERT INTO blocked_reporters (sniffies_user_id, reason)
-VALUES ('abc123def456abc123def456', 'spamming reports against unrelated accounts');
-```
+**Blocking an abusive reporter:** `block an abusive reporter` inserts a row into `blocked_reporters`
+— `sniffies_user_id` is the only required column, `reason` is a free-text note for whoever's looking
+at the table later. Once blocked, that reporter's `/api/report` calls are silently dropped (see
+above).
