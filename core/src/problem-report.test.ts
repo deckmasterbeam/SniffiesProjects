@@ -1,3 +1,4 @@
+import { qs } from "@core/dom.js";
 import { PROBLEM_REPORT_HTML, wireProblemReport } from "@core/problem-report.js";
 import { STRINGS } from "@core/strings.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,13 +20,11 @@ HTMLDialogElement.prototype.close = close;
 let container: HTMLElement;
 let fetchMock: ReturnType<typeof vi.fn>;
 
-const q = <T extends Element>(selector: string): T => container.querySelector<T>(selector)!;
-
 /** Fills the form and submits it, then lets the pending request settle. */
 const submit = async (description: string, email = ""): Promise<void> => {
-  q<HTMLTextAreaElement>('[name="description"]').value = description;
-  q<HTMLInputElement>('[name="email"]').value = email;
-  q("form").dispatchEvent(new Event("submit", { cancelable: true }));
+  qs<HTMLTextAreaElement>(container, '[name="description"]').value = description;
+  qs<HTMLInputElement>(container, '[name="email"]').value = email;
+  qs(container, "form").dispatchEvent(new Event("submit", { cancelable: true }));
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
@@ -47,12 +46,12 @@ afterEach(() => {
 
 describe("wireProblemReport", () => {
   it("opens the dialog when the button is clicked", () => {
-    q<HTMLButtonElement>(".snp-problem-report-open").click();
+    qs<HTMLButtonElement>(container, ".snp-problem-report-open").click();
     expect(showModal).toHaveBeenCalledOnce();
   });
 
   it("closes the dialog on cancel without sending", () => {
-    q<HTMLButtonElement>(".snp-problem-report-cancel").click();
+    qs<HTMLButtonElement>(container, ".snp-problem-report-cancel").click();
     expect(close).toHaveBeenCalledOnce();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -73,7 +72,9 @@ describe("wireProblemReport", () => {
         }),
       }),
     );
-    expect(q(".snp-problem-report-status").textContent).toBe(STRINGS.problemReport.sent);
+    expect(qs(container, ".snp-problem-report-status").textContent).toBe(
+      STRINGS.problemReport.sent,
+    );
   });
 
   it("leaves the email out when none is given", async () => {
@@ -90,9 +91,9 @@ describe("wireProblemReport", () => {
   it("shows an error and lets the user retry when the server refuses", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     await submit("it broke");
-    const status = q(".snp-problem-report-status");
+    const status = qs(container, ".snp-problem-report-status");
     expect(status.textContent).toBe(STRINGS.problemReport.failed);
     expect(status.classList.contains("error")).toBe(true);
-    expect(q<HTMLButtonElement>(".snp-problem-report-send").disabled).toBe(false);
+    expect(qs<HTMLButtonElement>(container, ".snp-problem-report-send").disabled).toBe(false);
   });
 });

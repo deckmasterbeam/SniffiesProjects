@@ -1,6 +1,7 @@
 import RAW_CSS from "@core/bot-block.css";
 import RAW_BOT_BLOCK_HTML from "@core/bot-block.html";
 import type { BotBlockFormContract } from "@core/contracts.js";
+import { qs } from "@core/dom.js";
 import { STRINGS, render } from "@core/strings.js";
 import SWITCH_CSS from "@core/switch.css";
 
@@ -11,12 +12,10 @@ export { BOT_BLOCK_CSS, BOT_BLOCK_HTML };
 export type { BotBlockFormContract };
 
 export const wireBotBlockForm = (container: Element, options: BotBlockFormContract): void => {
-  const el = <T extends Element>(id: string): T => container.querySelector<T>(`#${id}`) as T;
-
   const details = container.querySelector<HTMLDetailsElement>("#bot-block-details");
-  const countEl = el<HTMLElement>("bot-block-count");
-  const hintEl = el<HTMLElement>("bot-block-hint");
-  const enabledCheckbox = el<HTMLInputElement>("bot-block-enabled");
+  const countEl = qs<HTMLElement>(container, "#bot-block-count");
+  const hintEl = qs<HTMLElement>(container, "#bot-block-hint");
+  const enabledCheckbox = qs<HTMLInputElement>(container, "#bot-block-enabled");
 
   if (details) {
     details.open = options.initialOpen;

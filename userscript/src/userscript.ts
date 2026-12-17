@@ -31,6 +31,7 @@ import {
   PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  qs,
   setAutoChatsEnabled,
   setAutoChatsSectionOpen,
   setHasPlus,
@@ -205,15 +206,15 @@ export function mountUI(state: HookState | null): void {
   panel.innerHTML = PANEL_HTML;
   document.body.appendChild(panel);
 
-  const versionRoot = panel.querySelector<HTMLElement>("#snp-version-root")!;
+  const versionRoot = qs<HTMLElement>(panel, "#snp-version-root");
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, VERSION);
 
-  const updateRoot = panel.querySelector<HTMLElement>("#snp-update-root")!;
+  const updateRoot = qs<HTMLElement>(panel, "#snp-update-root");
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "userscript", VERSION);
 
-  const premiumRoot = panel.querySelector<HTMLElement>("#snp-premium-root")!;
+  const premiumRoot = qs<HTMLElement>(panel, "#snp-premium-root");
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
 
   // Re-run the spoof (or un-spoof) on any active location watches.
@@ -258,7 +259,7 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const autoChatsRoot = panel.querySelector<HTMLElement>("#snp-auto-chats-root")!;
+  const autoChatsRoot = qs<HTMLElement>(panel, "#snp-auto-chats-root");
   autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
   wireAutoChatsForm(autoChatsRoot, {
     initialEnabled: getAutoChatsEnabled(),
@@ -270,7 +271,7 @@ export function mountUI(state: HookState | null): void {
     onToggle: setAutoChatsSectionOpen,
   });
 
-  const botBlockRoot = panel.querySelector<HTMLElement>("#snp-bot-block-root")!;
+  const botBlockRoot = qs<HTMLElement>(panel, "#snp-bot-block-root");
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
 
   wireBotBlockForm(botBlockRoot, {
@@ -284,7 +285,7 @@ export function mountUI(state: HookState | null): void {
     },
   });
 
-  const profileFiltersRoot = panel.querySelector<HTMLElement>("#snp-profile-filters-root")!;
+  const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
 
   let removeFiltersMenu: (() => void) | null = null;
@@ -312,7 +313,7 @@ export function mountUI(state: HookState | null): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const problemReportRoot = panel.querySelector<HTMLElement>("#snp-problem-report-root")!;
+  const problemReportRoot = qs<HTMLElement>(panel, "#snp-problem-report-root");
   problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,
@@ -322,7 +323,7 @@ export function mountUI(state: HookState | null): void {
     version: VERSION,
   });
 
-  const closeBtn = panel.querySelector<HTMLButtonElement>("#snp-close")!;
+  const closeBtn = qs<HTMLButtonElement>(panel, "#snp-close");
   fab.addEventListener("click", () => {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   });

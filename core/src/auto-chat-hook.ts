@@ -1,5 +1,6 @@
 import RAW_DIALOG_HTML from "@core/auto-chat-dialog.html";
 import RAW_CSS from "@core/auto-chat.css";
+import { qs } from "@core/dom.js";
 import { getAutoChats, setAutoChats, type AutoChat } from "@core/local-storage.js";
 import { makeButton } from "@core/make-button.js";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
@@ -13,8 +14,8 @@ const DRAG_THRESHOLD = 5;
 /**
  * Replaces the chat field's text with a saved message. Focuses the chat field.
  *
- * @param bar - The auto chat row
- * @param text - The message to put in the field
+ * @param bar The auto chat row
+ * @param text The message to put in the field
  * @returns None
  */
 const fillChatField = (bar: Element, text: string): void => {
@@ -31,7 +32,7 @@ const fillChatField = (bar: Element, text: string): void => {
  * Opens a dialog asking for a new auto chat message and title.
  * The dialog removes itself once closed.
  *
- * @param onSave - Run with the trimmed input on Save. Not run on Cancel or Escape.
+ * @param onSave Run with the trimmed input on Save. Not run on Cancel or Escape.
  * @returns None
  */
 const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
@@ -41,14 +42,14 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
   dialog.innerHTML = DIALOG_HTML;
 
   /**
-   * Reads one of the dialog's form fields.
+   * Reads one of the dialog form fields
    *
-   * @param name - The field's `name` attribute.
-   * @returns The field's value without surrounding whitespace.
+   * @param name The field's `name` attribute
+   * @returns The field's value without surrounding whitespace
    */
   const field = (name: string): string =>
-    dialog.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value.trim();
-  dialog.querySelector("form")!.addEventListener("submit", (event) => {
+    qs<HTMLInputElement>(dialog, `[name="${name}"]`).value.trim();
+  qs(dialog, "form").addEventListener("submit", (event) => {
     const message = field("message");
     const title = field("title");
     // `required` lets a message of only spaces through.
@@ -58,7 +59,7 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
     }
     onSave({ message, ...(title && { title }) });
   });
-  dialog.querySelector(".snp-auto-chat-cancel")!.addEventListener("click", () => dialog.close());
+  qs(dialog, ".snp-auto-chat-cancel").addEventListener("click", () => dialog.close());
   // Fires on Save, Cancel and Escape alike.
   dialog.addEventListener("close", () => dialog.remove());
 
@@ -67,9 +68,9 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
 };
 
 /**
- * Redraws the row: the create new auto chat button and a chip for each saved auto chat.
+ * Redraws the create new auto chat button and a chip for each saved auto chat.
  *
- * @param bar - The row whose contents are replaced.
+ * @param bar The row being replaced
  * @returns None
  */
 const renderBar = (bar: HTMLElement): void => {
@@ -109,10 +110,10 @@ const renderBar = (bar: HTMLElement): void => {
 };
 
 /**
- * Lets a mouse slide the row by dragging; touch already does this natively.
+ * Lets a mouse slide the row by dragging (touch already does this natively)
  *
- * @param bar - The row to make draggable.
- * @returns Nothing.
+ * @param bar The row to make draggable
+ * @returns None
  */
 const enableMouseDrag = (bar: HTMLElement): void => {
   let startX = 0;
@@ -152,10 +153,9 @@ const enableMouseDrag = (bar: HTMLElement): void => {
 };
 
 /**
- * Shows a row of saved messages above each chat field.
- * Tapping a message fills the field with it.
+ * Shows a row of saved messages above the chat field. Tapping a message fills the chat field with it.
  *
- * @returns A function that removes the rows, any open dialog and the styles.
+ * @returns Function that removes the rows, any open dialog and the styles.
  */
 export const installAutoChats = (): (() => void) => {
   const style = document.createElement("style");
@@ -210,10 +210,10 @@ export const installAutoChats = (): (() => void) => {
 let uninstall: (() => void) | null = null;
 
 /**
- * Shows the auto chat row if Auto Chats setting is enabled.
+ * Shows the auto chat row if Auto Chats setting is enabled
  *
- * @param enabled - Whether Auto Chats is switched on.
- * @returns Nothing.
+ * @param enabled Whether Auto Chats is switched on
+ * @returns None
  */
 export const syncAutoChats = (enabled: boolean): void => {
   if (enabled && !uninstall) {

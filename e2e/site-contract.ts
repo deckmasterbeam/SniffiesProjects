@@ -16,16 +16,12 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     source: "core/src/report-button-hook.ts",
   },
   APP_SCREEN_SELECTOR: {
-    description: "Profile panel root, hosts the name label and pin button",
+    description: "Profile panel root, hosts the name label",
     source: "core/src/report-button-hook.ts, client/src/content/sniffies-profile-id.ts",
   },
   NAME_LABEL_SELECTOR: {
     description: "Cruiser name label inside the open profile panel",
     source: "core/src/report-button-hook.ts, client/src/content/sniffies-profile-id.ts",
-  },
-  PIN_BUTTON_SELECTOR: {
-    description: "Pin-user button. Its appearance signals a (re)rendered profile panel",
-    source: "core/src/report-button-hook.ts",
   },
   PROFILE_OPTIONS_MENU_SELECTOR: {
     description: "Profile three-dot options menu. The report button mounts inside it",

@@ -10,7 +10,6 @@ import {
   APP_SCREEN_SELECTOR,
   MARKER_AVATAR_SELECTOR as MARKER_SELECTOR,
   NAME_LABEL_SELECTOR,
-  PIN_BUTTON_SELECTOR,
   PROFILE_HEADLINE_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
 } from "@core/sniffies-selectors.js";
@@ -201,10 +200,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         if (menu) {
           mountReportButton(menu);
         }
-        if (
-          node.matches(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`) ||
-          node.querySelector(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`)
-        ) {
+        if (node.matches(NAME_LABEL_SELECTOR) || node.querySelector(NAME_LABEL_SELECTOR)) {
           resolveProfile();
         }
       }

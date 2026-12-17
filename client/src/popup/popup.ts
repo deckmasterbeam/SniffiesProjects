@@ -33,6 +33,7 @@ import {
   PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  qs,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
@@ -93,16 +94,16 @@ if (!DEBUG && openSettingsBtn) {
 const init = async (): Promise<void> => {
   const settings = await getLocalSettings();
 
-  const versionRoot = document.getElementById("snp-version-root")!;
+  const versionRoot = qs(document, "#snp-version-root");
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, chrome.runtime.getManifest().version);
 
-  const updateRoot = document.getElementById("snp-update-root")!;
+  const updateRoot = qs(document, "#snp-update-root");
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "chrome", chrome.runtime.getManifest().version);
 
   // Premium features form — inject HTML from core and wire up logic
-  const premiumRoot = document.getElementById("snp-premium-root")!;
+  const premiumRoot = qs(document, "#snp-premium-root");
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
   let premiumFlags = { ...settings.premiumFeatureFlags };
   wirePremiumFeaturesForm(premiumRoot, {
@@ -124,7 +125,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const autoChatsRoot = document.getElementById("snp-auto-chats-root")!;
+  const autoChatsRoot = qs(document, "#snp-auto-chats-root");
   autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
   wireAutoChatsForm(autoChatsRoot, {
     initialEnabled: settings.autoChatsEnabled,
@@ -149,7 +150,7 @@ const init = async (): Promise<void> => {
   }
 
   // Bot blocking form — inject HTML from core and wire up logic
-  const botBlockRoot = document.getElementById("snp-bot-block-root")!;
+  const botBlockRoot = qs(document, "#snp-bot-block-root");
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: settings.botBlockingEnabled,
@@ -162,7 +163,7 @@ const init = async (): Promise<void> => {
   });
 
   // Profile filters form — inject HTML from core and wire up logic
-  const profileFiltersRoot = document.getElementById("snp-profile-filters-root")!;
+  const profileFiltersRoot = qs(document, "#snp-profile-filters-root");
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
   wireProfileFiltersForm(profileFiltersRoot, {
     initialEnabled: settings.profileFiltersEnabled,
@@ -173,7 +174,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const problemReportRoot = document.getElementById("snp-problem-report-root")!;
+  const problemReportRoot = qs(document, "#snp-problem-report-root");
   problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,

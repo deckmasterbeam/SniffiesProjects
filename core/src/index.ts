@@ -12,6 +12,7 @@ export type { CitySearchResult } from "@core/city-search-hook.js";
 export { installCitySearchStatusUI } from "@core/city-search-status-hook.js";
 export type { CitySearchStatusHandle } from "@core/city-search-status-hook.js";
 export type * from "@core/contracts.js";
+export { qs } from "@core/dom.js";
 export { installProfileFiltersMenu } from "@core/filter-menu/menu.js";
 export { installGeoHook } from "@core/geo-hook.js";
 export type { GeoHookResult } from "@core/geo-hook.js";
@@ -145,7 +146,6 @@ export {
   MARKER_CONTAINER_SELECTOR,
   NAME_LABEL_SELECTOR,
   PHOTO_MESSAGE_SELECTOR,
-  PIN_BUTTON_SELECTOR,
   PROFILE_TYPE_FILTER_LABEL_SELECTOR,
   SNIFFIES_SELECTORS,
   TRAVEL_HERE_BUTTON_SELECTOR,

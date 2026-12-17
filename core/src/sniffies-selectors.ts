@@ -1,26 +1,24 @@
-// All the sniffies.com selectors that we depend on
+// All the sniffies.com selectors that the project depends on
 export const SNIFFIES_SELECTORS = {
-  /** Marker container carrying data-within-radius */
+  /** On the sniffies map, each user is a marker. The marker container carries the data-within-radius, which is important for the radius override. */
   MARKER_CONTAINER_SELECTOR: '[data-testid="markerUserContainer"]',
-  /** Map marker avatar image — click target that resolves a profile's user id. */
+  /** On the sniffies map, each user is a marker. This is the selector for the avatar image. This avatar image is important for how we pick up the profile's user id. */
   MARKER_AVATAR_SELECTOR: '[data-testid="cv-marker-avatar-image"]',
-  /** Profile panel root, hosts the name label and pin button. */
+  /** Profile panel root, hosts the name label. */
   APP_SCREEN_SELECTOR: "#app-screen",
   /** Cruiser name label inside the open profile panel. */
   NAME_LABEL_SELECTOR: '[data-testid="cruiserNameLabel"]',
-  /** Pin-user button — its appearance signals a (re)rendered profile panel. */
-  PIN_BUTTON_SELECTOR: '[data-testid="pinUserButton"]',
-  /** Profile three-dot options menu (only in the DOM while open) — the report button mounts inside it. */
+  /** Profile three-dot options menu (only in the DOM while profile is open). The report button mounts inside the menu. */
   PROFILE_OPTIONS_MENU_SELECTOR: '[data-testid="profileOptionsContainer"]',
   /** The profile's headline text (inside the profile panel). Sent along with a bot report. */
   PROFILE_HEADLINE_SELECTOR: '[data-testid="profileHeadlineTableContainer"] .headline',
-  /** Map's own travel-mode/hide-me/find-me icon row — the FAB's preferred mount target. */
+  /** Sniffies map travel-mode/hide-me/find-me icon row. This is the FAB's preferred mount target. */
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR: '[data-testid="iconHolderRightBottom"]',
-  /** Confirm button in Sniffies' own Travel Mode UI — clicking it PUTs the picked pin to the location API. */
+  /** Confirm button in Sniffies Travel Mode UI. Clicking it PUTs the picked pin to the location API. */
   TRAVEL_HERE_BUTTON_SELECTOR: '[data-testid="travelHereButton"]',
-  /** Travel Mode's city search box — anchors the pending-capture status message next to it. */
+  /** Travel Mode's city search box. Anchors the pending-capture status message next to it. */
   CITIES_INPUT_SELECTOR: '[data-testid="citiesInput"]',
-  /** "Profile Type" row in the Map Layers → Cruisers filter menu (only in the DOM while open) — our filter rows mount after it. */
+  /** "Profile Type" row in the Cruiser filter menu (only in the DOM while open). The new filter rows mount in the filter menu after it. */
   PROFILE_TYPE_FILTER_LABEL_SELECTOR: 'label[for="IS_PROFILE_TYPE"]',
   /** "Cruising Now" row in the same menu — our Last Online row mounts after it. */
   CONNECTED_NOW_FILTER_LABEL_SELECTOR: 'label[for="CONNECTED_NOW"]',
@@ -55,7 +53,6 @@ export const {
   MARKER_AVATAR_SELECTOR,
   APP_SCREEN_SELECTOR,
   NAME_LABEL_SELECTOR,
-  PIN_BUTTON_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
   PROFILE_HEADLINE_SELECTOR,
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR,

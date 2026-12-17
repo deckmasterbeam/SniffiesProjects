@@ -79,7 +79,6 @@ test.describe("live sniffies.com selector drift canary", () => {
     const avatarEntry = contract('[data-testid="cv-marker-avatar-image"]');
     const screenEntry = contract("#app-screen");
     const nameLabelEntry = contract('[data-testid="cruiserNameLabel"]');
-    const pinButtonEntry = contract('[data-testid="pinUserButton"]');
 
     await page.goto("https://sniffies.com/");
 
@@ -102,10 +101,6 @@ test.describe("live sniffies.com selector drift canary", () => {
     await expect(
       screen.locator(nameLabelEntry.selector),
       `${nameLabelEntry.description} (${nameLabelEntry.source})`,
-    ).toBeVisible();
-    await expect(
-      screen.locator(pinButtonEntry.selector),
-      `${pinButtonEntry.description} (${pinButtonEntry.source})`,
     ).toBeVisible();
   });
 
