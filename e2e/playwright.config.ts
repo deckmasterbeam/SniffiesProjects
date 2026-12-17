@@ -12,15 +12,18 @@ export default defineConfig({
   // bundles the trace/screenshot/video captured below into one browsable,
   // shareable file (`playwright-report/index.html`), viewable via
   // `npx playwright show-report`.
-  reporter: [["list"], ["html", { open: "never" }]],
+  // `yarn test:all` opens the report when it finishes, to watch the recordings.
+  reporter: [
+    ["list"],
+    ["html", { open: process.env.npm_lifecycle_event === "test:all" ? "always" : "never" }],
+  ],
   timeout: 60_000,
   use: {
-    // Kept only for a failing test, since these are meaningless on a pass and
-    // "on" would blow up storage on a suite that mostly fails while the flow
-    // is still being tuned against the live site.
+    // Every test is recorded so the report can show what it did. Traces and
+    // screenshots are only kept for failures.
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: "on",
   },
   projects: [
     {
@@ -28,7 +31,8 @@ export default defineConfig({
       // never run headless, there's no automated login to wait on.
       name: "setup",
       testMatch: /auth\.setup\.ts/,
-      use: { ...devices["Desktop Chrome"] },
+      // Don't film the login
+      use: { ...devices["Desktop Chrome"], video: "off" },
     },
     {
       // The live drift canary — see e2e/README.md. Deliberately not part of any

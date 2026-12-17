@@ -88,6 +88,14 @@ export interface LocationOverrideControllerOptions {
 
 export type ClientType = "chrome-client" | "userscript" | "bookmarklet";
 
+export interface ProblemReportOptions {
+  serverBase: string;
+  clientSecret: string;
+  getUserId: () => string;
+  clientType: ClientType;
+  version: string;
+}
+
 export interface LogInitOptions {
   serverBase: string;
   clientSecret: string;

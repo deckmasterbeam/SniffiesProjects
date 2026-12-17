@@ -19,6 +19,17 @@ export const STRINGS = {
     menuButton: "Sniffies Project: Report",
     menuButtonTitle: "Report as suspected bot",
   },
+  problemReport: {
+    button: "Report a problem",
+    title: "Report a problem",
+    description: "What went wrong?",
+    email: "Contact email (optional, only if you'd like a reply)",
+    cancel: "Cancel",
+    send: "Send",
+    sending: "Sending...",
+    sent: "Sent. Thank you!",
+    failed: "Failed to send. Please try again.",
+  },
   botBlock: {
     label: "Block Bot Accounts",
     hint: "Hide bot profiles from the map.",

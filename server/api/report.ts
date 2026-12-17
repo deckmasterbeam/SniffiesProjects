@@ -1,5 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors, json, requireClientAuth, requireDb } from "./_shared.js";
+import {
+  applyCors,
+  json,
+  readTrimmed,
+  requireClientAuth,
+  requireDb,
+  SNIFFIES_USER_ID_REGEX,
+} from "./_shared.js";
 
 const REPORT_TYPES = ["bot_suspected"] as const;
 type ReportType = (typeof REPORT_TYPES)[number];
@@ -8,18 +15,14 @@ const isReportType = (value: string): value is ReportType =>
   (REPORT_TYPES as readonly string[]).includes(value);
 
 const MESSAGE_MAX_LENGTH = 500;
-
-// Mirrors core/src/settings.ts's SNIFFIES_USER_ID_REGEX (24-char hex Mongo
-// ObjectId). Enforcing this server-side also rules out reporterUserId
-// containing the "," delimiter or "%"/"_" LIKE wildcards, which the dedupe
-// check below depends on.
-const SNIFFIES_USER_ID_REGEX = /^[a-f0-9]{24}$/i;
+const HEADLINE_MAX_LENGTH = 500;
 
 interface ReportBody {
   reportType?: unknown;
   reportedUserId?: unknown;
   reporterUserId?: unknown;
   message?: unknown;
+  headlineText?: unknown;
 }
 
 const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> => {
@@ -46,10 +49,10 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
 
   const body = (req.body ?? {}) as ReportBody;
   const reportType = typeof body.reportType === "string" ? body.reportType : "";
-  const reportedUserId = typeof body.reportedUserId === "string" ? body.reportedUserId.trim() : "";
-  const reporterUserId = typeof body.reporterUserId === "string" ? body.reporterUserId.trim() : "";
-  const message =
-    typeof body.message === "string" ? body.message.trim().slice(0, MESSAGE_MAX_LENGTH) : "";
+  const reportedUserId = readTrimmed(body.reportedUserId);
+  const reporterUserId = readTrimmed(body.reporterUserId);
+  const message = readTrimmed(body.message, MESSAGE_MAX_LENGTH);
+  const headlineText = readTrimmed(body.headlineText, HEADLINE_MAX_LENGTH);
 
   if (!isReportType(reportType)) {
     json(res, 400, { error: "invalid_report_type" });
@@ -82,6 +85,7 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
       {
         reporterId: reporterUserId,
         message: message || null,
+        headlineText: headlineText || null,
         reportedAt: new Date().toISOString(),
       },
     ]);

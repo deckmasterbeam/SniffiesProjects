@@ -12,6 +12,8 @@ export const SNIFFIES_SELECTORS = {
   PIN_BUTTON_SELECTOR: '[data-testid="pinUserButton"]',
   /** Profile three-dot options menu (only in the DOM while open) — the report button mounts inside it. */
   PROFILE_OPTIONS_MENU_SELECTOR: '[data-testid="profileOptionsContainer"]',
+  /** The profile's headline text (inside the profile panel). Sent along with a bot report. */
+  PROFILE_HEADLINE_SELECTOR: '[data-testid="profileHeadlineTableContainer"] .headline',
   /** Map's own travel-mode/hide-me/find-me icon row — the FAB's preferred mount target. */
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR: '[data-testid="iconHolderRightBottom"]',
   /** Confirm button in Sniffies' own Travel Mode UI — clicking it PUTs the picked pin to the location API. */
@@ -55,6 +57,7 @@ export const {
   NAME_LABEL_SELECTOR,
   PIN_BUTTON_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
+  PROFILE_HEADLINE_SELECTOR,
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR,
   TRAVEL_HERE_BUTTON_SELECTOR,
   CITIES_INPUT_SELECTOR,

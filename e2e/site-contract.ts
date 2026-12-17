@@ -31,6 +31,10 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     description: "Profile three-dot options menu. The report button mounts inside it",
     source: "core/src/report-button-hook.ts",
   },
+  PROFILE_HEADLINE_SELECTOR: {
+    description: "The profile's headline text. Sent along with a bot report",
+    source: "core/src/report-button-hook.ts",
+  },
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR: {
     description:
       "Map's own travel-mode/hide-me/find-me icon row. This is the FAB's preferred mount target",

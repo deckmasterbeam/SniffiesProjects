@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mockServerApis } from "./server-mocks.js";
+import { useRecorded } from "./use-recorded.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TAMPERMONKEY_PATH = path.resolve(__dirname, "../.tampermonkey");
@@ -97,7 +98,6 @@ export const test = base.extend<{ context: BrowserContext }>({
     );
     const context = await chromium.launchPersistentContext("", {
       headless: false,
-      // The config's `video` option doesn't reach a context we launch ourselves.
       recordVideo: { dir: testInfo.outputDir },
       args: [
         `--disable-extensions-except=${TAMPERMONKEY_PATH}`,
@@ -114,17 +114,7 @@ export const test = base.extend<{ context: BrowserContext }>({
     await allowUserScripts(context, new URL(worker.url()).host);
     await installUserscript(context);
 
-    // Only the tabs the test itself opens, not the setup ones above.
-    const testPages: Page[] = [];
-    context.on("page", (page) => testPages.push(page));
-    await use(context);
-    await context.close(); // finishes writing the videos
-    for (const page of testPages) {
-      await testInfo.attach("video", {
-        path: await page.video()!.path(),
-        contentType: "video/webm",
-      });
-    }
+    await useRecorded(context, use, testInfo);
   },
 });
 

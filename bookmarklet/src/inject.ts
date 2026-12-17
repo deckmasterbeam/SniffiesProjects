@@ -22,6 +22,8 @@ import {
   PANEL_CSS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   setAutoChatsEnabled,
@@ -40,6 +42,7 @@ import {
   watchOwnIdInDom,
   wireAutoChatsForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
   wireUpdateBanner,
   wireVersionBadge,
@@ -61,7 +64,9 @@ const main = () => {
   }
   alert("Sniffies Tools loaded! Tap the Sniffies Tools button on the map to open the panel.");
 
+  let ownUserId = "";
   watchOwnIdInDom((userId) => {
+    ownUserId = userId;
     void logInit({
       serverBase: __SERVER_BASE__,
       clientSecret: __CLIENT_SECRET__,
@@ -109,6 +114,10 @@ const main = () => {
   const updateBannerStyle = document.createElement("style");
   updateBannerStyle.textContent = UPDATE_BANNER_CSS;
   document.head.appendChild(updateBannerStyle);
+
+  const problemReportStyle = document.createElement("style");
+  problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+  document.head.appendChild(problemReportStyle);
 
   const premiumStyle = document.createElement("style");
   premiumStyle.textContent = PREMIUM_FEATURES_CSS;
@@ -196,6 +205,16 @@ const main = () => {
     },
     initialOpen: getProfileFiltersSectionOpen(),
     onToggle: setProfileFiltersSectionOpen,
+  });
+
+  const problemReportRoot = panel.querySelector<HTMLElement>("#snp-problem-report-root")!;
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: __SERVER_BASE__,
+    clientSecret: __CLIENT_SECRET__,
+    getUserId: () => ownUserId,
+    clientType: "bookmarklet",
+    version: __VERSION__,
   });
 
   // Shell interaction

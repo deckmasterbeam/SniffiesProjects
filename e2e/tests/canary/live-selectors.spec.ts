@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { SELECTOR_CONTRACT } from "../../site-contract.js";
 
 // Drift canary: checks that the DOM shapes our extension code depends on
@@ -39,28 +39,40 @@ const dismissLocationAlert = async (page: Page): Promise<void> => {
   }
 };
 
+/**
+ * Finds the first avatar a user could click.
+ *
+ * @param avatars - Marker avatar images to look through.
+ * @returns Its index in the list of avatars or -1
+ */
+const firstClickableIndex = (avatars: Locator): Promise<number> =>
+  avatars.evaluateAll((els) =>
+    els.findIndex((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return !!hit && el.contains(hit);
+    }),
+  );
+
 test.describe("live sniffies.com selector drift canary", () => {
   test("map shows at least one visitor marker", async ({ page }) => {
     const markerEntry = contract('[data-testid="markerUserContainer"]');
+    const avatarEntry = contract('[data-testid="cv-marker-avatar-image"]');
 
     await page.goto("https://sniffies.com/");
 
-    const markers = page.locator(markerEntry.selector);
-    // toBeAttached, not toBeVisible: markerUserContainer is a zero-size
-    // positioning anchor (confirmed live — display:block, visibility:visible,
-    // but a 0x0 bounding box on every marker) whose actual pixels come from
-    // an absolutely-positioned child. Our own code only ever does
-    // target.closest(MARKER_CONTAINER_SELECTOR) on a click and reads its data
-    // attributes (core/src/profile-border-hook.ts) — it never needs this
-    // element to have a layout box of its own, so toBeVisible()'s non-empty-
-    // bounding-box requirement was asserting a property this element was
-    // never meant to have.
-    await expect(
-      markers.first(),
-      `${markerEntry.description} (${markerEntry.source}) — if this fails, ` +
-        `either the selector drifted or there are genuinely no visitors nearby ` +
-        `right now; try again before assuming drift`,
-    ).toBeAttached({ timeout: 30_000 });
+    // look for avatars on the screen
+    const avatars = page.locator(`${markerEntry.selector} ${avatarEntry.selector}`);
+
+    await expect(async () => {
+      await dismissLocationAlert(page);
+      expect(
+        await firstClickableIndex(avatars),
+        `${markerEntry.description} (${markerEntry.source}) holding ${avatarEntry.description} ` +
+          `(${avatarEntry.source}) — if this fails, either the selectors drifted or there are ` +
+          `genuinely no visitors in view right now; try again before assuming drift`,
+      ).toBeGreaterThanOrEqual(0);
+    }).toPass({ timeout: 30_000 });
   });
 
   test("opening a profile panel exposes the expected controls", async ({ page }) => {
@@ -72,19 +84,10 @@ test.describe("live sniffies.com selector drift canary", () => {
     await page.goto("https://sniffies.com/");
 
     const avatars = page.locator(avatarEntry.selector);
-    const firstClickableIndex = () =>
-      avatars.evaluateAll((els) =>
-        els.findIndex((el) => {
-          const r = el.getBoundingClientRect();
-          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return !!hit && el.contains(hit);
-        }),
-      );
-    // One retried step: the location dialog can open between picking a marker and clicking it, so a
-    // short click timeout lets a blocked attempt fail fast, close the dialog and go again.
+
     await expect(async () => {
       await dismissLocationAlert(page);
-      const index = await firstClickableIndex();
+      const index = await firstClickableIndex(avatars);
       expect(
         index,
         `${avatarEntry.description} (${avatarEntry.source}) — no marker avatar is on-screen and unobstructed`,
@@ -104,5 +107,99 @@ test.describe("live sniffies.com selector drift canary", () => {
       screen.locator(pinButtonEntry.selector),
       `${pinButtonEntry.description} (${pinButtonEntry.source})`,
     ).toBeVisible();
+  });
+
+  test("the Map Layers filter menu has the structure our filter rows are built on", async ({
+    page,
+  }) => {
+    const profileType = contract('label[for="IS_PROFILE_TYPE"]');
+    const cruisingNow = contract('label[for="CONNECTED_NOW"]');
+    const endowment = contract('label[for="stats.endowment"]');
+
+    interface NativeRow {
+      name: string;
+      label: string;
+      host: string;
+      parts: string[];
+      source: string;
+    }
+    const statLine = (name: string, key: string, label = `label[for="${key}"]`): NativeRow => ({
+      name,
+      label,
+      host: "smart-select-filter ui-menu-item-group",
+      parts: [
+        ".menu-item-group",
+        ".list-item",
+        "label i",
+        "label span",
+        ".stat-button button .text-value",
+      ],
+      source: "core/src/filter-menu/stat-row.ts, range-row.ts",
+    });
+    const rows: NativeRow[] = [
+      {
+        name: profileType.description,
+        label: profileType.selector,
+        host: "filter-type-component",
+        parts: [
+          ".list-item-level-2",
+          "label",
+          "p",
+          ".trailing input[type=checkbox]",
+          ".options-container",
+        ],
+        source: "core/src/filter-menu/gender-row.ts",
+      },
+      {
+        name: cruisingNow.description,
+        label: cruisingNow.selector,
+        host: "ui-list-item-level-2",
+        parts: [
+          ".list-item-level-2",
+          ".details-title",
+          "label i",
+          "p",
+          ".trailing label input[type=checkbox]",
+          "#CONNECTED_NOW",
+        ],
+        source: "core/src/filter-menu/online-row.ts",
+      },
+
+      statLine("Age line", "stats.age"),
+      statLine("Position line", "sexuality.attitude"),
+      statLine(endowment.description, "stats.endowment", endowment.selector),
+      statLine("Body Type line", "stats.body"),
+      statLine("Sexuality line", "sexuality.spectrum"),
+    ];
+
+    await page.goto("https://sniffies.com/");
+
+    await expect(async () => {
+      await dismissLocationAlert(page);
+      await page.locator('[data-testid="mapLayersButton"]').click({ timeout: 3_000 });
+      await expect(page.locator(profileType.selector)).toBeAttached({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+
+    for (const row of rows) {
+      const host = page.locator(row.host).filter({ has: page.locator(row.label) });
+      await expect(
+        host,
+        `${row.name}: no ${row.host} holds ${row.label} (${row.source})`,
+      ).toHaveCount(1);
+      for (const part of row.parts) {
+        await expect(
+          host.locator(part).first(),
+          `${row.name}: missing "${part}" inside ${row.host} (${row.source}) — Sniffies may have ` +
+            `changed this row's markup`,
+        ).toBeAttached();
+      }
+    }
+
+    for (const selector of ["input#CRUISER_STATS", ".smart-options-container"]) {
+      await expect(
+        page.locator(selector),
+        `${selector} (core/src/filter-menu/stat-row.ts) is missing from the Map Layers menu`,
+      ).toBeAttached();
+    }
   });
 });

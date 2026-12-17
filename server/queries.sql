@@ -66,3 +66,9 @@ ORDER BY count DESC;
 
 INSERT INTO blocked_reporters (sniffies_user_id, reason)
 VALUES ('<user id>', 'spamming reports');
+
+-- problem reports
+
+SELECT id, reported_at, user_id, client_type, version, contact_email, description
+FROM problem_reports
+ORDER BY reported_at DESC;

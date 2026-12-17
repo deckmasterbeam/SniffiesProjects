@@ -22,6 +22,7 @@ const POPUP_HTML = `
   <div id="snp-auto-chats-root"></div>
   <div id="snp-bot-block-root"></div>
   <div id="snp-profile-filters-root"></div>
+  <div id="snp-problem-report-root"></div>
 `;
 
 const flushPromises = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -54,7 +55,7 @@ const loadModule = async () => {
   await flushPromises();
 };
 
-describe("popup — settings button", () => {
+describe("popup: settings button", () => {
   it("is hidden outside debug builds", async () => {
     await loadModule();
     expect(document.getElementById("open-settings")!.style.display).toBe("none");
@@ -75,7 +76,7 @@ describe("popup — settings button", () => {
   });
 });
 
-describe("popup — version badge", () => {
+describe("popup: version badge", () => {
   beforeEach(loadModule);
 
   it("renders the extension's manifest version", () => {
@@ -101,7 +102,7 @@ const loadWithStored = async (stored: Record<string, unknown>) => {
   await flushPromises();
 };
 
-describe("popup — premium features master toggle", () => {
+describe("popup: premium features master toggle", () => {
   it("is on by default with the configuration visible", async () => {
     await loadModule();
     const { premiumEnabled, premiumConfig } = getElements();
@@ -145,7 +146,7 @@ describe("popup — premium features master toggle", () => {
   });
 });
 
-describe("popup — profiles outside boundary", () => {
+describe("popup: profiles outside boundary", () => {
   beforeEach(loadModule);
 
   it("has no open-in picker, since those profiles open natively", () => {
@@ -153,7 +154,7 @@ describe("popup — profiles outside boundary", () => {
   });
 });
 
-describe("popup — favorites", () => {
+describe("popup: favorites", () => {
   beforeEach(loadModule);
 
   it("hides the favorites section when FAVORITES_NOTIFICATIONS_ENABLED is false", () => {
@@ -198,7 +199,7 @@ describe("popup — favorites", () => {
   });
 });
 
-describe("popup — bot blocking", () => {
+describe("popup: bot blocking", () => {
   beforeEach(loadModule);
 
   it("saves bot blocking section open state on toggle", () => {
@@ -209,7 +210,7 @@ describe("popup — bot blocking", () => {
   });
 });
 
-describe("popup — bot blocking count", () => {
+describe("popup: bot blocking count", () => {
   it("shows the distinct count blocked across today and yesterday", async () => {
     const today = new Date().toISOString().slice(0, 10);
     await chrome.storage.local.set({
@@ -235,7 +236,7 @@ describe("popup — bot blocking count", () => {
   });
 });
 
-describe("popup — location", () => {
+describe("popup: location", () => {
   it("shows no saved location and hides Clear when nothing has been captured", async () => {
     await loadModule();
     const { geoSaved, geoClear } = getElements();
@@ -257,7 +258,7 @@ describe("popup — location", () => {
   });
 });
 
-describe("popup — profile filters", () => {
+describe("popup: profile filters", () => {
   beforeEach(loadModule);
 
   it("is off by default and saves the switch when toggled", () => {
@@ -273,5 +274,13 @@ describe("popup — profile filters", () => {
     details.open = true;
     details.dispatchEvent(new Event("toggle"));
     expect(chrome.storage.local.set).toHaveBeenCalledWith({ profileFiltersSectionOpen: true });
+  });
+});
+
+describe("popup: problem report", () => {
+  beforeEach(loadModule);
+
+  it("shows no button when PROBLEM_REPORT_ENABLED is false", () => {
+    expect(document.getElementById("snp-problem-report-root")!.innerHTML).toBe("");
   });
 });

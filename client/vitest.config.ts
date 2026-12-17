@@ -25,6 +25,7 @@ export default defineConfig({
   },
   define: {
     __DEBUG__: "false",
+    __PROBLEM_REPORT_ENABLED__: "false",
     __SERVER_BASE__: JSON.stringify(""),
     __CLIENT_SECRET__: JSON.stringify(""),
     __FAVORITES_NOTIFICATIONS_ENABLED__: "false",

@@ -198,6 +198,22 @@ describe("happy path", () => {
     expect(parsed[0].message.length).toBe(500);
   });
 
+  it("stores the trimmed headlineText in the message entry", async () => {
+    const sqlFn = setupSql([]);
+    const { status } = await callPost({
+      reportType: "bot_suspected",
+      reportedUserId: REPORTED_USER_ID,
+      reporterUserId: REPORTER_USER_ID,
+      headlineText: "  Tight, Fun Sized Btm  ",
+    });
+    expect(status).toBe(200);
+    const messageJsonArg = (sqlFn.mock.calls[1] as unknown[]).find(
+      (arg): arg is string => typeof arg === "string" && arg.startsWith("["),
+    );
+    const parsed = JSON.parse(messageJsonArg as string) as { headlineText: string }[];
+    expect(parsed[0].headlineText).toBe("Tight, Fun Sized Btm");
+  });
+
   it("succeeds without an optional message", async () => {
     setupSql([]);
     const { status, body } = await callPost({

@@ -107,6 +107,7 @@ const buildOptions = {
     __SERVER_BASE__: JSON.stringify(process.env.SERVER_BASE ?? ""),
     __CLIENT_SECRET__: JSON.stringify(process.env.CLIENT_SECRET ?? ""),
     __DEBUG__: String(!prod && process.env.DEBUG === "true"),
+    __PROBLEM_REPORT_ENABLED__: String(process.env.PROBLEM_REPORT_ENABLED === "true"),
     __FAVORITES_NOTIFICATIONS_ENABLED__: String(
       process.env.FAVORITES_NOTIFICATIONS_ENABLED === "true",
     ),

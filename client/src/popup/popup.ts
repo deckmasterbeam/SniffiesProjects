@@ -1,4 +1,9 @@
-import { DEBUG, FAVORITES_NOTIFICATIONS_ENABLED } from "@client/shared/env.js";
+import {
+  CLIENT_SECRET,
+  DEBUG,
+  FAVORITES_NOTIFICATIONS_ENABLED,
+  SERVER_BASE,
+} from "@client/shared/env.js";
 import {
   getLocalSettings,
   setAutoChatsEnabled,
@@ -24,6 +29,8 @@ import {
   DEFAULT_GEO_OVERRIDE,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   UPDATE_BANNER_CSS,
@@ -33,6 +40,7 @@ import {
   wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
   wireUpdateBanner,
   wireVersionBadge,
@@ -64,6 +72,10 @@ document.head.appendChild(versionStyle);
 const updateBannerStyle = document.createElement("style");
 updateBannerStyle.textContent = UPDATE_BANNER_CSS;
 document.head.appendChild(updateBannerStyle);
+
+const problemReportStyle = document.createElement("style");
+problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+document.head.appendChild(problemReportStyle);
 
 // ── Element references ────────────────────────────────────────────────────────
 
@@ -159,6 +171,16 @@ const init = async (): Promise<void> => {
     onToggle: (open) => {
       void setProfileFiltersSectionOpen(open);
     },
+  });
+
+  const problemReportRoot = document.getElementById("snp-problem-report-root")!;
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => settings.sniffiesUserId,
+    clientType: "chrome-client",
+    version: chrome.runtime.getManifest().version,
   });
 };
 

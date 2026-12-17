@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors, json, requireDb, requireWatcherAuth } from "./_shared.js";
+import { applyCors, json, readTrimmed, requireDb, requireWatcherAuth } from "./_shared.js";
 
 interface NotifyBody {
   userId?: unknown;
@@ -25,7 +25,7 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
   }
 
   const body = (req.body ?? {}) as NotifyBody;
-  const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+  const userId = readTrimmed(body.userId);
   if (!userId) {
     json(res, 400, { error: "userId_required" });
     return;

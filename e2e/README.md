@@ -80,6 +80,11 @@ switch, installs the built `.user.js` by opening its URL (served from localhost)
 **Install**, then opens the mock page. Rebuild the userscript first, as above. See
 [`fixtures/tampermonkey.ts`](fixtures/tampermonkey.ts).
 
+`tests/tampermonkey/panel.spec.ts` drives the settings panel: sections, switches and the settings they
+save, conditional UI, and snapshots. The accessibility snapshots (`*.aria.yml`) work anywhere; the
+screenshots (`*-win32.png`) are Windows-only baselines. Re-record either with
+`yarn test:tampermonkey --update-snapshots`.
+
 It runs on your machine only: it **skips** when `e2e/.tampermonkey/` is missing, and CI doesn't run
 it. To create that folder, copy your installed Tampermonkey (it's third-party code, gitignored). Find
 the version folders (PowerShell):
@@ -180,7 +185,7 @@ the `source` field on the failing entry in `site-contract.ts`), and the fixture 
 
 ```bash
 yarn test:canary:debug   # step through with the Playwright Inspector
-yarn report               # open the last HTML report (trace/screenshot/video per failure)
+yarn report               # open the last HTML report (video per test; trace/screenshot per failure)
 ```
 
 **If the browser opens to a blank tab and just sits there:** that's not stuck — `--debug` always

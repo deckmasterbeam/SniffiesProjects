@@ -53,6 +53,11 @@ export {
   wirePremiumFeaturesForm,
 } from "@core/premium-features-ui.js";
 export type { PremiumFeaturesFormHandle } from "@core/premium-features-ui.js";
+export {
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
+  wireProblemReport,
+} from "@core/problem-report.js";
 export { installProfileBorderRedirect } from "@core/profile-border-hook.js";
 export type { ProfileBorderHookResult } from "@core/profile-border-hook.js";
 export {

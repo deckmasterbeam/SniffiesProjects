@@ -27,6 +27,8 @@ import {
   PANEL_CSS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   setAutoChatsEnabled,
@@ -43,6 +45,7 @@ import {
   wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
   wireUpdateBanner,
   wireVersionBadge,
@@ -55,7 +58,7 @@ import {
   refreshBlockedBotsIfStale,
   type ReportFeatureState,
 } from "@userscript/report.js";
-import { VERSION } from "@userscript/shared/env.js";
+import { CLIENT_SECRET, SERVER_BASE, VERSION } from "@userscript/shared/env.js";
 import {
   getBlockedBotEventsByDay,
   getBotBlockingEnabled,
@@ -182,6 +185,10 @@ export function mountUI(state: HookState | null): void {
   updateBannerStyle.textContent = UPDATE_BANNER_CSS;
   document.head.appendChild(updateBannerStyle);
 
+  const problemReportStyle = document.createElement("style");
+  problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+  document.head.appendChild(problemReportStyle);
+
   const fab = document.createElement("button");
   fab.id = "snp-fab";
   fab.title = "Sniffies Tools";
@@ -303,6 +310,16 @@ export function mountUI(state: HookState | null): void {
     },
     initialOpen: getProfileFiltersSectionOpen(),
     onToggle: setProfileFiltersSectionOpen,
+  });
+
+  const problemReportRoot = panel.querySelector<HTMLElement>("#snp-problem-report-root")!;
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => reportState.currentSniffiesUserId,
+    clientType: "userscript",
+    version: VERSION,
   });
 
   const closeBtn = panel.querySelector<HTMLButtonElement>("#snp-close")!;
