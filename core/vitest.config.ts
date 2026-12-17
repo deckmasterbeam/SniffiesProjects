@@ -21,6 +21,7 @@ export default defineConfig({
   },
   define: {
     __DEBUG__: "false",
+    __PROBLEM_REPORT_ENABLED__: "true",
   },
   test: {
     environment: "jsdom",

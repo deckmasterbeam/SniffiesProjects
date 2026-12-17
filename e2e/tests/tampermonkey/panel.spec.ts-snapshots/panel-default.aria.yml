@@ -1,0 +1,19 @@
+- heading "Sniffies Plug-ins" [level=1]
+- text: /v\d+\.\d+\.\d+/
+- button "Close": ✕
+- group:
+  - checkbox "Premium Features" [checked]
+  - paragraph: Premium Features
+  - text: ›
+- group:
+  - checkbox "Auto Chats" [checked]
+  - paragraph: Auto Chats
+  - text: ›
+- group:
+  - checkbox "Block Bot Accounts" [checked]
+  - paragraph: Block Bot Accounts
+  - text: ›
+- group:
+  - checkbox "Expanded Filters"
+  - paragraph: Expanded Filters
+  - text: ›

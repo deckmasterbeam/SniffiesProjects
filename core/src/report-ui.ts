@@ -1,4 +1,5 @@
 import type { ReportFormContract } from "@core/contracts.js";
+import { qs } from "@core/dom.js";
 import REPORT_MODAL_CSS from "@core/report-modal.css";
 import RAW_REPORT_MODAL_HTML from "@core/report-modal.html";
 import { STRINGS, render } from "@core/strings.js";
@@ -17,13 +18,11 @@ export const wireReportModal = (
   container: Element,
   options: ReportFormContract,
 ): ReportModalHandle => {
-  const el = <T extends Element>(id: string): T => container.querySelector<T>(`#${id}`) as T;
-
-  const backdrop = el<HTMLElement>("snp-report-backdrop");
-  const messageField = el<HTMLTextAreaElement>("snp-report-message");
-  const statusEl = el<HTMLElement>("snp-report-status");
-  const cancelBtn = el<HTMLButtonElement>("snp-report-cancel");
-  const submitBtn = el<HTMLButtonElement>("snp-report-submit");
+  const backdrop = qs<HTMLElement>(container, "#snp-report-backdrop");
+  const messageField = qs<HTMLTextAreaElement>(container, "#snp-report-message");
+  const statusEl = qs<HTMLElement>(container, "#snp-report-status");
+  const cancelBtn = qs<HTMLButtonElement>(container, "#snp-report-cancel");
+  const submitBtn = qs<HTMLButtonElement>(container, "#snp-report-submit");
 
   backdrop.style.display = "none";
 

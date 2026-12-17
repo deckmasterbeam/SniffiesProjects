@@ -19,6 +19,17 @@ export const STRINGS = {
     menuButton: "Sniffies Project: Report",
     menuButtonTitle: "Report as suspected bot",
   },
+  problemReport: {
+    button: "Report a problem",
+    title: "Report a problem",
+    description: "What went wrong?",
+    email: "Contact email (optional, only if you'd like a reply)",
+    cancel: "Cancel",
+    send: "Send",
+    sending: "Sending...",
+    sent: "Sent. Thank you!",
+    failed: "Failed to send. Please try again.",
+  },
   botBlock: {
     label: "Block Bot Accounts",
     hint: "Hide bot profiles from the map.",
@@ -69,6 +80,17 @@ export const STRINGS = {
   },
   readReceipt: {
     seen: "Seen",
+  },
+  autoChat: {
+    label: "Auto Chats",
+    hint: "When chatting with someone, you can press the + sign above the chat input to create a new Auto Chat. When you click on an auto chat, the chat input is filled with that saved message.",
+    add: "Add auto chat",
+    message: "Message",
+    title: "Title (optional)",
+    cancel: "Cancel",
+    save: "Save",
+    remove: (text: string): string => `Remove auto chat: ${text}`,
+    removeConfirm: (text: string): string => `Remove auto chat "${text}"?`,
   },
   filterMenu: {
     gender: "Gender",

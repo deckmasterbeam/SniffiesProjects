@@ -77,6 +77,8 @@ export const SETTINGS_KEYS = {
   hasPlus: "hasPlus",
   premiumFeaturesEnabled: "premiumFeaturesEnabled",
   premiumFeatureFlags: "premiumFeatureFlags",
+  autoChatsEnabled: "autoChatsEnabled",
+  autoChatsSectionOpen: "autoChatsSectionOpen",
 } as const;
 
 export interface ExtensionLocalSettings {
@@ -99,6 +101,8 @@ export interface ExtensionLocalSettings {
   hasPlus: boolean | null;
   premiumFeaturesEnabled: boolean;
   premiumFeatureFlags: PremiumFeatureFlags;
+  autoChatsEnabled: boolean;
+  autoChatsSectionOpen: boolean;
 }
 
 export const DEFAULT_LOCAL_SETTINGS: ExtensionLocalSettings = {
@@ -121,4 +125,6 @@ export const DEFAULT_LOCAL_SETTINGS: ExtensionLocalSettings = {
   hasPlus: null,
   premiumFeaturesEnabled: true,
   premiumFeatureFlags: DEFAULT_PREMIUM_FEATURE_FLAGS,
+  autoChatsEnabled: true,
+  autoChatsSectionOpen: false,
 };

@@ -12,19 +12,20 @@ vercel deploy     # production
 
 ## Environment variables
 
-| Variable              | Required | Description                                                                                              |
-| --------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_URL`        | Yes      | Neon connection string                                                                                   |
-| `TEXTBELT_KEY`        | Yes      | Textbelt API key                                                                                         |
-| `CLIENT_SECRET`       | Yes      | Bearer token baked into the client extension dist                                                        |
-| `WATCHER_SECRET`      | Yes      | Bearer token baked into the watcher extension dist                                                       |
-| `DASHBOARD_ENABLED`   | No       | Must be exactly `"true"` to serve `/dashboard`. Set only on the Vercel-Authentication-protected project. |
-| `ALLOWED_ORIGINS`     | No       | Comma-separated allowed CORS origins. Defaults to all.                                                   |
-| `DAILY_SMS_LIMIT`     | No       | Max SMS per phone per 24 h (default: `10`)                                                               |
-| `SAVE_NUMBER_ENABLED` | No       | Must be exactly `"true"` to turn on `save-number`. See [Feature gates](#feature-gates).                  |
-| `SEND_GUID_ENABLED`   | No       | Must be exactly `"true"` to turn on `send-guid`. See [Feature gates](#feature-gates).                    |
-| `FAVORITES_ENABLED`   | No       | Must be exactly `"true"` to turn on `favorites`. See [Feature gates](#feature-gates).                    |
-| `NOTIFY_TEST_ENABLED` | No       | Must be exactly `"true"` to turn on `notify-test`. See [Feature gates](#feature-gates).                  |
+| Variable                 | Required | Description                                                                                              |
+| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_URL`           | Yes      | Neon connection string                                                                                   |
+| `TEXTBELT_KEY`           | Yes      | Textbelt API key                                                                                         |
+| `CLIENT_SECRET`          | Yes      | Bearer token baked into the client extension dist                                                        |
+| `WATCHER_SECRET`         | Yes      | Bearer token baked into the watcher extension dist                                                       |
+| `DASHBOARD_ENABLED`      | No       | Must be exactly `"true"` to serve `/dashboard`. Set only on the Vercel-Authentication-protected project. |
+| `ALLOWED_ORIGINS`        | No       | Comma-separated allowed CORS origins. Defaults to all.                                                   |
+| `DAILY_SMS_LIMIT`        | No       | Max SMS per phone per 24 h (default: `10`)                                                               |
+| `SAVE_NUMBER_ENABLED`    | No       | Must be exactly `"true"` to turn on `save-number`. See [Feature gates](#feature-gates).                  |
+| `SEND_GUID_ENABLED`      | No       | Must be exactly `"true"` to turn on `send-guid`. See [Feature gates](#feature-gates).                    |
+| `FAVORITES_ENABLED`      | No       | Must be exactly `"true"` to turn on `favorites`. See [Feature gates](#feature-gates).                    |
+| `NOTIFY_TEST_ENABLED`    | No       | Must be exactly `"true"` to turn on `notify-test`. See [Feature gates](#feature-gates).                  |
+| `PROBLEM_REPORT_ENABLED` | No       | Must be exactly `"true"` to turn on `problem-report`. See [Feature gates](#feature-gates).               |
 
 ### Two-secret model
 
@@ -40,14 +41,15 @@ Set `SERVER_BASE` in the client and watcher builds to point at the deployed URL 
 
 The phone/favorites flow (`save-number`, `send-guid`, `favorites`, `notify-test`) isn't live yet — the client's settings UI keeps it hidden behind its own `FAVORITES_NOTIFICATIONS_ENABLED` build flag, but the server endpoints themselves were still reachable by anyone with `CLIENT_SECRET`, which is extractable from the shipped extension. Since that secret alone isn't a strong access control, each of these four endpoints is additionally hard-gated server-side by its own env var:
 
-| Endpoint      | Flag                  |
-| ------------- | --------------------- |
-| `save-number` | `SAVE_NUMBER_ENABLED` |
-| `send-guid`   | `SEND_GUID_ENABLED`   |
-| `favorites`   | `FAVORITES_ENABLED`   |
-| `notify-test` | `NOTIFY_TEST_ENABLED` |
+| Endpoint         | Flag                     |
+| ---------------- | ------------------------ |
+| `save-number`    | `SAVE_NUMBER_ENABLED`    |
+| `send-guid`      | `SEND_GUID_ENABLED`      |
+| `favorites`      | `FAVORITES_ENABLED`      |
+| `notify-test`    | `NOTIFY_TEST_ENABLED`    |
+| `problem-report` | `PROBLEM_REPORT_ENABLED` |
 
-Until an endpoint's flag is set to exactly `"true"` in the Vercel project's environment variables (and redeployed), it responds `404 { "error": "not_found" }` — before the auth check runs, so a disabled endpoint doesn't even confirm that it exists or that it expects a bearer token. Flip the relevant flag to `"true"` and redeploy when that endpoint is ready to launch; no code changes needed. Each flag can be turned on independently. The gate lives in `requireFeatureFlag` in [`_shared.ts`](./api/_shared.ts).
+Until an endpoint's flag is set to exactly `"true"` in the Vercel project's environment variables (and redeployed), it responds `404 { "error": "not_found" }` — before the auth check runs, so a disabled endpoint doesn't even confirm that it exists or that it expects a bearer token. Flip the relevant flag to `"true"` and redeploy when that endpoint is ready to launch; no code changes needed. Each flag can be turned on independently. `problem-report` is gated the same way (the panel's "Report a problem" button shows the "Failed to send" message while it is off). The gate lives in `requireFeatureFlag` in [`_shared.ts`](./api/_shared.ts).
 
 ## Database
 
@@ -64,6 +66,7 @@ Run [`schema.sql`](./schema.sql) against your Neon database to create all tables
 | `blocked_reporters`   | Sniffies ids whose reports are silently dropped                   |
 | `pending_reports`     | Consolidated bot reports awaiting manual review                   |
 | `validated_reports`   | Manually confirmed bot reports; served as the "blocked bots" list |
+| `problem_reports`     | Free-text problem reports from the client panel                   |
 
 ---
 
@@ -305,7 +308,8 @@ Reports a profile as a suspected bot. Called from the report button injected int
   "reportType": "bot_suspected",
   "reportedUserId": "abc123",
   "reporterUserId": "def456",
-  "message": "optional note, max 500 chars"
+  "message": "optional note, max 500 chars",
+  "headlineText": "optional reported profile headline, max 500 chars"
 }
 ```
 
@@ -329,6 +333,49 @@ reporter reporting the same profile twice is a no-op.
 | 400    | `reportedUserId_and_reporterUserId_required` | Missing required fields             |
 | 404    | `not_found`                                  | Feature gate is off                 |
 | 500    | `db_error`                                   | Database failure                    |
+
+---
+
+### `POST /api/problem-report`
+
+Stores a free-text problem report from the panel's "Report a problem" button. The contact email is optional and only meant for following up with the sender.
+
+**Feature gate:** `PROBLEM_REPORT_ENABLED=true` (see [Feature gates](#feature-gates))
+
+**Auth:** `Authorization: Bearer <CLIENT_SECRET>`
+
+**Request**
+
+```json
+{
+  "description": "The filter menu won't open",
+  "email": "me@example.com",
+  "userId": "694abfeb1cf11f4a71d32027",
+  "clientType": "userscript",
+  "version": "0.1.0"
+}
+```
+
+`email` and `userId` are optional. `clientType` must be `"chrome-client"`, `"userscript"` or `"bookmarklet"`. `description` is capped at 2000 characters.
+
+**Response**
+
+```json
+{ "ok": true }
+```
+
+**Errors**
+
+| Status | `error`                | Meaning                                        |
+| ------ | ---------------------- | ---------------------------------------------- |
+| 404    | `not_found`            | Feature gate is off                            |
+| 400    | `description_required` | Missing or empty `description`                 |
+| 400    | `invalid_client`       | `clientType` not recognized, or no `version`   |
+| 400    | `invalid_email`        | `email` is not an address, or longer than 254  |
+| 400    | `invalid_user_id`      | `userId` is not a 24-character hex Sniffies id |
+| 500    | `db_error`             | Database failure                               |
+
+Read them with the `problem reports` query in [`queries.sql`](./queries.sql).
 
 ---
 
@@ -357,58 +404,20 @@ the client on init (and cached for 24h) to build the "blocked bots" filter list.
 ## Manual review workflow
 
 There is no admin UI for reviewing reports (see the TODO's "Future TODO" section). Everything below
-is done with direct database access — paste these into the Neon console's SQL Editor (the queries
-below run as a real session there, so `BEGIN`/`COMMIT` work as written; the project's `POSTGRES_URL`
-in `.env` names which Neon project/branch to open it against).
+is done with direct database access — paste the statements from [`queries.sql`](./queries.sql) into
+the Neon console's SQL Editor.
 
-**Reviewing what's still pending**, ordered so the accounts reported by the most distinct people
-surface first (the strongest signal):
+**Reviewing what's still pending:** the `pending reports` query, ordered so the accounts reported by
+the most distinct people surface first (the strongest signal).
 
-```sql
-SELECT
-  id,
-  reported_user_id,
-  report_type,
-  report_count,
-  reporting_user_ids,
-  messages,
-  first_reported_at,
-  last_reported_at
-FROM pending_reports
-WHERE status = 'pending'
-ORDER BY report_count DESC, last_reported_at DESC;
-```
+**Promoting a confirmed bot report:** the `review report` transactions insert a corresponding row
+into `validated_reports` (`source_report_id` keeps a pointer back to the `pending_reports` row it
+came from) and mark the pending row handled. It's kept, not deleted: `validated_reports` doesn't
+carry `reporting_user_ids` or `messages`, so `pending_reports` is the only place that audit trail
+(who reported it, and what they said) lives, and `source_report_id` is a foreign key that would
+reject deleting a row it still points to anyway. Swap in the `pending_reports.id` you're promoting.
 
-**Promoting a confirmed bot report** — insert a corresponding row into `validated_reports`
-(`source_report_id` keeps a pointer back to the `pending_reports` row it came from) and mark the
-pending row handled. It's kept, not deleted: `validated_reports` doesn't carry `reporting_user_ids`
-or `messages`, so `pending_reports` is the only place that audit trail (who reported it, and what
-they said) lives, and `source_report_id` is a foreign key that would reject deleting a row it still
-points to anyway. Swap in the `pending_reports.id` you're promoting (from the query above):
-
-```sql
-BEGIN;
-
-INSERT INTO validated_reports (reported_user_id, report_type, source_report_id, note)
-SELECT reported_user_id, report_type, id, 'promoted after manual review'
-FROM pending_reports
-WHERE id = 123;  -- the pending_reports.id you're promoting
-
-UPDATE pending_reports
-SET status = 'validated'
-WHERE id = 123;
-
-COMMIT;
-```
-
-It's a one-way promotion — there's currently no code path to un-block/expire a validated report, so
-`DELETE FROM validated_reports WHERE reported_user_id = '...'` manually if one needs to be reversed.
-
-**Blocking an abusive reporter:** insert a row into `blocked_reporters` — `sniffies_user_id` is the
-only required column, `reason` is a free-text note for whoever's looking at the table later. Once
-blocked, that reporter's `/api/report` calls are silently dropped (see above).
-
-```sql
-INSERT INTO blocked_reporters (sniffies_user_id, reason)
-VALUES ('abc123def456abc123def456', 'spamming reports against unrelated accounts');
-```
+**Blocking an abusive reporter:** `block an abusive reporter` inserts a row into `blocked_reporters`
+— `sniffies_user_id` is the only required column, `reason` is a free-text note for whoever's looking
+at the table later. Once blocked, that reporter's `/api/report` calls are silently dropped (see
+above).

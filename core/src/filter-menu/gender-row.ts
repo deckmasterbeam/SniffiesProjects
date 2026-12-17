@@ -1,4 +1,5 @@
 import { stripTestIds, type MountedRow, type Row } from "@core/filter-menu/row.js";
+import { makeButton } from "@core/make-button.js";
 import { allowedGenders, GENDERS, type Gender, type ProfileFilters } from "@core/profile-filter.js";
 import { PROFILE_TYPE_FILTER_LABEL_SELECTOR } from "@core/sniffies-selectors.js";
 import { STRINGS } from "@core/strings.js";
@@ -43,12 +44,7 @@ const buildGenderRow = (
   const body = document.createElement("div");
   body.className = "snp-filter-body";
   const buttons = GENDERS.map((gender) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "snp-gender-option";
-    button.dataset.gender = gender;
-    button.textContent = GENDER_LABELS[gender];
-    button.addEventListener("click", () => {
+    const button = makeButton("snp-gender-option", GENDER_LABELS[gender], () => {
       const { genders } = filters.gender;
       if (!genders.includes(gender)) {
         filters.gender.genders = GENDERS.filter((g) => g === gender || genders.includes(g));
@@ -60,6 +56,7 @@ const buildGenderRow = (
       }
       changed();
     });
+    button.dataset.gender = gender;
     body.appendChild(button);
     return button;
   });

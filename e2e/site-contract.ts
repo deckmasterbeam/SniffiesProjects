@@ -16,19 +16,19 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     source: "core/src/report-button-hook.ts",
   },
   APP_SCREEN_SELECTOR: {
-    description: "Profile panel root, hosts the name label and pin button",
+    description: "Profile panel root, hosts the name label",
     source: "core/src/report-button-hook.ts, client/src/content/sniffies-profile-id.ts",
   },
   NAME_LABEL_SELECTOR: {
     description: "Cruiser name label inside the open profile panel",
     source: "core/src/report-button-hook.ts, client/src/content/sniffies-profile-id.ts",
   },
-  PIN_BUTTON_SELECTOR: {
-    description: "Pin-user button. Its appearance signals a (re)rendered profile panel",
-    source: "core/src/report-button-hook.ts",
-  },
   PROFILE_OPTIONS_MENU_SELECTOR: {
     description: "Profile three-dot options menu. The report button mounts inside it",
+    source: "core/src/report-button-hook.ts",
+  },
+  PROFILE_HEADLINE_SELECTOR: {
+    description: "The profile's headline text. Sent along with a bot report",
     source: "core/src/report-button-hook.ts",
   },
   ICON_HOLDER_RIGHT_BOTTOM_SELECTOR: {
@@ -87,9 +87,22 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
       "Sniffies' own Seen marker in a message row (paid accounts). The read-receipt hook skips drawing its own when present",
     source: "core/src/read-receipt-hook.ts",
   },
+  READ_RECEIPT_PROMPT_SELECTOR: {
+    description:
+      "Sniffies upgrade-to-see-read-receipts row in a chat (free accounts). The read-receipt hook hides it",
+    source: "core/src/read-receipt-hook.ts",
+  },
   OWN_MARKER_SELECTOR: {
     description: "The account's own map marker. Its element id is the user id the bookmarklet logs",
     source: "core/src/own-id-dom.ts",
+  },
+  CHAT_COMPOSER_SELECTOR: {
+    description: "The chat input row. Our auto chat row mounts just above it",
+    source: "core/src/auto-chat-hook.ts",
+  },
+  CHAT_TEXTAREA_SELECTOR: {
+    description: "The message textarea in the chat input row. Tapping an auto chat fills it",
+    source: "core/src/auto-chat-hook.ts",
   },
 };
 

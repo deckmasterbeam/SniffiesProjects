@@ -21,6 +21,7 @@ const makeFakeXhr = (): typeof XMLHttpRequest => {
     send(body?: unknown): void {
       sent.push(body);
     }
+    abort(): void {}
   }
   return FakeXhr as unknown as typeof XMLHttpRequest;
 };
@@ -151,6 +152,68 @@ describe("the stat takeover through real XHR sends", () => {
     });
     const xhr = request("POST", `${API}/api/authenticate/current`, "{}", saved);
     expect(JSON.parse(xhr.responseText)).toEqual(JSON.parse(saved));
+  });
+
+  describe("while the settings are still loading", () => {
+    const body = filtersBody({ "stats.endowment": { min: 20, max: 30 } });
+    const URL_MAP = `${API}/api/post-authentication`;
+    let on: boolean;
+    let arrive: () => Promise<void>;
+
+    beforeEach(() => {
+      on = false;
+      let resolve!: () => void;
+      const ready = new Promise<void>((done) => {
+        resolve = done;
+      });
+      arrive = async () => {
+        resolve();
+        await ready;
+      };
+      const takeover = statTakeover(
+        () => owned,
+        () => on,
+      );
+      installProfileFilterHook(
+        [],
+        () => false,
+        takeover.rewriteBody,
+        takeover.disableSavedStats,
+        ready,
+      );
+    });
+
+    it("holds a map request, then sends it using the settings that arrived", async () => {
+      request("POST", URL_MAP, body);
+      expect(sent).toEqual([]);
+      on = true;
+      await arrive();
+      expect(JSON.parse(sent[0] as string).filters).toEqual({ BASIC_FILTERS: {} });
+      request("POST", URL_MAP, body);
+      expect(sent).toHaveLength(2);
+    });
+
+    it("never sends a held request the page cancelled", async () => {
+      request("POST", URL_MAP, body).abort();
+      await arrive();
+      expect(sent).toEqual([]);
+    });
+
+    it("drops the held send when the page reopens the request", async () => {
+      const xhr = request("POST", URL_MAP, body);
+      xhr.open("POST", `${API}/api/other`);
+      xhr.send("next");
+      await arrive();
+      expect(sent).toEqual(["next"]);
+    });
+
+    it("sends other requests, and synchronous ones, straight away", () => {
+      request("POST", `${API}/api/other`, "other");
+      const xhr = new window.XMLHttpRequest();
+      xhr.open("POST", URL_MAP, false);
+      xhr.send("sync");
+      expect(sent).toEqual(["other", "sync"]);
+    });
   });
 
   describe("a profile with no endowment listed, in the map response", () => {

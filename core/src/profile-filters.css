@@ -1,8 +1,8 @@
-#snp-profile-filters-root {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) {
   margin: 0 -16px;
 }
 
-#snp-profile-filters-root .section {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .section {
   background: transparent;
   border: none;
   border-radius: 0;
@@ -12,7 +12,7 @@
   gap: 0;
 }
 
-#snp-profile-filters-root .section h2 {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .section h2 {
   margin: 0;
   font-size: 10px;
   font-weight: 700;
@@ -21,12 +21,12 @@
   color: #7a90a4;
 }
 
-#snp-profile-filters-root details.collapsible {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible {
   padding: 0;
   display: block;
 }
 
-#snp-profile-filters-root details.collapsible summary {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible summary {
   list-style: none;
   cursor: pointer;
   padding: 0 12px;
@@ -38,15 +38,17 @@
   user-select: none;
 }
 
-#snp-profile-filters-root details.collapsible summary::-webkit-details-marker {
+:is(#snp-profile-filters-root, #snp-auto-chats-root)
+  details.collapsible
+  summary::-webkit-details-marker {
   display: none;
 }
 
-#snp-profile-filters-root details.collapsible summary:hover::after {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible summary:hover::after {
   color: #768eb8;
 }
 
-#snp-profile-filters-root details.collapsible summary::after {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible summary::after {
   content: "›";
   margin-left: auto;
   font-size: 16px;
@@ -58,22 +60,22 @@
     color 0.25s;
 }
 
-#snp-profile-filters-root details.collapsible[open] summary::after {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible[open] summary::after {
   transform: rotate(270deg);
 }
 
-#snp-profile-filters-root details.collapsible summary h2 {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) details.collapsible summary h2 {
   margin: 0;
 }
 
-#snp-profile-filters-root .collapsible-body {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .collapsible-body {
   padding: 12px 12px 12px 56px;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
-#snp-profile-filters-root .row {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -82,13 +84,13 @@
   color: #ffffff;
 }
 
-#snp-profile-filters-root .row input[type="checkbox"] {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .row input[type="checkbox"] {
   accent-color: #ff5500;
   width: 14px;
   height: 14px;
 }
 
-#snp-profile-filters-root .hint {
+:is(#snp-profile-filters-root, #snp-auto-chats-root) .hint {
   font-size: 12px;
   color: #aebcd0;
   margin: 0;

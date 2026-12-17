@@ -6,6 +6,7 @@ import { RANGE_ROWS } from "@core/filter-menu/range-row.js";
 import { type Row } from "@core/filter-menu/row.js";
 import { createOwnedSync, STAT_ROWS } from "@core/filter-menu/stat-row.js";
 import { createLogger } from "@core/log.js";
+import { makeButton } from "@core/make-button.js";
 import { STRINGS } from "@core/strings.js";
 
 const STYLE_ID = "snp-filter-menu-style";
@@ -39,17 +40,11 @@ export const installProfileFiltersMenu = (options: ProfileFiltersMenuContract): 
 
   const syncOwned = createOwnedSync(filters);
 
-  const makeApply = (): HTMLButtonElement => {
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "snp-filter-apply";
-    apply.textContent = STRINGS.filterMenu.reloadToApply;
-    apply.addEventListener("click", (event) => {
+  const makeApply = (): HTMLButtonElement =>
+    makeButton("snp-filter-apply", STRINGS.filterMenu.reloadToApply, (event) => {
       event.stopPropagation();
       (options.reloadPage ?? (() => location.reload()))();
     });
-    return apply;
-  };
 
   const build = (anchor: Element, row: Row): HTMLElement | null => {
     const mounted = row.build(anchor, filters, changed);

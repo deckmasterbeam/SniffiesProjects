@@ -1,6 +1,13 @@
-import { DEBUG, FAVORITES_NOTIFICATIONS_ENABLED } from "@client/shared/env.js";
+import {
+  CLIENT_SECRET,
+  DEBUG,
+  FAVORITES_NOTIFICATIONS_ENABLED,
+  SERVER_BASE,
+} from "@client/shared/env.js";
 import {
   getLocalSettings,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setBotBlockingEnabled,
   setBotBlockingSectionOpen,
   setFavoritesEnabled,
@@ -13,6 +20,8 @@ import {
   setProfileFiltersSectionOpen,
 } from "@client/shared/settings.js";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
@@ -20,14 +29,19 @@ import {
   DEFAULT_GEO_OVERRIDE,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  qs,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
+  wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
   wireUpdateBanner,
   wireVersionBadge,
@@ -48,6 +62,10 @@ const profileFiltersStyle = document.createElement("style");
 profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
 document.head.appendChild(profileFiltersStyle);
 
+const autoChatsStyle = document.createElement("style");
+autoChatsStyle.textContent = AUTO_CHATS_CSS;
+document.head.appendChild(autoChatsStyle);
+
 const versionStyle = document.createElement("style");
 versionStyle.textContent = VERSION_BADGE_CSS;
 document.head.appendChild(versionStyle);
@@ -55,6 +73,10 @@ document.head.appendChild(versionStyle);
 const updateBannerStyle = document.createElement("style");
 updateBannerStyle.textContent = UPDATE_BANNER_CSS;
 document.head.appendChild(updateBannerStyle);
+
+const problemReportStyle = document.createElement("style");
+problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+document.head.appendChild(problemReportStyle);
 
 // ── Element references ────────────────────────────────────────────────────────
 
@@ -72,16 +94,16 @@ if (!DEBUG && openSettingsBtn) {
 const init = async (): Promise<void> => {
   const settings = await getLocalSettings();
 
-  const versionRoot = document.getElementById("snp-version-root")!;
+  const versionRoot = qs(document, "#snp-version-root");
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, chrome.runtime.getManifest().version);
 
-  const updateRoot = document.getElementById("snp-update-root")!;
+  const updateRoot = qs(document, "#snp-update-root");
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "chrome", chrome.runtime.getManifest().version);
 
   // Premium features form — inject HTML from core and wire up logic
-  const premiumRoot = document.getElementById("snp-premium-root")!;
+  const premiumRoot = qs(document, "#snp-premium-root");
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
   let premiumFlags = { ...settings.premiumFeatureFlags };
   wirePremiumFeaturesForm(premiumRoot, {
@@ -103,6 +125,17 @@ const init = async (): Promise<void> => {
     },
   });
 
+  const autoChatsRoot = qs(document, "#snp-auto-chats-root");
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: settings.autoChatsEnabled,
+    onToggleEnabled: setAutoChatsEnabled,
+    initialOpen: settings.autoChatsSectionOpen,
+    onToggle: (open) => {
+      void setAutoChatsSectionOpen(open);
+    },
+  });
+
   // Favorites
   if (favoritesDetails) {
     favoritesDetails.open = settings.favoritesSectionOpen;
@@ -117,7 +150,7 @@ const init = async (): Promise<void> => {
   }
 
   // Bot blocking form — inject HTML from core and wire up logic
-  const botBlockRoot = document.getElementById("snp-bot-block-root")!;
+  const botBlockRoot = qs(document, "#snp-bot-block-root");
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: settings.botBlockingEnabled,
@@ -130,7 +163,7 @@ const init = async (): Promise<void> => {
   });
 
   // Profile filters form — inject HTML from core and wire up logic
-  const profileFiltersRoot = document.getElementById("snp-profile-filters-root")!;
+  const profileFiltersRoot = qs(document, "#snp-profile-filters-root");
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
   wireProfileFiltersForm(profileFiltersRoot, {
     initialEnabled: settings.profileFiltersEnabled,
@@ -139,6 +172,16 @@ const init = async (): Promise<void> => {
     onToggle: (open) => {
       void setProfileFiltersSectionOpen(open);
     },
+  });
+
+  const problemReportRoot = qs(document, "#snp-problem-report-root");
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => settings.sniffiesUserId,
+    clientType: "chrome-client",
+    version: chrome.runtime.getManifest().version,
   });
 };
 

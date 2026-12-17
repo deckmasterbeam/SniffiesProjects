@@ -1,3 +1,4 @@
+import { makeButton } from "@core/make-button.js";
 import {
   nearestChoice,
   unitChoices,
@@ -123,11 +124,7 @@ const createSheet = (
   const action = (text: string, side: string, onClick: () => void): HTMLElement => {
     const wrap = document.createElement("span");
     wrap.className = `snp-flyout-action ${side}`;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.addEventListener("click", onClick);
-    wrap.appendChild(button);
+    wrap.appendChild(makeButton("", text, onClick));
     return wrap;
   };
   const heading = document.createElement("h1");
@@ -355,16 +352,13 @@ export const openChoiceFlyout = (
   const modeRow = document.createElement("div");
   modeRow.className = "snp-flyout-modes";
   const modeButtons = (modes?.choices ?? []).map((choice) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.mode = choice.value;
-    button.textContent = choice.label;
-    button.addEventListener("click", () => {
+    const button = makeButton("", choice.label, () => {
       mode = choice.value;
       syncModes();
       wheel.fill(items(mode), wheel.value());
       wheel.reveal();
     });
+    button.dataset.mode = choice.value;
     modeRow.appendChild(button);
     return button;
   });

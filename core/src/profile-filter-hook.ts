@@ -259,7 +259,12 @@ export const shouldFilterWebSocketFrame = (raw: string, matcher: ProfileMatcher)
 type PatchedXHRPrototype = typeof XMLHttpRequest.prototype & {
   __sniffiesBotBlockPatched?: boolean;
 };
-type XhrWithFilterKind = XMLHttpRequest & { __sniffiesFilterKind?: FilterKind | null };
+type XhrWithFilterKind = XMLHttpRequest & {
+  __sniffiesFilterKind?: FilterKind | null;
+  __sniffiesSynchronous?: boolean;
+  /** Identifies the send being held back; cleared if the page cancels or reuses the request. */
+  __sniffiesHeldSend?: object | null;
+};
 
 const classifyXhrUrl = (url: string): FilterKind | null => {
   try {
@@ -297,7 +302,12 @@ const installXhrFilter = (
   raiseRadius: () => boolean,
   rewriteBody?: (body: string) => string,
   rewriteSaved?: (payload: unknown) => unknown,
+  settingsReady?: Promise<void>,
 ): boolean => {
+  let holding = settingsReady !== undefined;
+  void settingsReady?.then(() => {
+    holding = false;
+  });
   const proto = XMLHttpRequest.prototype as PatchedXHRPrototype;
   if (proto.__sniffiesBotBlockPatched) {
     log("XHR filter not installed (already patched)");
@@ -306,6 +316,7 @@ const installXhrFilter = (
 
   const nativeOpen = proto.open;
   const nativeSend = proto.send;
+  const nativeAbort = proto.abort;
   const responseTextDescriptor = Object.getOwnPropertyDescriptor(proto, "responseText");
   const responseDescriptor = Object.getOwnPropertyDescriptor(proto, "response");
   if (!responseTextDescriptor?.get || !responseDescriptor?.get) {
@@ -320,10 +331,12 @@ const installXhrFilter = (
     ...rest: unknown[]
   ) {
     this.__sniffiesFilterKind = classifyXhrUrl(url.toString());
+    this.__sniffiesSynchronous = rest[0] === false;
+    this.__sniffiesHeldSend = null;
     return (nativeOpen as (...a: unknown[]) => unknown).apply(this, [method, url, ...rest]);
   } as typeof proto.open;
 
-  proto.send = function (this: XhrWithFilterKind, ...args: unknown[]) {
+  const transmit = function (this: XhrWithFilterKind, ...args: unknown[]): unknown {
     const kind = this.__sniffiesFilterKind;
     if (kind === "post-authentication" || kind === "soft-reload" || kind === "search") {
       if (rewriteBody && typeof args[0] === "string") {
@@ -397,7 +410,27 @@ const installXhrFilter = (
       }
     }
     return (nativeSend as (...a: unknown[]) => unknown).apply(this, args);
+  };
+
+  proto.send = function (this: XhrWithFilterKind, ...args: unknown[]) {
+    if (!holding || !this.__sniffiesFilterKind || this.__sniffiesSynchronous) {
+      return transmit.apply(this, args);
+    }
+    const held = {};
+    this.__sniffiesHeldSend = held;
+    void settingsReady!.then(() => {
+      if (this.__sniffiesHeldSend === held) {
+        transmit.apply(this, args);
+      }
+    });
+    return undefined;
   } as typeof proto.send;
+
+  // ponytail: a request cancelled while held fires no abort event; synthesize one if a caller needs it.
+  proto.abort = function (this: XhrWithFilterKind) {
+    this.__sniffiesHeldSend = null;
+    return nativeAbort.call(this);
+  };
 
   proto.__sniffiesBotBlockPatched = true;
   log("XHR filter installed");
@@ -568,11 +601,20 @@ export const installProfileFilterHook = (
   raiseRadius: () => boolean = () => false,
   rewriteBody?: (body: string) => string,
   rewriteSaved?: (payload: unknown) => unknown,
+  /** Requests this hook changes are held until this resolves, for settings that load late. */
+  settingsReady?: Promise<void>,
 ): ProfileFilterHookResult => {
   const log = createLogger("profile-filter");
   const matcher = createProfileMatcher(rules);
   return {
-    xhrInstalled: installXhrFilter(matcher, log, raiseRadius, rewriteBody, rewriteSaved),
+    xhrInstalled: installXhrFilter(
+      matcher,
+      log,
+      raiseRadius,
+      rewriteBody,
+      rewriteSaved,
+      settingsReady,
+    ),
     wsInstalled: installWebSocketFilter(matcher, log),
   };
 };

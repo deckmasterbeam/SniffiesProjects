@@ -27,6 +27,7 @@ jobs:
         env:
           SERVER_BASE: ${{ secrets.SERVER_BASE }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          PROBLEM_REPORT_ENABLED: ${{ vars.PROBLEM_REPORT_ENABLED }}
           FAVORITES_NOTIFICATIONS_ENABLED: ${{ vars.FAVORITES_NOTIFICATIONS_ENABLED }}
 
       - name: Zip dist

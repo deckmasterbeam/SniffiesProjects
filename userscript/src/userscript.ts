@@ -1,11 +1,15 @@
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
   DEFAULT_GEO_OVERRIDE,
   DEFAULT_PROFILE_FILTERS,
+  getAutoChatsEnabled,
+  getAutoChatsSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
@@ -23,18 +27,26 @@ import {
   PANEL_CSS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  qs,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
+  syncAutoChats,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
+  wireAutoChatsForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
   wireUpdateBanner,
   wireVersionBadge,
@@ -47,7 +59,7 @@ import {
   refreshBlockedBotsIfStale,
   type ReportFeatureState,
 } from "@userscript/report.js";
-import { VERSION } from "@userscript/shared/env.js";
+import { CLIENT_SECRET, SERVER_BASE, VERSION } from "@userscript/shared/env.js";
 import {
   getBlockedBotEventsByDay,
   getBotBlockingEnabled,
@@ -100,6 +112,7 @@ function installHooks(): HookState {
   refreshBlockedBotsIfStale(reportState);
   installSelectionLimitOverride(getProfileFiltersEnabled);
   installPlusHook(setHasPlus);
+  syncAutoChats(getAutoChatsEnabled());
 
   // Each premium hook is live only while the master switch and its own switch are both on.
   const isPhotosEnabled = (): boolean => premium.enabled && premium.flags.photos;
@@ -161,6 +174,10 @@ export function mountUI(state: HookState | null): void {
   profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
   document.head.appendChild(profileFiltersStyle);
 
+  const autoChatsStyle = document.createElement("style");
+  autoChatsStyle.textContent = AUTO_CHATS_CSS;
+  document.head.appendChild(autoChatsStyle);
+
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
   document.head.appendChild(versionStyle);
@@ -168,6 +185,10 @@ export function mountUI(state: HookState | null): void {
   const updateBannerStyle = document.createElement("style");
   updateBannerStyle.textContent = UPDATE_BANNER_CSS;
   document.head.appendChild(updateBannerStyle);
+
+  const problemReportStyle = document.createElement("style");
+  problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+  document.head.appendChild(problemReportStyle);
 
   const fab = document.createElement("button");
   fab.id = "snp-fab";
@@ -185,15 +206,15 @@ export function mountUI(state: HookState | null): void {
   panel.innerHTML = PANEL_HTML;
   document.body.appendChild(panel);
 
-  const versionRoot = panel.querySelector<HTMLElement>("#snp-version-root")!;
+  const versionRoot = qs<HTMLElement>(panel, "#snp-version-root");
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, VERSION);
 
-  const updateRoot = panel.querySelector<HTMLElement>("#snp-update-root")!;
+  const updateRoot = qs<HTMLElement>(panel, "#snp-update-root");
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "userscript", VERSION);
 
-  const premiumRoot = panel.querySelector<HTMLElement>("#snp-premium-root")!;
+  const premiumRoot = qs<HTMLElement>(panel, "#snp-premium-root");
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
 
   // Re-run the spoof (or un-spoof) on any active location watches.
@@ -238,7 +259,19 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const botBlockRoot = panel.querySelector<HTMLElement>("#snp-bot-block-root")!;
+  const autoChatsRoot = qs<HTMLElement>(panel, "#snp-auto-chats-root");
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: getAutoChatsEnabled(),
+    onToggleEnabled: (enabled) => {
+      setAutoChatsEnabled(enabled);
+      syncAutoChats(enabled);
+    },
+    initialOpen: getAutoChatsSectionOpen(),
+    onToggle: setAutoChatsSectionOpen,
+  });
+
+  const botBlockRoot = qs<HTMLElement>(panel, "#snp-bot-block-root");
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
 
   wireBotBlockForm(botBlockRoot, {
@@ -252,7 +285,7 @@ export function mountUI(state: HookState | null): void {
     },
   });
 
-  const profileFiltersRoot = panel.querySelector<HTMLElement>("#snp-profile-filters-root")!;
+  const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
 
   let removeFiltersMenu: (() => void) | null = null;
@@ -280,7 +313,17 @@ export function mountUI(state: HookState | null): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const closeBtn = panel.querySelector<HTMLButtonElement>("#snp-close")!;
+  const problemReportRoot = qs<HTMLElement>(panel, "#snp-problem-report-root");
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => reportState.currentSniffiesUserId,
+    clientType: "userscript",
+    version: VERSION,
+  });
+
+  const closeBtn = qs<HTMLButtonElement>(panel, "#snp-close");
   fab.addEventListener("click", () => {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   });

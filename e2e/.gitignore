@@ -4,3 +4,6 @@ playwright-report/
 
 # Captured session cookies from a real logged-in Sniffies account — never commit.
 .auth/
+
+# Local copy of the installed Tampermonkey extension (third-party code) — see README.
+.tampermonkey/

@@ -1,3 +1,5 @@
+export { syncAutoChats } from "@core/auto-chat-hook.js";
+export { AUTO_CHATS_CSS, AUTO_CHATS_HTML, wireAutoChatsForm } from "@core/auto-chats-ui.js";
 export { countDistinctBlockedBotsLast24h, recordBlockedBotIds } from "@core/blocked-bot-log.js";
 export type { BlockedBotDailyLog } from "@core/blocked-bot-log.js";
 export { BOT_BLOCK_CSS, BOT_BLOCK_HTML, wireBotBlockForm } from "@core/bot-block-ui.js";
@@ -10,12 +12,15 @@ export type { CitySearchResult } from "@core/city-search-hook.js";
 export { installCitySearchStatusUI } from "@core/city-search-status-hook.js";
 export type { CitySearchStatusHandle } from "@core/city-search-status-hook.js";
 export type * from "@core/contracts.js";
+export { qs } from "@core/dom.js";
 export { installProfileFiltersMenu } from "@core/filter-menu/menu.js";
 export { installGeoHook } from "@core/geo-hook.js";
 export type { GeoHookResult } from "@core/geo-hook.js";
 export { installHidePhotoClick } from "@core/hide-photo-click-hook.js";
 export { installHidePhotoMenuButtons } from "@core/hide-photo-menu-hook.js";
 export {
+  getAutoChatsEnabled,
+  getAutoChatsSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
@@ -23,6 +28,8 @@ export {
   getProfileBorderOpen,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
@@ -47,6 +54,11 @@ export {
   wirePremiumFeaturesForm,
 } from "@core/premium-features-ui.js";
 export type { PremiumFeaturesFormHandle } from "@core/premium-features-ui.js";
+export {
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
+  wireProblemReport,
+} from "@core/problem-report.js";
 export { installProfileBorderRedirect } from "@core/profile-border-hook.js";
 export type { ProfileBorderHookResult } from "@core/profile-border-hook.js";
 export {
@@ -121,7 +133,9 @@ export type {
 export * from "@core/sniffies-api.js";
 export {
   APP_SCREEN_SELECTOR,
+  CHAT_COMPOSER_SELECTOR,
   CHAT_MESSAGE_CONTAINER_SELECTOR,
+  CHAT_TEXTAREA_SELECTOR,
   CITIES_INPUT_SELECTOR,
   CONNECTED_NOW_FILTER_LABEL_SELECTOR,
   ENDOWMENT_FILTER_LABEL_SELECTOR,
@@ -132,7 +146,6 @@ export {
   MARKER_CONTAINER_SELECTOR,
   NAME_LABEL_SELECTOR,
   PHOTO_MESSAGE_SELECTOR,
-  PIN_BUTTON_SELECTOR,
   PROFILE_TYPE_FILTER_LABEL_SELECTOR,
   SNIFFIES_SELECTORS,
   TRAVEL_HERE_BUTTON_SELECTOR,

@@ -87,3 +87,15 @@ CREATE TABLE IF NOT EXISTS validated_reports (
   source_report_id  INTEGER REFERENCES pending_reports(id),
   note              TEXT
 );
+
+-- Free-text "Report a problem" submissions from the client panel. contact_email is only set when
+-- the user chose to give one for follow-up. Read manually (see queries.sql).
+CREATE TABLE IF NOT EXISTS problem_reports (
+  id            SERIAL PRIMARY KEY,
+  reported_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  user_id       TEXT,
+  client_type   TEXT NOT NULL,
+  version       TEXT NOT NULL,
+  description   TEXT NOT NULL,
+  contact_email TEXT
+);

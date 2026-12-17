@@ -10,7 +10,7 @@ import {
   APP_SCREEN_SELECTOR,
   MARKER_AVATAR_SELECTOR as MARKER_SELECTOR,
   NAME_LABEL_SELECTOR,
-  PIN_BUTTON_SELECTOR,
+  PROFILE_HEADLINE_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
 } from "@core/sniffies-selectors.js";
 import { STRINGS } from "@core/strings.js";
@@ -65,7 +65,13 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
   let reportModal: ReportModalHandle | null = null;
   let reportTarget: string | null = null;
 
-  const submitReport = async (reportedUserId: string, message: string): Promise<void> => {
+  let reportHeadline = "";
+
+  const submitReport = async (
+    reportedUserId: string,
+    message: string,
+    headlineText: string,
+  ): Promise<void> => {
     if (!options.serverBase) {
       throw new Error("server not configured");
     }
@@ -77,6 +83,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         reportedUserId,
         reporterUserId: options.getReporterUserId(),
         message: message || undefined,
+        headlineText: headlineText || undefined,
       }),
     });
     if (!res.ok) {
@@ -102,7 +109,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         if (!reportTarget) {
           return;
         }
-        await submitReport(reportTarget, message);
+        await submitReport(reportTarget, message, reportHeadline);
       },
       onCancel: () => {
         reportTarget = null;
@@ -140,6 +147,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         return;
       }
       reportTarget = userId;
+      reportHeadline = document.querySelector(PROFILE_HEADLINE_SELECTOR)?.textContent?.trim() ?? "";
       ensureReportModal().open();
     });
     return btn;
@@ -192,10 +200,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         if (menu) {
           mountReportButton(menu);
         }
-        if (
-          node.matches(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`) ||
-          node.querySelector(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`)
-        ) {
+        if (node.matches(NAME_LABEL_SELECTOR) || node.querySelector(NAME_LABEL_SELECTOR)) {
           resolveProfile();
         }
       }

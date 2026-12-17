@@ -1,0 +1,35 @@
+- heading "Sniffies Plug-ins" [level=1]
+- text: /v\d+\.\d+\.\d+/
+- button "Close": ✕
+- group:
+  - checkbox "Premium Features" [checked]
+  - paragraph: Premium Features
+  - text: ›
+  - paragraph: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, hiding/unhiding sent photos, and read receipts."
+  - checkbox "Location Spoofing" [checked]
+  - button "Location Spoofing ›" [expanded]
+  - paragraph: Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override, manually dragging the map is not supported.
+  - checkbox "No Boundary Restrictions" [checked]
+  - button "No Boundary Restrictions ›" [expanded]
+  - paragraph: Click on profiles even if they would be outside the boundary.
+  - checkbox "Hide Sent Photos" [checked]
+  - button "Hide Sent Photos ›" [expanded]
+  - paragraph: Enables Sniffies 'Hide Photo' action on photos you've sent.
+  - checkbox "Read Receipts" [checked]
+  - button "Read Receipts ›" [expanded]
+  - paragraph: Shows "Seen" under the last message you sent that the other person has read. Updates when you open or reload a chat.
+- group:
+  - checkbox "Auto Chats" [checked]
+  - paragraph: Auto Chats
+  - text: ›
+  - paragraph: Shows your saved messages above the chat field. Tap one to fill it in, or + to save a new one.
+- group:
+  - checkbox "Block Bot Accounts" [checked]
+  - paragraph: Block Bot Accounts
+  - text: ›
+  - paragraph: Hide bot profiles from the map.
+- group:
+  - checkbox "Expanded Filters"
+  - paragraph: Expanded Filters
+  - text: ›
+  - paragraph: Add Gender, Height, and Weight filters. Enable choosing any number of options in the Sexuality, Body Type, and Position filters.

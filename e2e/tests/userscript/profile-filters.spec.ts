@@ -72,3 +72,33 @@ test("filters combine: a profile has to pass all of them", async ({ page, contex
   // Men, 170–190 cm, seen within the hour: man180 only (stale is out on time, tall200 on height).
   expect(await mapIds(page)).toEqual(["man180"]);
 });
+
+test("the master switch set in the panel is remembered across a reload, on and off", async ({
+  page,
+  context,
+}) => {
+  const [, { filters, keeps }] = CASES;
+  const everyone = profiles().map((p) => p._id);
+  await mockSniffiesPage(context);
+  await mockApi(context, responses());
+  await context.route("https://api.github.com/**", (route) => route.fulfill({ json: [] }));
+  // The switch itself isn't seeded: a seed is written again on every load, hiding a lost change.
+  await seedUserscriptStorage(page, { [FILTERS_KEY]: JSON.stringify(filters) });
+  await injectUserscript(page);
+  await page.goto(`${SNIFFIES_ORIGIN}/`);
+  expect(await mapIds(page)).toEqual(everyone);
+
+  const toggle = page.locator("#profile-filters-enabled");
+  await page.locator("#snp-fab").click();
+  await toggle.check();
+  await page.reload();
+  await page.locator("#snp-fab").click();
+  await expect(toggle).toBeChecked();
+  expect(await mapIds(page)).toEqual(keeps);
+
+  await toggle.uncheck();
+  await page.reload();
+  await page.locator("#snp-fab").click();
+  await expect(toggle).not.toBeChecked();
+  expect(await mapIds(page)).toEqual(everyone);
+});

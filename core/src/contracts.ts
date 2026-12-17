@@ -45,6 +45,11 @@ export interface ProfileFiltersFormContract extends CollapsibleSectionContract {
   onToggleEnabled: (enabled: boolean) => void | Promise<void>;
 }
 
+export interface AutoChatsFormContract extends CollapsibleSectionContract {
+  initialEnabled: boolean;
+  onToggleEnabled: (enabled: boolean) => void | Promise<void>;
+}
+
 export interface ProfileFiltersMenuContract {
   initial: ProfileFilters;
   applied: ProfileFilters;
@@ -82,6 +87,14 @@ export interface LocationOverrideControllerOptions {
 }
 
 export type ClientType = "chrome-client" | "userscript" | "bookmarklet";
+
+export interface ProblemReportOptions {
+  serverBase: string;
+  clientSecret: string;
+  getUserId: () => string;
+  clientType: ClientType;
+  version: string;
+}
 
 export interface LogInitOptions {
   serverBase: string;

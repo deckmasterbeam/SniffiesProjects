@@ -1,5 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors, json, requireClientAuth, requireDb, requireFeatureFlag } from "./_shared.js";
+import {
+  applyCors,
+  json,
+  readTrimmed,
+  requireClientAuth,
+  requireDb,
+  requireFeatureFlag,
+} from "./_shared.js";
 
 interface FavoriteRow {
   user_id: string;
@@ -36,7 +43,7 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
   }
 
   if (req.method === "GET") {
-    const guid = typeof req.query.guid === "string" ? req.query.guid.trim() : "";
+    const guid = readTrimmed(req.query.guid);
     if (!guid) {
       json(res, 400, { error: "guid_required" });
       return;
@@ -58,8 +65,8 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
 
   if (req.method === "POST") {
     const body = (req.body ?? {}) as FavoritesPostBody;
-    const guid = typeof body.guid === "string" ? body.guid.trim() : "";
-    const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+    const guid = readTrimmed(body.guid);
+    const userId = readTrimmed(body.userId);
     const profilePicUrl = typeof body.profilePicUrl === "string" ? body.profilePicUrl : null;
     const favorite = body.favorite === true || body.favorite === "true";
 

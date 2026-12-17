@@ -78,21 +78,39 @@ const filtersRequest = (value: Record<string, unknown>) => ({
   },
 });
 
+/** A map request filtering on two of our stats and one of Sniffies' own. */
+const mapRequest = () =>
+  filtersRequest({
+    "stats.age": { min: 18, max: 29 },
+    "health.hivStatus": ["negative"],
+    "stats.endowment": { min: 20, max: 30 },
+  });
+
+/** Our stats are gone from a sent body; Sniffies' own still go through. */
+export const expectBodyStripped = (sent: string) => {
+  expect(JSON.parse(sent).filters.CRUISER_STATS.value).toEqual({
+    "health.hivStatus": ["negative"],
+  });
+};
+
 /** The map request leaves without our stats, so Sniffies' server doesn't filter on them. */
 export const expectRequestStripped = async (page: Page, posted: Record<string, string[]>) => {
-  await post(
-    page,
-    "/api/post-authentication",
-    filtersRequest({
-      "stats.age": { min: 18, max: 29 },
-      "health.hivStatus": ["negative"],
-      "stats.endowment": { min: 20, max: 30 },
+  await post(page, "/api/post-authentication", mapRequest());
+  expectBodyStripped(posted["/api/post-authentication"]!.at(-1)!);
+};
+
+/** Serves a page whose own first script sends the map request, as early as a page can. */
+export const pageRequestingTheMapAtOnce = (context: BrowserContext) =>
+  context.route(`${SNIFFIES_ORIGIN}/`, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><script>
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/post-authentication");
+        xhr.send(${JSON.stringify(JSON.stringify(mapRequest()))});
+      </script>`,
     }),
   );
-  const body = JSON.parse(posted["/api/post-authentication"]!.at(-1)!);
-  // Its own stats still go through.
-  expect(body.filters.CRUISER_STATS.value).toEqual({ "health.hivStatus": ["negative"] });
-};
 
 /** Sniffies restores the stat as off, so its own map check never sees it. */
 export const expectSavedFiltersLoadedDisabled = async (page: Page) => {
