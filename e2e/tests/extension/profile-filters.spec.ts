@@ -18,11 +18,6 @@ import {
 } from "../../fixtures/stat-takeover.js";
 import { getExtensionStorage, setExtensionStorage } from "../../fixtures/storage.js";
 
-/**
- * Same cases as `tests/userscript/profile-filters.spec.ts`, against the real extension: its state
- * reaches the page hook by message after load, so the first assertion polls for it.
- */
-
 const load = async (context: BrowserContext, filters: unknown, enabled = true): Promise<Page> => {
   await mockApi(context, responses());
   await context.route("https://api.github.com/**", (route) => route.fulfill({ json: [] }));

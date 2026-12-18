@@ -14,12 +14,6 @@ import { expect, SNIFFIES_ORIGIN, test } from "../../fixtures/extension.js";
 import { API_ORIGINS, mockApi } from "../../fixtures/sniffies-api.js";
 import { setExtensionStorage } from "../../fixtures/storage.js";
 
-/**
- * Same checks as `tests/userscript/bot-block.spec.ts`, against the real extension: the content
- * script relays chrome.storage to the page hook by message, so state arrives a moment after load
- * and every first assertion polls for it rather than reading once.
- */
-
 const load = async (
   context: BrowserContext,
   { enabled = true }: { enabled?: boolean } = {},

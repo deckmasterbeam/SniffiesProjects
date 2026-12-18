@@ -22,7 +22,7 @@
   - checkbox "Auto Chats" [checked]
   - paragraph: Auto Chats
   - text: ›
-  - paragraph: Shows your saved messages above the chat field. Tap one to fill it in, or + to save a new one.
+  - paragraph: When chatting with someone, you can press the + sign above the chat input to create a new Auto Chat. When you click on an auto chat, the chat input is filled with that saved message.
 - group:
   - checkbox "Block Bot Accounts" [checked]
   - paragraph: Block Bot Accounts
@@ -33,3 +33,4 @@
   - paragraph: Expanded Filters
   - text: ›
   - paragraph: Add Gender, Height, and Weight filters. Enable choosing any number of options in the Sexuality, Body Type, and Position filters.
+- button "Report a problem"

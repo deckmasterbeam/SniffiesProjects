@@ -2,12 +2,6 @@ import type { Page } from "@playwright/test";
 import { SNIFFIES_ORIGIN } from "./constants.js";
 import { sendXhr, type ApiResponses } from "./sniffies-api.js";
 
-/**
- * Shared by the extension and userscript specs: the Gender / Height / Weight / Last Online filters
- * hide profiles in everything Sniffies sends to the page (the map init, an Apply result from the
- * filter menu, and live frames), so each case is checked against all three.
- */
-
 const minutesAgo = (minutes: number): string =>
   new Date(Date.now() - minutes * 60_000).toISOString();
 
@@ -31,7 +25,6 @@ const profile = (id: string, { gender, heightInCm, weightInKg, seen }: Fields) =
   },
 });
 
-/** Built fresh for each test, since Last Online is relative to when the page loads. */
 export const profiles = () => [
   profile("man180", { gender: "man", heightInCm: 180, weightInKg: 80, seen: minutesAgo(1) }),
   profile("woman160", { gender: "woman", heightInCm: 160, weightInKg: 60, seen: minutesAgo(1) }),

@@ -12,8 +12,6 @@ import { joinedFrames, mapIds, responses } from "../../fixtures/profile-filters.
 import { mockApi, sendXhr } from "../../fixtures/sniffies-api.js";
 import { setExtensionStorage } from "../../fixtures/storage.js";
 
-/** Same cases as `tests/userscript/filter-menu.spec.ts`, against the real extension. */
-
 const load = async (
   context: BrowserContext,
   options: { cruisingNow?: boolean; extra?: Record<string, unknown> } = {},

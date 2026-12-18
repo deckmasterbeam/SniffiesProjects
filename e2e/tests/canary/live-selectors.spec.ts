@@ -1,20 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { SELECTOR_CONTRACT } from "../../site-contract.js";
 
-// Drift canary: checks that the DOM shapes our extension code depends on
-// still exist on real sniffies.com. This is NOT a behavior test — it never
-// asserts what our code does, only that Sniffies hasn't quietly changed
-// something out from under it (see e2e/README.md and PLAYWRIGHT_TESTING_TODO.md
-// §0b for why this is a separate, non-gating suite).
-//
-// Requires a captured session — run `yarn auth:capture` first if
-// `.auth/user.json` doesn't exist yet or has expired.
-//
-// FIRST-PASS CAVEAT: this flow (which URL the map lands on, how long markers
-// take to render, whether a fresh session lands straight on the map) is
-// written from reading the source, not verified against the live site — it
-// will likely need adjustment after the first real run.
-
 const contract = (selector: string) => {
   const entry = SELECTOR_CONTRACT.find((e) => e.selector === selector);
   if (!entry) {
@@ -24,10 +10,7 @@ const contract = (selector: string) => {
 };
 
 // When the browser doesn't share its location (as in this suite's), Sniffies opens a "Your location
-// may be inaccurate" dialog whose overlay covers the whole map. It comes and goes while the page
-// settles, even after a marker has been picked to click, so every attempt at the click starts by
-// calling this rather than it being done once up front.
-// Only that dialog is closed: any other one is something this test shouldn't be dismissing.
+// may be inaccurate" dialog that needs to be dismissed
 const dismissLocationAlert = async (page: Page): Promise<void> => {
   const close = page
     .getByRole("dialog")
@@ -42,7 +25,7 @@ const dismissLocationAlert = async (page: Page): Promise<void> => {
 /**
  * Finds the first avatar a user could click.
  *
- * @param avatars - Marker avatar images to look through.
+ * @param avatars Marker avatar images to look through.
  * @returns Its index in the list of avatars or -1
  */
 const firstClickableIndex = (avatars: Locator): Promise<number> =>

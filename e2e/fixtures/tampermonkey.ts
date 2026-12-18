@@ -11,7 +11,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TAMPERMONKEY_PATH = path.resolve(__dirname, "../.tampermonkey");
 const USERSCRIPT_PATH = path.resolve(__dirname, "../../userscript/dist/sniffies-tools.user.js");
 
-/** Flips Chrome's per-extension switch; without it Tampermonkey can't run any script. */
 const allowUserScripts = async (context: BrowserContext, extensionId: string) => {
   const page = await context.newPage();
   await page.goto(`chrome://extensions/?id=${extensionId}`);
@@ -33,8 +32,7 @@ const installUserscript = async (context: BrowserContext) => {
     const page = await context.newPage();
     const url = `http://127.0.0.1:${port}/sniffies-tools.user.js`;
     const isAskPage = (p: Page) => p.url().includes("/ask.html");
-    // Right after the switch flips, Tampermonkey isn't listening yet and the URL is a plain
-    // download, so keep opening it until the Install tab shows up.
+
     await expect(async () => {
       if (!context.pages().some(isAskPage)) {
         const opened = context.waitForEvent("page", { predicate: isAskPage, timeout: 3_000 });

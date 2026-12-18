@@ -1,11 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { SNIFFIES_ORIGIN } from "./constants.js";
 
-/**
- * Sniffies' API host has changed before (between two captures an hour apart), so tests can serve
- * the same paths from several of the hosts it has used. Same-origin needs no CORS handling; the
- * others are cross-origin from the fixture page and do.
- */
 export const API_ORIGINS = {
   sameOrigin: SNIFFIES_ORIGIN,
   uswapi: "https://uswapi.sniffies.com",
@@ -20,11 +15,6 @@ const CORS = {
   "access-control-allow-methods": "GET, POST, PUT, OPTIONS",
 };
 
-/**
- * Answers Sniffies' API paths (matched by path only, as the app's code does) from `responses`, and
- * returns what each path was sent in its body. Register after a fixture's own catch-all route:
- * Playwright tries the most recently added route first.
- */
 export const mockApi = async (
   context: BrowserContext,
   responses: ApiResponses,
@@ -46,7 +36,7 @@ export const mockApi = async (
   return posted;
 };
 
-/** Makes the request the way Sniffies' own code does: an XHR from the page. */
+/** Makes the request the way Sniffies code does: an XHR from the page. */
 export const sendXhr = (
   page: Page,
   method: "GET" | "POST",

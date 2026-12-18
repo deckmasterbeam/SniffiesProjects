@@ -11,14 +11,12 @@ const BACKDROP = "#snp-report-backdrop";
 const HEADLINE = `
   <div data-testid="profileHeadlineTableContainer"><span class="headline">Looking for fun</span></div>`;
 
-/** Opens the profile for the one in-radius marker and its three-dot menu. */
 const openMenu = async (page: Page): Promise<void> => {
   await page.locator(`#${REPORTED_ID} [data-testid="cv-marker-avatar-image"]`).click();
   await page.locator('[data-testid="threedotButton"]').click();
   await expect(page.locator(REPORT_BUTTON)).toBeVisible();
 };
 
-/** Sniffies' socket URL carries the user's own id, which is how the script learns it. */
 const observeOwnId = (page: Page): Promise<void> =>
   page.evaluate((id) => {
     new WebSocket(`wss://prod.ws.sniffies.com/?userId=${id}`);

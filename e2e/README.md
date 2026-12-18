@@ -1,17 +1,9 @@
-# Sniffies Tools — Playwright E2E
+# Sniffies Project Playwright E2E
 
-Two things live here, tracked in the root [`PLAYWRIGHT_TESTING_TODO.md`](../featureTODOs/PLAYWRIGHT_TESTING_TODO.md):
+Sniffies project playwright E2E tests include:
 
-1. **Fixture-based extension/userscript tests** (§0–§11 of the TODO) — harness + a first smoke test
-   exist for both the Chrome extension (`extension` project) and the userscript (`userscript`
-   project, below); most feature coverage (§1–§11) doesn't yet.
-2. **A drift canary against live sniffies.com** (§0b) — done, both the selector half (Playwright,
-   below) and the payload/schema half (`check-har-schema.mjs`, below).
-
-Neither is wired into `yarn test` at the repo root. The fixture suites will be, once they cover more
-than a smoke test; the canary never should be — it depends on a live third-party site and a real
-account, so it's run by hand. `yarn test:all` runs every automated suite (`canary` + `extension` +
-`userscript`) in one go — see [Running everything](#running-everything) below.
+1. **Fixture-based extension/userscript tests**: harness + smoke test for the Chrome extension (`extension` project) and the userscript (`userscript` project).
+2. **A canary drift test against live sniffies.com**: tests if the sniffies site drifts from what the project expects to see.
 
 ## Setup
 

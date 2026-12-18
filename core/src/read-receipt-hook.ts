@@ -13,7 +13,7 @@ const log = createLogger("read-receipt");
 const OWN_MARKER_ATTR = "data-sniffies-read-marker";
 
 /**
- * Finds the message of the user's own that the other person has read up to.
+ * Finds the message of the current user that the other person has read most recently, based on the last-read id in the chat thread response
  *
  * @param payload A chat thread response, newest message first
  * @returns The id of the user's newest message at or before the other person's last-read id, or null if none has been read
@@ -30,7 +30,7 @@ export const findSeenMessageId = (payload: MessagesPayload): string | null => {
 };
 
 /**
- * Copies Angular's `_ngcontent-*` attributes so Sniffies' own styles apply to an element we add.
+ * Copies Angular's `_ngcontent-*` attributes so Sniffies styles apply to an element we add.
  *
  * @param from The Sniffies element to copy from
  * @param to The element we add
@@ -45,7 +45,7 @@ const copyScope = (from: Element, to: Element): void => {
 };
 
 /**
- * Builds the "Seen" marker, styled like Sniffies' own.
+ * Builds the "Seen" marker
  *
  * @param container The message row the marker will be added to
  * @returns The marker element
@@ -63,8 +63,7 @@ const buildMarker = (container: Element): HTMLElement => {
 };
 
 /**
- * Brings the page in line with the latest read state: hides Sniffies upgrade prompt, removes our marker
- * from rows it no longer belongs on, and adds it to the seen message.
+ * Brings the page in line with the latest read state: hides Sniffies upgrade prompt, adds it to the seen message.
  *
  * @param seenId The id of the seen message, or null if there is none
  * @param enabled Whether read receipts are switched on
@@ -100,10 +99,10 @@ type PatchedXHRPrototype = typeof XMLHttpRequest.prototype & {
 type XhrWithUrl = XMLHttpRequest & { __sniffiesMessagesUrl?: URL | null };
 
 /**
- * Shows a "Seen" marker under the last message the other person has read, and hides Sniffies'
- * upgrade prompt that would otherwise cover it. Reads the read state from the chat thread response.
+ * Shows a "Seen" marker under the last message the other person has read, and hides Sniffies
+ * upgrade prompt (since it could cover the "Seen").
  *
- * @param isEnabled Called on every update, so the setting can change while the page is open
+ * @param isEnabled is the read receipts feature switched on
  * @returns None
  */
 export const installReadReceipt = (isEnabled: () => boolean): void => {

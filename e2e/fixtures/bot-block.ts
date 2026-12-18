@@ -1,13 +1,6 @@
 import type { Page } from "@playwright/test";
 import { API_ORIGINS, sendXhr, type ApiResponses } from "./sniffies-api.js";
 
-/**
- * Shared by the extension and userscript specs: the surfaces `core/src/profile-filter-hook.ts`
- * filters for blocked bots (map init, chat init, an opened chat thread, and live WebSocket
- * frames), served by a fake Sniffies with one blocked account and one ordinary one in each.
- */
-
-/** 24-hex ids, like real ones; the extension's settings page validates that shape. */
 export const BOT_ID = "0bad00000000000000000bad";
 export const OK_ID = "0ca1000000000000000000ca";
 
@@ -39,7 +32,6 @@ export const BOT_RESPONSES: ApiResponses = {
 
 type WithId = { _id: string };
 
-/** What the page sees come back from the map init. */
 export const mapIds = async (page: Page, origin: string = API_ORIGINS.sameOrigin) => {
   const body = JSON.parse(await sendXhr(page, "POST", `${origin}/api/post-authentication`, {}));
   return {
@@ -48,7 +40,6 @@ export const mapIds = async (page: Page, origin: string = API_ORIGINS.sameOrigin
   };
 };
 
-/** What the page sees come back from the chat init. */
 export const chatIds = async (page: Page, origin: string = API_ORIGINS.sameOrigin) => {
   const body = JSON.parse(
     await sendXhr(page, "GET", `${origin}/api/v2/post-authentication/chat-data`),
@@ -62,7 +53,6 @@ export const chatIds = async (page: Page, origin: string = API_ORIGINS.sameOrigi
   };
 };
 
-/** What the page sees come back from an opened chat thread. */
 export const threadIds = async (page: Page, origin: string = API_ORIGINS.sameOrigin) => {
   const body = JSON.parse(await sendXhr(page, "GET", `${origin}/api/messages?conversationId=abc`));
   return {
@@ -85,7 +75,6 @@ const FRAMES = [
   { eventName: "newConversation", data: { partialUser: profile(OK_ID) } },
 ];
 
-/** The frames each way of listening for them actually received, as `eventName:id`. */
 export interface Delivered {
   addEventListener: string[];
   onmessage: string[];
@@ -101,7 +90,6 @@ const label = (frame: { eventName: string; data: unknown }): string => {
   return `${frame.eventName}:${id}`;
 };
 
-/** The labels `FRAMES` produce for the ordinary account, which should all get through. */
 export const FRAMES_FROM_OK = FRAMES.filter((frame) => label(frame).endsWith(OK_ID)).map(label);
 
 /** Replace the web socket */
@@ -116,10 +104,7 @@ export const routeLiveSocket = async (
   });
 };
 
-/**
- * Connects to the live socket and returns what two page listeners (an `addEventListener` one and
- * an `onmessage` one) got: a blocked account's frames must reach neither.
- */
+/** Connects to the live socket */
 export const deliverFrames = async (page: Page): Promise<Delivered> => {
   const raw = await page.evaluate(
     () =>
