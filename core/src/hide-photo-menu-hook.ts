@@ -1,3 +1,4 @@
+import { whenBodyReady } from "@core/dom.js";
 import { createLogger } from "@core/log.js";
 import {
   HIDE_ALL_PHOTOS_BUTTON_SELECTOR,
@@ -82,11 +83,6 @@ export const installHidePhotoMenuButtons = (isEnabled: () => boolean): (() => vo
       }
     }
   });
-  const start = (): void => observer.observe(document.body, { childList: true, subtree: true });
-  if (document.body) {
-    start();
-  } else {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  }
+  whenBodyReady(() => observer.observe(document.body, { childList: true, subtree: true }));
   return () => observer.disconnect();
 };

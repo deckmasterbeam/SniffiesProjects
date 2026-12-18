@@ -1,4 +1,5 @@
 import type { MarkerSelection, ReportButtonInjectionOptions } from "@core/contracts.js";
+import { whenBodyReady } from "@core/dom.js";
 import { createLogger } from "@core/log.js";
 import {
   REPORT_MODAL_CSS,
@@ -207,10 +208,6 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
     }
   });
 
-  const startObserving = (): void => {
-    observer.observe(document.body, { childList: true, subtree: true });
-  };
-
   document.addEventListener(
     "click",
     (event) => {
@@ -238,11 +235,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
     true,
   );
 
-  if (document.body) {
-    startObserving();
-  } else {
-    document.addEventListener("DOMContentLoaded", startObserving, { once: true });
-  }
+  whenBodyReady(() => observer.observe(document.body, { childList: true, subtree: true }));
 
   const initialProfileUserId = extractUserIdFromProfilePath(location.pathname);
   if (initialProfileUserId) {

@@ -64,6 +64,8 @@ jobs:
 
       - name: Build userscript
         working-directory: userscript
+        env:
+          PROBLEM_REPORT_ENABLED: "true"
         run: yarn build
 
       - name: Build bookmarklet

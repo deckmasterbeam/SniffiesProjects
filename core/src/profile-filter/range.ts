@@ -17,6 +17,9 @@ export interface RangeFilter {
   includeUnspecified: boolean;
 }
 
+/**
+ * @returns A range filter that is off, with no bounds
+ */
 export const defaultRangeFilter = (): RangeFilter => ({
   enabled: false,
   min: null,
@@ -24,6 +27,12 @@ export const defaultRangeFilter = (): RangeFilter => ({
   includeUnspecified: false,
 });
 
+/**
+ * Reads a saved range filter, dropping anything that isn't valid.
+ *
+ * @param value The saved value, of unknown shape
+ * @returns A valid range filter
+ */
 export const parseRangeFilter = (value: unknown): RangeFilter => {
   const raw = (value ?? {}) as Partial<Record<keyof RangeFilter, unknown>>;
   const bound = (v: unknown): number | null => (typeof v === "number" && isFinite(v) ? v : null);
@@ -35,11 +44,25 @@ export const parseRangeFilter = (value: unknown): RangeFilter => {
   };
 };
 
+/**
+ * Summarises what a range filter currently filters for, so a change can be told from the value at page load.
+ *
+ * @param filter The range filter
+ * @returns An empty string while it filters nothing, else a string that differs for each setting
+ */
 export const rangeKey = (filter: RangeFilter): string =>
   filter.enabled && (filter.min !== null || filter.max !== null)
     ? `${filter.min ?? ""}-${filter.max ?? ""}${filter.includeUnspecified ? "+unspecified" : ""}`
     : "";
 
+/**
+ * A rule that hides profiles outside a range.
+ *
+ * @param name The rule's name, used in logs
+ * @param getFilter Reads the current filter
+ * @param read Reads the value being filtered from a profile
+ * @returns The rule
+ */
 export const rangeRule = (
   name: string,
   getFilter: () => RangeFilter,
@@ -71,6 +94,10 @@ export interface RangeOptions {
   metric: RangeChoices;
 }
 
+/**
+ * @param options Both unit systems' choices
+ * @returns The choices in the account's preferred units
+ */
 export const unitChoices = (options: RangeOptions): RangeChoices["choices"] =>
   options[preferredUnits()].choices;
 
@@ -108,9 +135,21 @@ export const WEIGHT_OPTIONS: RangeOptions = {
 
 type RangeChoice = RangeChoices["choices"][number];
 
+/**
+ * @param choices The values to pick from
+ * @param value The value to match
+ * @returns The choice closest to `value`
+ */
 export const nearestChoice = (choices: RangeChoice[], value: number): RangeChoice =>
   choices.reduce((a, b) => (Math.abs(b.value - value) < Math.abs(a.value - value) ? b : a));
 
+/**
+ * Describes a range, like "5'6" to 6'0"".
+ *
+ * @param filter The range's bounds
+ * @param options The choices whose labels to use
+ * @returns The description, or null if neither bound is set
+ */
 export const rangeLabel = (
   filter: Pick<RangeFilter, "min" | "max">,
   options: RangeOptions,

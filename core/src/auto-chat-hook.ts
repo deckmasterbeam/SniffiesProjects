@@ -1,6 +1,6 @@
 import RAW_DIALOG_HTML from "@core/auto-chat-dialog.html";
 import RAW_CSS from "@core/auto-chat.css";
-import { qs } from "@core/dom.js";
+import { qs, whenBodyReady } from "@core/dom.js";
 import { getAutoChats, setAutoChats, type AutoChat } from "@core/local-storage.js";
 import { makeButton } from "@core/make-button.js";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
@@ -192,13 +192,9 @@ export const installAutoChats = (): (() => void) => {
     mount();
     observer.observe(document.body, { childList: true, subtree: true });
   };
-  if (document.body) {
-    start();
-  } else {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  }
+  const cancelStart = whenBodyReady(start);
   return () => {
-    document.removeEventListener("DOMContentLoaded", start);
+    cancelStart();
     observer.disconnect();
     style.remove();
     for (const added of document.querySelectorAll(`.${BAR_CLASS}, .${DIALOG_CLASS}`)) {

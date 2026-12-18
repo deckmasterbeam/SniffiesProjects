@@ -81,6 +81,8 @@ const FRAMES = [
   { eventName: "userRemoved", data: BOT_ID },
   { eventName: "newMsg", data: { message: { author: BOT_ID, body: "spam" } } },
   { eventName: "newMsg", data: { message: { author: OK_ID, body: "hi" } } },
+  { eventName: "newConversation", data: { partialUser: profile(BOT_ID) } },
+  { eventName: "newConversation", data: { partialUser: profile(OK_ID) } },
 ];
 
 /** The frames each way of listening for them actually received, as `eventName:id`. */
@@ -90,19 +92,19 @@ export interface Delivered {
 }
 
 const label = (frame: { eventName: string; data: unknown }): string => {
-  const data = frame.data as { _id?: string; message?: { author?: string } } | string;
-  const id = typeof data === "string" ? data : (data._id ?? data.message?.author ?? "?");
+  const data = frame.data as
+    { _id?: string; message?: { author?: string }; partialUser?: { _id?: string } } | string;
+  const id =
+    typeof data === "string"
+      ? data
+      : (data._id ?? data.message?.author ?? data.partialUser?._id ?? "?");
   return `${frame.eventName}:${id}`;
 };
 
 /** The labels `FRAMES` produce for the ordinary account, which should all get through. */
 export const FRAMES_FROM_OK = FRAMES.filter((frame) => label(frame).endsWith(OK_ID)).map(label);
 
-/**
- * Has Sniffies' live socket send every frame to a page that connects to it. Call before the page
- * loads: the hooks keep the `WebSocket` they find when they inject, so a route added later is
- * never the one they connect through.
- */
+/** Replace the web socket */
 export const routeLiveSocket = async (
   page: Page,
   frames: readonly object[] = FRAMES,

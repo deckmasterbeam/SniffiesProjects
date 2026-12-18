@@ -12,8 +12,18 @@ export const DEFAULT_ONLINE_FILTER: OnlineFilter = { enabled: false, minutes: nu
 
 export const ONLINE_MINUTES = [15, 30, 45, 60, 90, 180, 360, 720, 1440, 2160, 2880];
 
+/**
+ * @param minutes How long ago
+ * @returns The menu's text for that choice
+ */
 export const onlineLabel = (minutes: number): string => STRINGS.filterMenu.onlineAgo(minutes);
 
+/**
+ * Reads a saved online filter, dropping anything that isn't valid.
+ *
+ * @param value The saved value, of unknown shape
+ * @returns A valid online filter
+ */
 export const parseOnlineFilter = (value: unknown): OnlineFilter => {
   const raw = (value ?? {}) as { enabled?: unknown; minutes?: unknown; cutoff?: unknown };
   const minutes = ONLINE_MINUTES.includes(raw.minutes as number) ? (raw.minutes as number) : null;
@@ -24,6 +34,12 @@ export const parseOnlineFilter = (value: unknown): OnlineFilter => {
   return filter;
 };
 
+/**
+ * Summarises what the online filter currently filters for, so a change can be told from the value at page load.
+ *
+ * @param filter The online filter
+ * @returns An empty string while it filters nothing, else a string that differs for each setting
+ */
 export const onlineKey = (filter: OnlineFilter): string => {
   if (!filter.enabled || filter.minutes === null) {
     return "";
@@ -31,6 +47,11 @@ export const onlineKey = (filter: OnlineFilter): string => {
   return filter.cutoff === undefined ? String(filter.minutes) : `static${filter.cutoff}`;
 };
 
+/**
+ * @param time The moment to show
+ * @param now The current time. The weekday is left out for a time on the same day
+ * @returns The time of day, like "3:45PM" or "Tue 3:45PM"
+ */
 export const clockText = (time: number, now: number): string => {
   const at = new Date(time);
   const clock = at
@@ -43,9 +64,21 @@ export const clockText = (time: number, now: number): string => {
   return `${day}${clock}`;
 };
 
+/**
+ * @param minutes How long ago
+ * @param from The moment that is measured back from
+ * @returns The menu's text for the clock time that works out to
+ */
 export const onlineSinceLabel = (minutes: number, from: number): string =>
   STRINGS.filterMenu.cruisersOnlineAfter(clockText(from - minutes * 60_000, from));
 
+/**
+ * A rule that hides profiles that were not online recently. The window is measured from when the page
+ * loaded, unless the filter has a fixed cutoff.
+ *
+ * @param getFilter Reads the current filter
+ * @returns The rule
+ */
 export const onlineRule = (getFilter: () => OnlineFilter): ProfileFilterRule => {
   const loadedAt = Date.now();
   return {

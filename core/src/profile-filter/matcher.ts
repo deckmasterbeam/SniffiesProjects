@@ -32,6 +32,13 @@ const EXPECTED_PROFILE_PATHS = [
   "data.profile.extended.stats.weightInKg",
 ];
 
+/**
+ * Checks that a nested value exists.
+ *
+ * @param root The object to look in
+ * @param path Dot-separated keys, like `data.profile.extended`
+ * @returns Whether every key along the path is present
+ */
 const hasPath = (root: unknown, path: string): boolean => {
   let node = root;
   for (const key of path.split(".")) {
@@ -46,6 +53,13 @@ const hasPath = (root: unknown, path: string): boolean => {
 const log = createLogger("profile-filter");
 const reportedGaps = new Set<string>();
 
+/**
+ * Warns once per missing path when a profile lacks a field the filters rely on, which would mean
+ * Sniffies changed its profile format.
+ *
+ * @param profile A full profile from Sniffies
+ * @returns None
+ */
 const warnIfIncomplete = (profile: FilterableProfile): void => {
   for (const path of EXPECTED_PROFILE_PATHS) {
     if (!reportedGaps.has(path) && !hasPath(profile, path)) {
@@ -57,6 +71,12 @@ const warnIfIncomplete = (profile: FilterableProfile): void => {
   }
 };
 
+/**
+ * Combines the filter rules into one place to ask whether a profile is hidden.
+ *
+ * @param rules The rules, in priority order. The first active rule that hides a profile gets the credit
+ * @returns The matcher
+ */
 export const createProfileMatcher = (rules: readonly ProfileFilterRule[]): ProfileMatcher => {
   const seen = new Map<string, FilterableProfile>();
   const hidden = new Map<ProfileFilterRule, Set<string>>();
@@ -116,6 +136,13 @@ export const createProfileMatcher = (rules: readonly ProfileFilterRule[]): Profi
   };
 };
 
+/**
+ * A rule that hides accounts on the bot blocklist.
+ *
+ * @param getState Reads the blocklist and whether blocking is on
+ * @param onFiltered Called with the ids hidden, each time they are flushed
+ * @returns The rule
+ */
 export const botBlockRule = (
   getState: () => BotBlockState,
   onFiltered?: (ids: string[]) => void,

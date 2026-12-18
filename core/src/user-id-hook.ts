@@ -45,10 +45,8 @@ export const installUserIdHook = (onUserId: (userId: string) => void): boolean =
   } as unknown as PatchedWebSocketCtor;
 
   PatchedWebSocket.prototype = NativeWebSocket.prototype;
-  (PatchedWebSocket as unknown as { CONNECTING: number }).CONNECTING = NativeWebSocket.CONNECTING;
-  (PatchedWebSocket as unknown as { OPEN: number }).OPEN = NativeWebSocket.OPEN;
-  (PatchedWebSocket as unknown as { CLOSING: number }).CLOSING = NativeWebSocket.CLOSING;
-  (PatchedWebSocket as unknown as { CLOSED: number }).CLOSED = NativeWebSocket.CLOSED;
+  // Inherit CONNECTING / OPEN / CLOSING / CLOSED from the real constructor.
+  Object.setPrototypeOf(PatchedWebSocket, NativeWebSocket);
   PatchedWebSocket.__sniffiesUserIdPatched = true;
 
   window.WebSocket = PatchedWebSocket;

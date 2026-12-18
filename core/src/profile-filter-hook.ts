@@ -266,6 +266,12 @@ type XhrWithFilterKind = XMLHttpRequest & {
   __sniffiesHeldSend?: object | null;
 };
 
+/**
+ * Works out which Sniffies response, if any, a request's URL is for.
+ *
+ * @param url The request URL
+ * @returns The kind of response to filter, or null for any other request
+ */
 const classifyXhrUrl = (url: string): FilterKind | null => {
   try {
     const parsed = new URL(url, typeof location !== "undefined" ? location.href : undefined);
@@ -296,6 +302,18 @@ const classifyXhrUrl = (url: string): FilterKind | null => {
   }
 };
 
+/**
+ * Patches XMLHttpRequest so the responses Sniffies reads are filtered, and the requests that load the
+ * map are rewritten, before the page sees them.
+ *
+ * @param matcher Decides which profiles are hidden
+ * @param log Where to log what was filtered
+ * @param raiseRadius Whether to widen the radius in map responses
+ * @param rewriteBody Rewrites the body of a map request before it is sent
+ * @param rewriteSaved Rewrites the saved filters in the account response
+ * @param settingsReady While pending, requests this hook changes are held back until it resolves
+ * @returns Whether the patch was installed, which is false if it already was
+ */
 const installXhrFilter = (
   matcher: ProfileMatcher,
   log: Logger,
@@ -426,7 +444,7 @@ const installXhrFilter = (
     return undefined;
   } as typeof proto.send;
 
-  // ponytail: a request cancelled while held fires no abort event; synthesize one if a caller needs it.
+  // A request cancelled while held fires no abort event. Synthesize one here if a caller needs it.
   proto.abort = function (this: XhrWithFilterKind) {
     this.__sniffiesHeldSend = null;
     return nativeAbort.call(this);
@@ -549,6 +567,13 @@ const patchSocketInstance = (
   }
 };
 
+/**
+ * Patches WebSocket so live frames about hidden accounts never reach the page.
+ *
+ * @param matcher Decides which profiles are hidden
+ * @param log Where to log what was filtered
+ * @returns Whether the patch was installed, which is false if it already was
+ */
 const installWebSocketFilter = (matcher: ProfileMatcher, log: Logger): boolean => {
   const NativeWebSocket = (typeof WebSocket !== "undefined" ? WebSocket : undefined) as
     | PatchedWebSocketCtor
@@ -578,12 +603,9 @@ const installWebSocketFilter = (matcher: ProfileMatcher, log: Logger): boolean =
     return socket;
   } as unknown as PatchedWebSocketCtor;
 
-  // TODO: I hate this
   PatchedWebSocket.prototype = NativeWebSocket.prototype;
-  (PatchedWebSocket as unknown as { CONNECTING: number }).CONNECTING = NativeWebSocket.CONNECTING;
-  (PatchedWebSocket as unknown as { OPEN: number }).OPEN = NativeWebSocket.OPEN;
-  (PatchedWebSocket as unknown as { CLOSING: number }).CLOSING = NativeWebSocket.CLOSING;
-  (PatchedWebSocket as unknown as { CLOSED: number }).CLOSED = NativeWebSocket.CLOSED;
+  // Inherit CONNECTING / OPEN / CLOSING / CLOSED from the real constructor.
+  Object.setPrototypeOf(PatchedWebSocket, NativeWebSocket);
   PatchedWebSocket.__sniffiesBotBlockPatched = true;
 
   window.WebSocket = PatchedWebSocket;
@@ -596,6 +618,16 @@ export interface ProfileFilterHookResult {
   wsInstalled: boolean;
 }
 
+/**
+ * Installs the filters on Sniffies network traffic: its XHR responses and its live WebSocket.
+ *
+ * @param rules The filter rules, in priority order
+ * @param raiseRadius Whether to widen the radius in map responses
+ * @param rewriteBody Rewrites the body of a map request before it is sent
+ * @param rewriteSaved Rewrites the saved filters in the account response
+ * @param settingsReady While pending, requests this hook changes are held back until it resolves
+ * @returns Which of the two patches were installed
+ */
 export const installProfileFilterHook = (
   rules: readonly ProfileFilterRule[],
   raiseRadius: () => boolean = () => false,

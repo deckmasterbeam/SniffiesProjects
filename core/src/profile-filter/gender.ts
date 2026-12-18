@@ -11,6 +11,12 @@ export interface GenderFilter {
 
 export const DEFAULT_GENDER_FILTER: GenderFilter = { enabled: false, genders: [...GENDERS] };
 
+/**
+ * Reads a saved gender filter, dropping anything that isn't valid.
+ *
+ * @param value The saved value, of unknown shape
+ * @returns A valid gender filter. An empty or missing pick means everyone
+ */
 export const parseGenderFilter = (value: unknown): GenderFilter => {
   const raw = (value ?? {}) as { enabled?: unknown; genders?: unknown };
   const { genders } = raw;
@@ -18,9 +24,17 @@ export const parseGenderFilter = (value: unknown): GenderFilter => {
   return { enabled: raw.enabled === true, genders: picked.length > 0 ? picked : [...GENDERS] };
 };
 
+/**
+ * @param filter The gender filter
+ * @returns The genders that show, which is all when the filter is off
+ */
 export const allowedGenders = (filter: GenderFilter): readonly Gender[] =>
   filter.enabled ? filter.genders : GENDERS;
 
+/**
+ * @param profile sniffies profile
+ * @returns The profile's gender, "undefined" if it lists none, or null if only its id is known
+ */
 export const profileGender = (profile: FilterableProfile): Gender | null => {
   if (!profile.data) {
     return null;
@@ -29,6 +43,12 @@ export const profileGender = (profile: FilterableProfile): Gender | null => {
   return GENDERS.find((gender) => gender === raw) ?? "undefined";
 };
 
+/**
+ * A rule that hides genders that are not picked.
+ *
+ * @param getFilter Reads the current filter
+ * @returns The rule
+ */
 export const genderRule = (getFilter: () => GenderFilter): ProfileFilterRule => ({
   name: "gender",
   mapOnly: true,

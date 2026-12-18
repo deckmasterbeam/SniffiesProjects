@@ -1,4 +1,5 @@
 import type { ProfileFiltersMenuContract } from "@core/contracts.js";
+import { whenBodyReady } from "@core/dom.js";
 import { GENDER_ROW, profileTypeRow } from "@core/filter-menu/gender-row.js";
 import FILTER_MENU_CSS from "@core/filter-menu/menu.css";
 import { cruisingNowRow, ONLINE_ROW } from "@core/filter-menu/online-row.js";
@@ -121,13 +122,9 @@ export const installProfileFiltersMenu = (options: ProfileFiltersMenuContract): 
     observer.observe(document.body, { childList: true, subtree: true });
     render();
   };
-  if (document.body) {
-    start();
-  } else {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  }
+  const cancelStart = whenBodyReady(start);
   return () => {
-    document.removeEventListener("DOMContentLoaded", start);
+    cancelStart();
     observer.disconnect();
     clearTimeout(neighbourCheck);
     for (const row of ROWS) {

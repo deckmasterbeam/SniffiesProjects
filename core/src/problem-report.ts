@@ -68,7 +68,10 @@ export const wireProblemReport = (container: Element, options: ProblemReportOpti
     status.classList.toggle("error", isError);
   };
 
+  let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
   qs(container, ".snp-problem-report-open").addEventListener("click", () => {
+    clearTimeout(closeTimer);
     form.reset();
     setStatus("");
     send.disabled = false;
@@ -89,7 +92,7 @@ export const wireProblemReport = (container: Element, options: ProblemReportOpti
     submitProblemReport(options, text, email.value.trim()).then(
       () => {
         setStatus(STRINGS.problemReport.sent);
-        setTimeout(() => dialog.close(), SENT_CLOSE_DELAY_MS);
+        closeTimer = setTimeout(() => dialog.close(), SENT_CLOSE_DELAY_MS);
       },
       () => {
         setStatus(STRINGS.problemReport.failed, true);

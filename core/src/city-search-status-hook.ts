@@ -1,3 +1,4 @@
+import { whenBodyReady } from "@core/dom.js";
 import { CITIES_INPUT_SELECTOR } from "@core/sniffies-selectors.js";
 import { STRINGS } from "@core/strings.js";
 
@@ -52,22 +53,10 @@ export const installCitySearchStatusUI = (): CitySearchStatusHandle => {
       render();
     }
   });
-  const startObserving = (): void => {
+  whenBodyReady(() => {
     observer.observe(document.body, { childList: true, subtree: true });
-  };
-  if (document.body) {
-    startObserving();
     render();
-  } else {
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
-        startObserving();
-        render();
-      },
-      { once: true },
-    );
-  }
+  });
 
   return {
     showPending: (description) => {

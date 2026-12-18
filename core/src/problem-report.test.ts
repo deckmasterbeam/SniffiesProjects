@@ -96,4 +96,15 @@ describe("wireProblemReport", () => {
     expect(status.classList.contains("error")).toBe(true);
     expect(qs<HTMLButtonElement>(container, ".snp-problem-report-send").disabled).toBe(false);
   });
+
+  it("a send's delayed close does not shut a dialog that was reopened", async () => {
+    vi.useFakeTimers();
+    qs<HTMLTextAreaElement>(container, '[name="description"]').value = "it broke";
+    qs(container, "form").dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    qs<HTMLButtonElement>(container, ".snp-problem-report-open").click();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(close).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

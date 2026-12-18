@@ -6,9 +6,9 @@ Items are open unless ticked.
 ## Infrastructure
 
 - [x] **Tampermonkey smoke test.** Install the built `.user.js` through a real userscript manager, to
-  exercise its install/match/run-at pipeline (direct injection covers feature logic today). Runs
-  locally only, not in CI. With Tampermonkey's default settings the script does not run before the
-  page's scripts (kept as an expected failure); see `e2e/README.md`.
+      exercise its install/match/run-at pipeline (direct injection covers feature logic today). Runs
+      locally only, not in CI. With Tampermonkey's default settings the script does not run before the
+      page's scripts (kept as an expected failure); see `e2e/README.md`.
 - **Replay a sanitized HAR instead of hand-built mocks.** Strip tokens, cookies, ids, photos and
   messages from a capture and commit only the result. Then:
   - serve its API responses by path only (the API host has changed before), templating ids and
@@ -34,9 +34,9 @@ Items are open unless ticked.
 Covered: the filters through Sniffies' network traffic, the stat takeover, and the menu mounting,
 Gender, Height, Online After and metric units through the mock menu.
 
-- Stat takeover with the filters off, in the userscript (the extension is covered).
+- [x] Stat takeover with the filters off, in the userscript (the extension is covered).
 - [x] A request made as the page loads waits for the extension's settings instead of using the
-  filters mirror (`snp-applied-profile-filters`).
+      filters mirror (`snp-applied-profile-filters`).
 - The Position / Body Type / Sexuality sheets (a wheel with check marks) and the Endowment sheet
   (range plus cut / uncut) open, and their picks survive a reload.
 - Sniffies' Cruiser Stats switch shows on while a pick is set, and every row stays usable with it
@@ -46,7 +46,7 @@ Gender, Height, Online After and metric units through the mock menu.
 - The master Profile filters switch (popup / userscript panel) turns every filter and the takeover
   off and on. Off is checked through storage; clicking the real switch is not.
   - [x] Clicking the real switch is remembered across a reload and turns Gender filtering on and off
-    (both builds), and turns the takeover on (extension).
+        (both builds), and turns the takeover on (extension).
 
 ## Bot blocking
 
@@ -56,9 +56,12 @@ Mostly covered by `tests/{userscript,extension}/bot-block.spec.ts`.
   filtered. Unit-tested; the browser check covers profile filters only.
 - Filtered ids are recorded and the popup's "N bots blocked in the last 24 hours" reflects them,
   including a day-boundary case (`core/src/blocked-bot-log.ts`).
-- `newConversation` WebSocket frames (not in the fixture yet).
+- [x] `newConversation` WebSocket frames (in the shared fixture; both builds).
 
 ## Outside-boundary profiles
+
+Covered for the userscript (`tests/userscript/outside-boundary.spec.ts`): the map init and a soft reload,
+with the feature on, off and the premium master switch off. Still open: the extension and bookmarklet.
 
 The extension and userscript raise `nearbyVisitors.emitRadiusInMiles` in `post-authentication` and
 `softReload` responses so Sniffies opens out-of-radius profiles itself. Mock a soft reload with a
@@ -67,6 +70,11 @@ does, and assert the marker is `"true"` with "Profiles Outside Boundary" on and 
 off. Both packages.
 
 ## Geo override (`core/src/geo-hook.ts`)
+
+Userscript covered by `tests/userscript/geo-override.spec.ts`: spoofed `getCurrentPosition` and
+`watchPosition`, native coords with nothing saved or the location switch off, persisting across a reload, and
+the spoofed `/api/visitor/current/location` PUT body. Still open: refreshing a watch when the override is saved
+mid-watch, "Fill with current position", the proactive PUT, and the extension's live update path.
 
 - Enabling the override makes `getCurrentPosition` return the spoofed coords; disabling falls back
   to native.
@@ -78,6 +86,9 @@ off. Both packages.
   `postMessage`).
 
 ## Report button (`core/src/report-ui.ts`, `client/src/content/sniffies-profile-id.ts`)
+
+Userscript covered by `tests/userscript/report-button.spec.ts`. Still open: switching profiles not leaking the
+previous target (the mock page has one in-radius marker), and the extension.
 
 - The 🚩 button is injected next to Pin once, not again on repeated mutation-observer fires.
 - It does nothing until `currentSniffiesUserId` has been observed.
@@ -123,10 +134,10 @@ Options page and background:
 
 ## Userscript panel (`userscript/src/userscript.ts`)
 
-- The FAB mounts via `MutationObserver` when the icon row appears after load.
+- [x] The FAB mounts via `MutationObserver` when the icon row appears after load.
 - The panel's geo-override and profile-border forms work against userscript-local storage.
 - If `installHooks()` throws, `mountUI` still renders a usable panel.
-- User-id logging (`user-id-logger.ts`) fires independently of the UI.
+- [x] User-id logging (`user-id-logger.ts`) fires independently of the UI.
 
 ## Cross-cutting
 
@@ -140,19 +151,20 @@ Options page and background:
 
 ## Features with unit tests but no spec
 
-- **Read receipts** (`read-receipt-hook.ts`, #86): needs a fake chat thread and the receipt request.
+- [x] **Read receipts** (`read-receipt-hook.ts`, #86): `tests/userscript/read-receipt.spec.ts`.
+- [x] **Auto chats** and **Report a problem**: `tests/userscript/auto-chat.spec.ts` and `problem-report.spec.ts`.
 - **Hide sent photos** (`hide-photo-click-hook.ts`, `hide-photo-menu-hook.ts`, `sent-photos.ts`,
   #69): the mock page lacks the Hide Photo button markup.
 - **Update prompt and version badge** (`update-check.ts`, `update-banner.ts`, `version-badge.ts`,
-  #16): stub `api.github.com/**` with a newer release and assert the banner, an older one and
-  assert none.
+  #16): userscript covered by `tests/userscript/update-banner.spec.ts`. Still open: the extension and bookmarklet.
 - **Travel mode capture** (`city-search-hook.ts`, `city-search-status-hook.ts`,
   `travel-capture-hook.ts`).
 - **Own-id and user-id logging** (`own-id-hook.ts`, `user-id-hook.ts`, `log-init.ts`, and the
   extension's relay).
 - **Selection limit override** (`selection-limit-hook.ts`): no page-level check that Sniffies'
   picker model is the shape it looks for.
-- **Plus hook** (`plus-hook.ts`): only the userscript notice is covered.
+- **Plus hook** (`plus-hook.ts`): the userscript notice, for an active, a free and an ended membership, is covered
+  by `tests/userscript/panel-lifecycle.spec.ts`. Still open: the bookmarklet and the extension popup.
 - The usage dashboard (`server/`, #81, #84) has its own `server/tests` and is out of scope here.
 
 Highest value first: bot blocking and the profile-filter flows. Both are integration-shaped, hard to
