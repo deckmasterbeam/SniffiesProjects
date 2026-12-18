@@ -1,19 +1,20 @@
-import type { MarkerSelection, ReportButtonInjectionOptions } from "./contracts.js";
-import { createLogger } from "./log.js";
-import { STRINGS } from "./strings.js";
+import type { MarkerSelection, ReportButtonInjectionOptions } from "@core/contracts.js";
+import { whenBodyReady } from "@core/dom.js";
+import { createLogger } from "@core/log.js";
 import {
-  REPORT_MODAL_HTML,
   REPORT_MODAL_CSS,
+  REPORT_MODAL_HTML,
   wireReportModal,
   type ReportModalHandle,
-} from "./report-ui.js";
+} from "@core/report-ui.js";
 import {
-  MARKER_AVATAR_SELECTOR as MARKER_SELECTOR,
   APP_SCREEN_SELECTOR,
+  MARKER_AVATAR_SELECTOR as MARKER_SELECTOR,
   NAME_LABEL_SELECTOR,
-  PIN_BUTTON_SELECTOR,
+  PROFILE_HEADLINE_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
-} from "./sniffies-selectors.js";
+} from "@core/sniffies-selectors.js";
+import { STRINGS } from "@core/strings.js";
 
 const log = createLogger("report-button");
 const REPORT_INJECTED_ATTR = "data-sniffies-report-injection";
@@ -65,7 +66,13 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
   let reportModal: ReportModalHandle | null = null;
   let reportTarget: string | null = null;
 
-  const submitReport = async (reportedUserId: string, message: string): Promise<void> => {
+  let reportHeadline = "";
+
+  const submitReport = async (
+    reportedUserId: string,
+    message: string,
+    headlineText: string,
+  ): Promise<void> => {
     if (!options.serverBase) {
       throw new Error("server not configured");
     }
@@ -77,6 +84,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         reportedUserId,
         reporterUserId: options.getReporterUserId(),
         message: message || undefined,
+        headlineText: headlineText || undefined,
       }),
     });
     if (!res.ok) {
@@ -102,7 +110,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         if (!reportTarget) {
           return;
         }
-        await submitReport(reportTarget, message);
+        await submitReport(reportTarget, message, reportHeadline);
       },
       onCancel: () => {
         reportTarget = null;
@@ -140,6 +148,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         return;
       }
       reportTarget = userId;
+      reportHeadline = document.querySelector(PROFILE_HEADLINE_SELECTOR)?.textContent?.trim() ?? "";
       ensureReportModal().open();
     });
     return btn;
@@ -192,19 +201,12 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
         if (menu) {
           mountReportButton(menu);
         }
-        if (
-          node.matches(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`) ||
-          node.querySelector(`${NAME_LABEL_SELECTOR}, ${PIN_BUTTON_SELECTOR}`)
-        ) {
+        if (node.matches(NAME_LABEL_SELECTOR) || node.querySelector(NAME_LABEL_SELECTOR)) {
           resolveProfile();
         }
       }
     }
   });
-
-  const startObserving = (): void => {
-    observer.observe(document.body, { childList: true, subtree: true });
-  };
 
   document.addEventListener(
     "click",
@@ -233,11 +235,7 @@ export const installReportButtonInjection = (options: ReportButtonInjectionOptio
     true,
   );
 
-  if (document.body) {
-    startObserving();
-  } else {
-    document.addEventListener("DOMContentLoaded", startObserving, { once: true });
-  }
+  whenBodyReady(() => observer.observe(document.body, { childList: true, subtree: true }));
 
   const initialProfileUserId = extractUserIdFromProfilePath(location.pathname);
   if (initialProfileUserId) {

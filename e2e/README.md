@@ -1,17 +1,9 @@
-# Sniffies Tools — Playwright E2E
+# Sniffies Project Playwright E2E
 
-Two things live here, tracked in the root [`PLAYWRIGHT_TESTING_TODO.md`](../PLAYWRIGHT_TESTING_TODO.md):
+Sniffies project playwright E2E tests include:
 
-1. **Fixture-based extension/userscript tests** (§0–§11 of the TODO) — harness + a first smoke test
-   exist for both the Chrome extension (`extension` project) and the userscript (`userscript`
-   project, below); most feature coverage (§1–§11) doesn't yet.
-2. **A drift canary against live sniffies.com** (§0b) — done, both the selector half (Playwright,
-   below) and the payload/schema half (`check-har-schema.mjs`, below).
-
-Neither is wired into `yarn test` at the repo root. The fixture suites will be, once they cover more
-than a smoke test; the canary never should be — it depends on a live third-party site and a real
-account, so it's run by hand. `yarn test:all` runs every automated suite (`canary` + `extension` +
-`userscript`) in one go — see [Running everything](#running-everything) below.
+1. **Fixture-based extension/userscript tests**: harness + smoke test for the Chrome extension (`extension` project) and the userscript (`userscript` project).
+2. **A canary drift test against live sniffies.com**: tests if the sniffies site drifts from what the project expects to see.
 
 ## Setup
 
@@ -35,6 +27,15 @@ real `sniffies.com` origin (so the extension's content scripts inject exactly as
 live site), but no request ever leaves the machine. Server endpoints (`report`, `favorites`, etc.)
 are stubbed the same way via [`fixtures/server-mocks.ts`](fixtures/server-mocks.ts).
 
+**Sniffies' own API** is faked with [`fixtures/sniffies-api.ts`](fixtures/sniffies-api.ts)
+(`mockApi` answers API paths by path only, on any of the hosts Sniffies has used, and records what
+the page sent; `sendXhr` makes a request the way Sniffies' code does). Specs that need the data
+build on it: [`fixtures/bot-block.ts`](fixtures/bot-block.ts) (map init, chat init, a chat thread and
+the live WebSocket) and [`fixtures/stat-takeover.ts`](fixtures/stat-takeover.ts) (the filter
+menu's stats). Two things to know: route a WebSocket (`page.routeWebSocket`) _before_ the page
+loads, since the hooks keep the `WebSocket` they find when they inject; and stub `api.github.com`
+(the update check) in any test that asserts the console is clean.
+
 See [`fixtures/extension.ts`](fixtures/extension.ts) for the `context`/`extensionId` test fixtures,
 and [`fixtures/storage.ts`](fixtures/storage.ts) for seeding/reading `chrome.storage.local` directly
 in a test instead of clicking through the popup/settings UI.
@@ -56,11 +57,63 @@ plain `localStorage`/DOM/`fetch`/geolocation — no `GM_*` APIs a manager would 
 [`fixtures/userscript.ts`](fixtures/userscript.ts) for `injectUserscript`/`mockSniffiesPage`/
 `seedUserscriptStorage`.
 
-**Not yet covered:** a real userscript-manager-based test (e.g. Tampermonkey loaded into a
-persistent context, installing the `.user.js` through it) — tracked as a follow-up in
-[`PLAYWRIGHT_TESTING_TODO.md`](../PLAYWRIGHT_TESTING_TODO.md) §0. Direct injection is the primary
-strategy for actual feature testing either way; the manager-based test exists to catch drift in the
-install/match/run-at pipeline itself, which direct injection can't.
+Direct injection is the primary strategy for feature testing. The [Tampermonkey
+test](#tampermonkey-test) below covers the install/match/run-at pipeline, which direct injection
+can't.
+
+## Tampermonkey test
+
+```bash
+yarn test:tampermonkey
+```
+
+Loads a real Tampermonkey into a headed persistent context, turns on Chrome's "Allow User Scripts"
+switch, installs the built `.user.js` by opening its URL (served from localhost) and clicking
+**Install**, then opens the mock page. Rebuild the userscript first, as above. See
+[`fixtures/tampermonkey.ts`](fixtures/tampermonkey.ts).
+
+`tests/tampermonkey/panel.spec.ts` drives the settings panel: sections, switches and the settings they
+save, conditional UI, and snapshots. The accessibility snapshots (`*.aria.yml`) work anywhere; the
+screenshots (`*-win32.png`) are Windows-only baselines. Re-record either with
+`yarn test:tampermonkey --update-snapshots`.
+
+It runs on your machine only: it **skips** when `e2e/.tampermonkey/` is missing, and CI doesn't run
+it. To create that folder, copy your installed Tampermonkey (it's third-party code, gitignored). Find
+the version folders (PowerShell):
+
+```powershell
+Resolve-Path "$env:LOCALAPPDATA\Google\Chrome\User Data\*\Extensions\dhdgffkkebhmkfjojejmpbldmpobfkfo\*"
+```
+
+Then, from `e2e/`, copy one of them and delete `_metadata/`, which can stop Chrome loading it
+unpacked (replace `<path>`; delete an old `.tampermonkey` first):
+
+```powershell
+Copy-Item -Recurse "<path>" .tampermonkey
+```
+
+```powershell
+Remove-Item -Recurse .tampermonkey\_metadata
+```
+
+**Run-at timing depends on a Tampermonkey setting** (measured with 5.5.1 in Playwright's Chromium
+151, same result for a `route.fulfill` page and a real local HTTPS server):
+
+- **Content Script API: UserScripts API** (the default): the userscript runs after the page's first
+  inline script, despite `@run-at document-start`. Against the HTTPS server it landed 46–113 ms
+  after navigation started, ahead of external scripts that took 50 ms or more to arrive.
+- **UserScripts API Dynamic**: it runs before the page's first script. To set it: Tampermonkey
+  Dashboard → Settings → Config mode: Advanced → Content Script API, then that section's **Save**.
+
+The [smoke tests](tests/tampermonkey/smoke.spec.ts) cover:
+
+1. Default settings: it installs and runs.
+2. Dynamic mode: it runs before the page's first script.
+3. Default settings: it runs after the page's first script (a known limitation).
+
+```bash
+yarn test:canary tests/canary/tampermonkey.spec.ts
+```
 
 ## Fixture-based bookmarklet tests
 
@@ -79,7 +132,7 @@ first if you've changed `bookmarklet/` or `core/` source (`cd bookmarklet && yar
 yarn test:all
 ```
 
-Runs `canary` + `extension` + `userscript` together (not `setup` — that's the manual login step, not
+Runs `canary` + `extension` + `userscript` + `bookmarklet` + `tampermonkey` together (not `setup` — that's the manual login step, not
 a test). Still needs `yarn auth:capture` run at least once first, same as `test:canary` alone.
 
 ## The drift canary
@@ -124,7 +177,7 @@ the `source` field on the failing entry in `site-contract.ts`), and the fixture 
 
 ```bash
 yarn test:canary:debug   # step through with the Playwright Inspector
-yarn report               # open the last HTML report (trace/screenshot/video per failure)
+yarn report               # open the last HTML report (video per test; trace/screenshot per failure)
 ```
 
 **If the browser opens to a blank tab and just sits there:** that's not stuck — `--debug` always
@@ -143,7 +196,7 @@ it. If that file doesn't exist, you'll get a clear `ENOENT` on that path — tha
 ## The payload/schema canary
 
 The selector canary above only checks DOM shape. This checks the _network_ shapes
-`core/src/bot-block-hook.ts` depends on — the four surfaces it filters (`post-authentication`,
+`core/src/profile-filter-hook.ts` reads — the four surfaces it filters (`post-authentication`,
 `chat-data`, `messages`, and the live WebSocket) — against a manually-captured HAR file.
 
 ```bash

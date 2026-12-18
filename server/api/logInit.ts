@@ -1,11 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { json, applyCors, requireClientAuth, requireDb } from "./_shared.js";
-
-const CLIENT_TYPES = ["chrome-client", "userscript", "bookmarklet"] as const;
-type ClientType = (typeof CLIENT_TYPES)[number];
-
-const isClientType = (value: string): value is ClientType =>
-  (CLIENT_TYPES as readonly string[]).includes(value);
+import {
+  applyCors,
+  isClientType,
+  json,
+  readTrimmed,
+  requireClientAuth,
+  requireDb,
+} from "./_shared.js";
 
 interface LogInitBody {
   userId?: unknown;
@@ -31,9 +32,9 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
   }
 
   const body = (req.body ?? {}) as LogInitBody;
-  const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+  const userId = readTrimmed(body.userId);
   const clientType = typeof body.clientType === "string" ? body.clientType : "";
-  const version = typeof body.version === "string" ? body.version.trim() : "";
+  const version = readTrimmed(body.version);
 
   if (!userId || !version) {
     json(res, 400, { error: "userId_and_version_required" });

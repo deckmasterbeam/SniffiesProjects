@@ -1,8 +1,10 @@
-// Sniffies bookmarklet injection script
-// Bookmarklet loader:
-//   javascript:(function(){var s=document.createElement('script');s.src='https://YOUR_VERCEL_URL/inject.js?t='+Date.now();document.head.appendChild(s);})();
-
+import PANEL_HTML from "@bookmarklet/panel.html";
+import FAB_ICON_PNG from "@icons/icon48.png";
 import {
+  AUTO_CHATS_CSS,
+  AUTO_CHATS_HTML,
+  getAutoChatsEnabled,
+  getAutoChatsSectionOpen,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
@@ -12,34 +14,40 @@ import {
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installProfileBorderRedirect,
-  installSentPhotoHider,
+  installReadReceipt,
   installSelectionLimitOverride,
-  installOwnIdHook,
-  installUserIdHook,
+  installSentPhotoHider,
   logInit,
   mountFab,
   PANEL_CSS,
-  UPDATE_BANNER_CSS,
-  UPDATE_BANNER_HTML,
-  VERSION_BADGE_CSS,
-  VERSION_BADGE_HTML,
-  wireVersionBadge,
-  wireUpdateBanner,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  qs,
+  setAutoChatsEnabled,
+  setAutoChatsSectionOpen,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
   setProfileBorderOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
+  syncAutoChats,
+  UPDATE_BANNER_CSS,
+  UPDATE_BANNER_HTML,
+  VERSION_BADGE_CSS,
+  VERSION_BADGE_HTML,
+  watchOwnIdInDom,
+  wireAutoChatsForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
+  wireUpdateBanner,
+  wireVersionBadge,
 } from "@sniffies-projects/core";
-import FAB_ICON_PNG from "../../client/icons/icon48.png";
-import PANEL_HTML from "./panel.html";
 
 // ── Guard ────────────────────────────────────────────────────────────────────
 
@@ -51,20 +59,15 @@ declare global {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
-function main(): void {
+const main = () => {
   if (!location.hostname.endsWith("sniffies.com")) {
     return;
   }
   alert("Sniffies Tools loaded! Tap the Sniffies Tools button on the map to open the panel.");
 
-  // A bookmarklet loads too late to see the id Sniffies sends at startup, so log the install the
-  // first time Sniffies' traffic reveals it: a socket (re)connect, or an API request or response that carries it.
-  let initLogged = false;
-  const logInstall = (userId: string): void => {
-    if (initLogged) {
-      return;
-    }
-    initLogged = true;
+  let ownUserId = "";
+  watchOwnIdInDom((userId) => {
+    ownUserId = userId;
     void logInit({
       serverBase: __SERVER_BASE__,
       clientSecret: __CLIENT_SECRET__,
@@ -72,9 +75,7 @@ function main(): void {
       clientType: "bookmarklet",
       version: __VERSION__,
     });
-  };
-  installUserIdHook(logInstall);
-  installOwnIdHook(logInstall);
+  });
 
   let currentProfileBorderOpen = getProfileBorderOpen();
   let premiumEnabled = getPremiumFeaturesEnabled();
@@ -90,6 +91,8 @@ function main(): void {
     isPhotosEnabled,
   );
   installHidePhotoMenuButtons(isPhotosEnabled);
+  installReadReceipt(() => premiumEnabled && premiumFlags.readReceipts);
+  syncAutoChats(getAutoChatsEnabled());
 
   // Takes effect the next time the filter menu is opened. The other profile filters need to hook
   // the page's network requests from the start, which a bookmarklet can't.
@@ -101,6 +104,10 @@ function main(): void {
   shellStyle.textContent = PANEL_CSS;
   document.head.appendChild(shellStyle);
 
+  const autoChatsStyle = document.createElement("style");
+  autoChatsStyle.textContent = AUTO_CHATS_CSS;
+  document.head.appendChild(autoChatsStyle);
+
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
   document.head.appendChild(versionStyle);
@@ -108,6 +115,10 @@ function main(): void {
   const updateBannerStyle = document.createElement("style");
   updateBannerStyle.textContent = UPDATE_BANNER_CSS;
   document.head.appendChild(updateBannerStyle);
+
+  const problemReportStyle = document.createElement("style");
+  problemReportStyle.textContent = PROBLEM_REPORT_CSS;
+  document.head.appendChild(problemReportStyle);
 
   const premiumStyle = document.createElement("style");
   premiumStyle.textContent = PREMIUM_FEATURES_CSS;
@@ -135,17 +146,17 @@ function main(): void {
   panel.innerHTML = PANEL_HTML;
   document.body.appendChild(panel);
 
-  const versionRoot = panel.querySelector<HTMLElement>("#snp-version-root")!;
+  const versionRoot = qs<HTMLElement>(panel, "#snp-version-root");
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, __VERSION__);
 
-  const updateRoot = panel.querySelector<HTMLElement>("#snp-update-root")!;
+  const updateRoot = qs<HTMLElement>(panel, "#snp-update-root");
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "bookmarklet", __VERSION__);
 
   // Location spoofing isn't supported here (it has to hook the page before it loads), and a
   // bookmarklet runs too late to see whether the account has Plus.
-  const premiumRoot = panel.querySelector<HTMLElement>("#snp-premium-root")!;
+  const premiumRoot = qs<HTMLElement>(panel, "#snp-premium-root");
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
 
   wirePremiumFeaturesForm(premiumRoot, {
@@ -171,7 +182,19 @@ function main(): void {
     onToggle: setPremiumSectionOpen,
   });
 
-  const profileFiltersRoot = panel.querySelector<HTMLElement>("#snp-profile-filters-root")!;
+  const autoChatsRoot = qs<HTMLElement>(panel, "#snp-auto-chats-root");
+  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
+  wireAutoChatsForm(autoChatsRoot, {
+    initialEnabled: getAutoChatsEnabled(),
+    onToggleEnabled: (enabled) => {
+      setAutoChatsEnabled(enabled);
+      syncAutoChats(enabled);
+    },
+    initialOpen: getAutoChatsSectionOpen(),
+    onToggle: setAutoChatsSectionOpen,
+  });
+
+  const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
 
   wireProfileFiltersForm(profileFiltersRoot, {
@@ -185,15 +208,25 @@ function main(): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
+  const problemReportRoot = qs<HTMLElement>(panel, "#snp-problem-report-root");
+  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  wireProblemReport(problemReportRoot, {
+    serverBase: __SERVER_BASE__,
+    clientSecret: __CLIENT_SECRET__,
+    getUserId: () => ownUserId,
+    clientType: "bookmarklet",
+    version: __VERSION__,
+  });
+
   // Shell interaction
-  const closeBtn = panel.querySelector<HTMLButtonElement>("#snp-close")!;
+  const closeBtn = qs<HTMLButtonElement>(panel, "#snp-close");
   fab.addEventListener("click", () => {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   });
   closeBtn.addEventListener("click", () => {
     panel.style.display = "none";
   });
-}
+};
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 

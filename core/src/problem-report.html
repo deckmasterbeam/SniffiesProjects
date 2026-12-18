@@ -1,0 +1,21 @@
+<div class="snp-problem-report">
+  <button type="button" class="snp-problem-report-open">{{problemReport.button}}</button>
+  <dialog class="snp-problem-report-dialog" aria-label="{{problemReport.title}}">
+    <form method="dialog">
+      <h2>{{problemReport.title}}</h2>
+      <label>
+        {{problemReport.description}}
+        <textarea name="description" rows="5" maxlength="2000" required></textarea>
+      </label>
+      <label>
+        {{problemReport.email}}
+        <input name="email" type="email" maxlength="254" autocomplete="email" />
+      </label>
+      <p class="snp-problem-report-status" aria-live="polite"></p>
+      <div class="snp-problem-report-actions">
+        <button type="button" class="snp-problem-report-cancel">{{problemReport.cancel}}</button>
+        <button type="submit" class="snp-problem-report-send">{{problemReport.send}}</button>
+      </div>
+    </form>
+  </dialog>
+</div>

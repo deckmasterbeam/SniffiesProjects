@@ -1,0 +1,109 @@
+.snp-problem-report {
+  padding: 10px 0 12px;
+  text-align: center;
+}
+
+.snp-problem-report-open {
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: #7a90a4;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.snp-problem-report-open:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.snp-problem-report-dialog {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgb(15, 30, 53);
+  color: #ffffff;
+  font-family: Roboto, RedactionSquare, sans-serif;
+  font-size: 14px;
+  text-align: left;
+}
+
+.snp-problem-report-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.snp-problem-report-dialog form,
+.snp-problem-report-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.snp-problem-report-dialog form {
+  gap: 12px;
+}
+
+.snp-problem-report-dialog h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.snp-problem-report-dialog input,
+.snp-problem-report-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-family: inherit;
+  /* Below 16px, iOS zooms the page on focus. */
+  font-size: 16px;
+}
+
+.snp-problem-report-dialog textarea {
+  resize: vertical;
+}
+
+.snp-problem-report-status {
+  margin: 0;
+  min-height: 1em;
+  font-size: 12px;
+  color: #7a90a4;
+}
+.snp-problem-report-status.error {
+  color: #ff4d4f;
+}
+
+.snp-problem-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.snp-problem-report-dialog button {
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.snp-problem-report-dialog .snp-problem-report-send {
+  background: rgb(75, 132, 230);
+}
+.snp-problem-report-dialog .snp-problem-report-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

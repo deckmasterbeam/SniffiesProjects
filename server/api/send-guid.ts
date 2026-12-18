@@ -1,5 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { json, applyCors, requireClientAuth, requireDb, requireFeatureFlag } from "./_shared.js";
+import {
+  applyCors,
+  json,
+  PHONE_E164_REGEX,
+  readTrimmed,
+  requireClientAuth,
+  requireDb,
+  requireFeatureFlag,
+} from "./_shared.js";
 
 interface SendGuidBody {
   phone?: unknown;
@@ -27,9 +35,9 @@ const handler = async (req: VercelRequest, res: VercelResponse): Promise<void> =
   }
 
   const body = (req.body ?? {}) as SendGuidBody;
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const phone = readTrimmed(body.phone);
 
-  if (!/^\+[1-9]\d{6,14}$/.test(phone)) {
+  if (!PHONE_E164_REGEX.test(phone)) {
     json(res, 400, { error: "invalid_phone" });
     return;
   }

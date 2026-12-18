@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { neon } from "@neondatabase/serverless";
 import type { VercelResponse } from "@vercel/node";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/report.js";
 import { makeReq, makeRes } from "./_helpers.js";
 
 vi.mock("@neondatabase/serverless", () => ({ neon: vi.fn() }));
-import { neon } from "@neondatabase/serverless";
 const mockNeon = vi.mocked(neon);
 
 const SECRET = "client-secret";
@@ -196,6 +196,22 @@ describe("happy path", () => {
     expect(messageJsonArg).toBeDefined();
     const parsed = JSON.parse(messageJsonArg as string) as { message: string }[];
     expect(parsed[0].message.length).toBe(500);
+  });
+
+  it("stores the trimmed headlineText in the message entry", async () => {
+    const sqlFn = setupSql([]);
+    const { status } = await callPost({
+      reportType: "bot_suspected",
+      reportedUserId: REPORTED_USER_ID,
+      reporterUserId: REPORTER_USER_ID,
+      headlineText: "  Tight, Fun Sized Btm  ",
+    });
+    expect(status).toBe(200);
+    const messageJsonArg = (sqlFn.mock.calls[1] as unknown[]).find(
+      (arg): arg is string => typeof arg === "string" && arg.startsWith("["),
+    );
+    const parsed = JSON.parse(messageJsonArg as string) as { headlineText: string }[];
+    expect(parsed[0].headlineText).toBe("Tight, Fun Sized Btm");
   });
 
   it("succeeds without an optional message", async () => {

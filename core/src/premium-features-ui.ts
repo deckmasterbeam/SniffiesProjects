@@ -1,14 +1,15 @@
-import RAW_PREMIUM_FEATURES_HTML from "./premium-features.html";
-import { STRINGS, render } from "./strings.js";
-import RAW_CSS from "./premium-features.css";
-import SWITCH_CSS from "./switch.css";
-import { hasCapturedCoords, type GeoOverride, type ProfileBorderOpen } from "./settings.js";
-import type { PremiumFeaturesFormContract } from "./contracts.js";
+import type { PremiumFeaturesFormContract } from "@core/contracts.js";
+import { qs } from "@core/dom.js";
+import RAW_CSS from "@core/premium-features.css";
+import RAW_PREMIUM_FEATURES_HTML from "@core/premium-features.html";
+import { hasCapturedCoords, type GeoOverride, type ProfileBorderOpen } from "@core/settings.js";
+import { STRINGS, render } from "@core/strings.js";
+import SWITCH_CSS from "@core/switch.css";
 
 const PREMIUM_FEATURES_HTML = render(RAW_PREMIUM_FEATURES_HTML);
 const PREMIUM_FEATURES_CSS = SWITCH_CSS + RAW_CSS;
 
-export { PREMIUM_FEATURES_HTML, PREMIUM_FEATURES_CSS };
+export { PREMIUM_FEATURES_CSS, PREMIUM_FEATURES_HTML };
 export type { PremiumFeaturesFormContract };
 
 export interface PremiumFeaturesFormHandle {
@@ -22,16 +23,14 @@ export const wirePremiumFeaturesForm = (
   container: Element,
   options: PremiumFeaturesFormContract,
 ): PremiumFeaturesFormHandle => {
-  const el = <T extends HTMLElement>(id: string): T => container.querySelector<T>(`#${id}`) as T;
-
-  const details = el<HTMLDetailsElement>("premium-details");
+  const details = qs<HTMLDetailsElement>(container, "#premium-details");
   details.open = options.initialOpen;
   details.addEventListener("toggle", () => options.onToggle(details.open));
 
-  el("premium-plus-notice").style.display = options.hasPlus === true ? "" : "none";
+  qs(container, "#premium-plus-notice").style.display = options.hasPlus === true ? "" : "none";
 
-  const enabled = el<HTMLInputElement>("premium-enabled");
-  const config = el("premium-config");
+  const enabled = qs<HTMLInputElement>(container, "#premium-enabled");
+  const config = qs(container, "#premium-config");
   // Master off: the feature list stays visible but its switches turn gray and can't be changed.
   const syncEnabled = (): void => {
     config.classList.toggle("snp-disabled", !enabled.checked);
@@ -51,18 +50,17 @@ export const wirePremiumFeaturesForm = (
     location: "premium-flag-location",
     boundary: "premium-flag-boundary",
     photos: "premium-flag-photos",
+    readReceipts: "premium-flag-read-receipts",
   } as const;
   for (const [key, id] of Object.entries(FLAG_INPUTS) as [keyof typeof FLAG_INPUTS, string][]) {
-    const input = el<HTMLInputElement>(id);
+    const input = qs<HTMLInputElement>(container, `#${id}`);
     input.checked = options.flags[key];
     input.addEventListener("change", () => {
       void options.onFlagChange(key, input.checked);
     });
   }
   for (const toggle of container.querySelectorAll<HTMLButtonElement>(".premium-feature-toggle")) {
-    const body = toggle
-      .closest(".premium-feature")!
-      .querySelector<HTMLElement>(".premium-feature-body")!;
+    const body = qs(toggle.closest(".premium-feature")!, ".premium-feature-body");
     toggle.addEventListener("click", (event) => {
       body.hidden = !body.hidden;
       toggle.setAttribute("aria-expanded", String(!body.hidden));
@@ -73,8 +71,8 @@ export const wirePremiumFeaturesForm = (
   }
 
   // Location
-  const geoClear = el<HTMLButtonElement>("geo-clear");
-  const geoSaved = el("geo-saved");
+  const geoClear = qs<HTMLButtonElement>(container, "#geo-clear");
+  const geoSaved = qs(container, "#geo-saved");
   let current: GeoOverride | null = options.geo ? { ...options.geo.initial } : null;
 
   const setOverride = (next: GeoOverride): void => {
@@ -91,7 +89,7 @@ export const wirePremiumFeaturesForm = (
   };
 
   if (!options.geo) {
-    el("premium-geo").style.display = "none";
+    qs(container, "#premium-geo").style.display = "none";
   }
   renderGeo();
 
@@ -104,14 +102,14 @@ export const wirePremiumFeaturesForm = (
   // Profiles outside boundary
   const border = options.border;
   if (!border) {
-    el("profile-border-hint").textContent = STRINGS.premium.boundary.hintNoTabChoice;
-    el("profile-border-tab-field").style.display = "none";
+    qs(container, "#profile-border-hint").textContent = STRINGS.premium.boundary.hintNoTabChoice;
+    qs(container, "#profile-border-tab-field").style.display = "none";
     return { setOverride };
   }
-  const tabSelect = el<HTMLSelectElement>("profile-border-tab");
-  const optionCurrent = tabSelect.querySelector<HTMLOptionElement>('option[value="current-tab"]')!;
-  const optionNew = tabSelect.querySelector<HTMLOptionElement>('option[value="new-tab"]')!;
-  const saveBtn = el<HTMLButtonElement>("profile-border-save");
+  const tabSelect = qs<HTMLSelectElement>(container, "#profile-border-tab");
+  const optionCurrent = qs<HTMLOptionElement>(tabSelect, 'option[value="current-tab"]');
+  const optionNew = qs<HTMLOptionElement>(tabSelect, 'option[value="new-tab"]');
+  const saveBtn = qs<HTMLButtonElement>(container, "#profile-border-save");
 
   const applyLabels = (openInNewTab: boolean): void => {
     optionCurrent.text = openInNewTab

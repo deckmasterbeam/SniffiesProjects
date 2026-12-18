@@ -1,5 +1,30 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+
+export const SNIFFIES_USER_ID_REGEX = /^[a-f0-9]{24}$/i;
+
+export const PHONE_E164_REGEX = /^\+[1-9]\d{6,14}$/;
+
+export const CLIENT_TYPES = ["chrome-client", "userscript", "bookmarklet"] as const;
+export type ClientType = (typeof CLIENT_TYPES)[number];
+
+export const isClientType = (value: string): value is ClientType =>
+  (CLIENT_TYPES as readonly string[]).includes(value);
+
+/**
+ * Reads an untrusted request field as a trimmed string.
+ *
+ * @param value - The raw field from a request body or query.
+ * @param maxLength - Optional cap applied after trimming.
+ * @returns The trimmed (and capped) string, or "" when `value` is not a string.
+ */
+export const readTrimmed = (value: unknown, maxLength?: number): string => {
+  if (typeof value !== "string") {
+    return "";
+  }
+  const trimmed = value.trim();
+  return maxLength === undefined ? trimmed : trimmed.slice(0, maxLength);
+};
 
 export const json = (res: VercelResponse, status: number, body: Record<string, unknown>): void => {
   res.status(status).json(body);
