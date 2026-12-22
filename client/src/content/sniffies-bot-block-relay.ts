@@ -24,7 +24,7 @@ const postState = (
   premiumFeaturesEnabled: boolean,
   boundaryEnabled: boolean,
   readReceiptsEnabled: boolean,
-  autoChatsEnabled: boolean,
+  savedPhrasesEnabled: boolean,
 ): void => {
   window.postMessage(
     {
@@ -36,7 +36,7 @@ const postState = (
       premiumFeaturesEnabled,
       boundaryEnabled,
       readReceiptsEnabled,
-      autoChatsEnabled,
+      savedPhrasesEnabled,
     },
     "*",
   );
@@ -64,7 +64,7 @@ const relay = (settings: ExtensionLocalSettings): void => {
     premiumFeaturesEnabled,
     settings.premiumFeaturesEnabled && settings.premiumFeatureFlags.boundary,
     settings.premiumFeaturesEnabled && settings.premiumFeatureFlags.readReceipts,
-    settings.autoChatsEnabled,
+    settings.savedPhrasesEnabled,
   );
 
   if (profileFiltersEnabled && !removeFiltersMenu) {
@@ -98,7 +98,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     !changes[SETTINGS_KEYS.profileFiltersEnabled] &&
     !changes[SETTINGS_KEYS.premiumFeaturesEnabled] &&
     !changes[SETTINGS_KEYS.premiumFeatureFlags] &&
-    !changes[SETTINGS_KEYS.autoChatsEnabled]
+    !changes[SETTINGS_KEYS.savedPhrasesEnabled]
   ) {
     return;
   }

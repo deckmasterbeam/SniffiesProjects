@@ -88,39 +88,39 @@ export const setHasPlus = (hasPlus: boolean): void => {
   localStorage.setItem(HAS_PLUS_STORAGE_KEY, String(hasPlus));
 };
 
-const AUTO_CHATS_STORAGE_KEY = "sniffies-auto-chats";
+const SAVED_PHRASES_STORAGE_KEY = "sniffies-saved-phrases";
 
-export type AutoChat = { message: string; title?: string };
+export type SavedPhrase = { message: string; title?: string };
 
-export const getAutoChats = (): AutoChat[] => {
+export const getSavedPhrases = (): SavedPhrase[] => {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(AUTO_CHATS_STORAGE_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(localStorage.getItem(SAVED_PHRASES_STORAGE_KEY) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter((chat) => typeof chat?.message === "string") : [];
   } catch {
     return [];
   }
 };
 
-export const setAutoChats = (chats: AutoChat[]): void => {
-  localStorage.setItem(AUTO_CHATS_STORAGE_KEY, JSON.stringify(chats));
+export const setSavedPhrases = (chats: SavedPhrase[]): void => {
+  localStorage.setItem(SAVED_PHRASES_STORAGE_KEY, JSON.stringify(chats));
 };
 
-const AUTO_CHATS_ENABLED_STORAGE_KEY = "sniffies-auto-chats-enabled";
-const AUTO_CHATS_SECTION_OPEN_STORAGE_KEY = "sniffies-auto-chats-section-open";
+const SAVED_PHRASES_ENABLED_STORAGE_KEY = "sniffies-saved-phrases-enabled";
+const SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY = "sniffies-saved-phrases-section-open";
 
-export const getAutoChatsEnabled = (): boolean => {
-  const raw = localStorage.getItem(AUTO_CHATS_ENABLED_STORAGE_KEY);
-  return raw === null ? DEFAULT_LOCAL_SETTINGS.autoChatsEnabled : raw === "true";
+export const getSavedPhrasesEnabled = (): boolean => {
+  const raw = localStorage.getItem(SAVED_PHRASES_ENABLED_STORAGE_KEY);
+  return raw === null ? DEFAULT_LOCAL_SETTINGS.savedPhrasesEnabled : raw === "true";
 };
 
-export const setAutoChatsEnabled = (enabled: boolean): void => {
-  localStorage.setItem(AUTO_CHATS_ENABLED_STORAGE_KEY, String(enabled));
+export const setSavedPhrasesEnabled = (enabled: boolean): void => {
+  localStorage.setItem(SAVED_PHRASES_ENABLED_STORAGE_KEY, String(enabled));
 };
 
-export const getAutoChatsSectionOpen = (): boolean => {
-  return localStorage.getItem(AUTO_CHATS_SECTION_OPEN_STORAGE_KEY) === "true";
+export const getSavedPhrasesSectionOpen = (): boolean => {
+  return localStorage.getItem(SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY) === "true";
 };
 
-export const setAutoChatsSectionOpen = (open: boolean): void => {
-  localStorage.setItem(AUTO_CHATS_SECTION_OPEN_STORAGE_KEY, String(open));
+export const setSavedPhrasesSectionOpen = (open: boolean): void => {
+  localStorage.setItem(SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY, String(open));
 };

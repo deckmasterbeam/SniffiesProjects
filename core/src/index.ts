@@ -1,5 +1,5 @@
-export { syncAutoChats } from "@core/auto-chat-hook.js";
-export { AUTO_CHATS_CSS, AUTO_CHATS_HTML, wireAutoChatsForm } from "@core/auto-chats-ui.js";
+export { syncSavedPhrases } from "@core/saved-phrases-hook.js";
+export { SAVED_PHRASES_CSS, SAVED_PHRASES_HTML, wireSavedPhrasesForm } from "@core/saved-phrases-ui.js";
 export { countDistinctBlockedBotsLast24h, recordBlockedBotIds } from "@core/blocked-bot-log.js";
 export type { BlockedBotDailyLog } from "@core/blocked-bot-log.js";
 export { BOT_BLOCK_CSS, BOT_BLOCK_HTML, wireBotBlockForm } from "@core/bot-block-ui.js";
@@ -19,8 +19,8 @@ export type { GeoHookResult } from "@core/geo-hook.js";
 export { installHidePhotoClick } from "@core/hide-photo-click-hook.js";
 export { installHidePhotoMenuButtons } from "@core/hide-photo-menu-hook.js";
 export {
-  getAutoChatsEnabled,
-  getAutoChatsSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
@@ -28,8 +28,8 @@ export {
   getProfileBorderOpen,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
-  setAutoChatsEnabled,
-  setAutoChatsSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,

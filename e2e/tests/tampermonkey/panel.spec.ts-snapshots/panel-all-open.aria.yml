@@ -19,10 +19,10 @@
   - button "Read Receipts ›" [expanded]
   - paragraph: Shows "Seen" under the last message you sent that the other person has read. Updates when you open or reload a chat.
 - group:
-  - checkbox "Auto Chats" [checked]
-  - paragraph: Auto Chats
+  - checkbox "Saved Phrases" [checked]
+  - paragraph: Saved Phrases
   - text: ›
-  - paragraph: When chatting with someone, you can press the + sign above the chat input to create a new Auto Chat. When you click on an auto chat, the chat input is filled with that saved message.
+  - paragraph: When chatting with someone, you can press the + sign above the chat input to save a new phrase. When you click on a saved phrase, the chat input is filled with it.
 - group:
   - checkbox "Block Bot Accounts" [checked]
   - paragraph: Block Bot Accounts

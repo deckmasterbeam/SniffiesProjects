@@ -1,20 +1,20 @@
-import RAW_DIALOG_HTML from "@core/auto-chat-dialog.html";
-import RAW_CSS from "@core/auto-chat.css";
+import RAW_DIALOG_HTML from "@core/saved-phrase-dialog.html";
+import RAW_CSS from "@core/saved-phrases.css";
 import { qs, whenBodyReady } from "@core/dom.js";
-import { getAutoChats, setAutoChats, type AutoChat } from "@core/local-storage.js";
+import { getSavedPhrases, setSavedPhrases, type SavedPhrase } from "@core/local-storage.js";
 import { makeButton } from "@core/make-button.js";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
 import { render, STRINGS } from "@core/strings.js";
 
-const BAR_CLASS = "snp-auto-chats";
-const DIALOG_CLASS = "snp-auto-chat-dialog";
+const BAR_CLASS = "snp-saved-phrases";
+const DIALOG_CLASS = "snp-saved-phrase-dialog";
 const DIALOG_HTML = render(RAW_DIALOG_HTML);
 const DRAG_THRESHOLD = 5;
 
 /**
  * Replaces the chat field's text with a saved message. Focuses the chat field.
  *
- * @param bar The auto chat row
+ * @param bar The saved phrase row
  * @param text The message to put in the field
  * @returns None
  */
@@ -29,16 +29,16 @@ const fillChatField = (bar: Element, text: string): void => {
 };
 
 /**
- * Opens a dialog asking for a new auto chat message and title.
+ * Opens a dialog asking for a new saved phrase message and title.
  * The dialog removes itself once closed.
  *
  * @param onSave Run with the trimmed input on Save. Not run on Cancel or Escape.
  * @returns None
  */
-const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
+const openAddDialog = (onSave: (chat: SavedPhrase) => void): void => {
   const dialog = document.createElement("dialog");
   dialog.className = DIALOG_CLASS;
-  dialog.setAttribute("aria-label", STRINGS.autoChat.add);
+  dialog.setAttribute("aria-label", STRINGS.savedPhrase.add);
   dialog.innerHTML = DIALOG_HTML;
 
   /**
@@ -59,7 +59,7 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
     }
     onSave({ message, ...(title && { title }) });
   });
-  qs(dialog, ".snp-auto-chat-cancel").addEventListener("click", () => dialog.close());
+  qs(dialog, ".snp-saved-phrase-cancel").addEventListener("click", () => dialog.close());
   // Fires on Save, Cancel and Escape alike.
   dialog.addEventListener("close", () => dialog.remove());
 
@@ -68,39 +68,39 @@ const openAddDialog = (onSave: (chat: AutoChat) => void): void => {
 };
 
 /**
- * Redraws the create new auto chat button and a chip for each saved auto chat.
+ * Redraws the create new saved phrase button and a chip for each saved saved phrase.
  *
  * @param bar The row being replaced
  * @returns None
  */
 const renderBar = (bar: HTMLElement): void => {
-  const save = (next: AutoChat[]): void => {
-    setAutoChats(next);
+  const save = (next: SavedPhrase[]): void => {
+    setSavedPhrases(next);
     renderBar(bar);
   };
 
-  const add = makeButton("snp-auto-chat-add", "+", () => {
+  const add = makeButton("snp-saved-phrase-add", "+", () => {
     openAddDialog((added) => {
-      const saved = getAutoChats();
+      const saved = getSavedPhrases();
       if (!saved.some((chat) => chat.message === added.message)) {
         save([...saved, added]);
       }
     });
   });
-  add.setAttribute("aria-label", STRINGS.autoChat.add);
+  add.setAttribute("aria-label", STRINGS.savedPhrase.add);
 
-  const chips = getAutoChats().map(({ message, title }) => {
+  const chips = getSavedPhrases().map(({ message, title }) => {
     const label = title || message;
     const chip = document.createElement("span");
-    chip.className = "snp-auto-chat";
-    const remove = makeButton("snp-auto-chat-remove", "×", () => {
-      if (window.confirm(STRINGS.autoChat.removeConfirm(label))) {
-        save(getAutoChats().filter((chat) => chat.message !== message));
+    chip.className = "snp-saved-phrase";
+    const remove = makeButton("snp-saved-phrase-remove", "×", () => {
+      if (window.confirm(STRINGS.savedPhrase.removeConfirm(label))) {
+        save(getSavedPhrases().filter((chat) => chat.message !== message));
       }
     });
-    remove.setAttribute("aria-label", STRINGS.autoChat.remove(label));
+    remove.setAttribute("aria-label", STRINGS.savedPhrase.remove(label));
     chip.append(
-      makeButton("snp-auto-chat-fill", label, () => fillChatField(bar, message)),
+      makeButton("snp-saved-phrase-fill", label, () => fillChatField(bar, message)),
       remove,
     );
     return chip;
@@ -157,7 +157,7 @@ const enableMouseDrag = (bar: HTMLElement): void => {
  *
  * @returns Function that removes the rows, any open dialog and the styles.
  */
-export const installAutoChats = (): (() => void) => {
+export const installSavedPhrases = (): (() => void) => {
   const style = document.createElement("style");
   style.textContent = RAW_CSS;
 
@@ -206,14 +206,14 @@ export const installAutoChats = (): (() => void) => {
 let uninstall: (() => void) | null = null;
 
 /**
- * Shows the auto chat row if Auto Chats setting is enabled
+ * Shows the saved phrase row if Saved Phrases setting is enabled
  *
- * @param enabled Whether Auto Chats is switched on
+ * @param enabled Whether Saved Phrases is switched on
  * @returns None
  */
-export const syncAutoChats = (enabled: boolean): void => {
+export const syncSavedPhrases = (enabled: boolean): void => {
   if (enabled && !uninstall) {
-    uninstall = installAutoChats();
+    uninstall = installSavedPhrases();
   } else if (!enabled && uninstall) {
     uninstall();
     uninstall = null;

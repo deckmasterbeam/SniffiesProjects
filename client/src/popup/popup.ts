@@ -6,8 +6,8 @@ import {
 } from "@client/shared/env.js";
 import {
   getLocalSettings,
-  setAutoChatsEnabled,
-  setAutoChatsSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
   setBotBlockingEnabled,
   setBotBlockingSectionOpen,
   setFavoritesEnabled,
@@ -20,8 +20,8 @@ import {
   setProfileFiltersSectionOpen,
 } from "@client/shared/settings.js";
 import {
-  AUTO_CHATS_CSS,
-  AUTO_CHATS_HTML,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
@@ -38,7 +38,7 @@ import {
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
-  wireAutoChatsForm,
+  wireSavedPhrasesForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
@@ -62,9 +62,9 @@ const profileFiltersStyle = document.createElement("style");
 profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
 document.head.appendChild(profileFiltersStyle);
 
-const autoChatsStyle = document.createElement("style");
-autoChatsStyle.textContent = AUTO_CHATS_CSS;
-document.head.appendChild(autoChatsStyle);
+const savedPhrasesStyle = document.createElement("style");
+savedPhrasesStyle.textContent = SAVED_PHRASES_CSS;
+document.head.appendChild(savedPhrasesStyle);
 
 const versionStyle = document.createElement("style");
 versionStyle.textContent = VERSION_BADGE_CSS;
@@ -125,14 +125,14 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const autoChatsRoot = qs(document, "#snp-auto-chats-root");
-  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
-  wireAutoChatsForm(autoChatsRoot, {
-    initialEnabled: settings.autoChatsEnabled,
-    onToggleEnabled: setAutoChatsEnabled,
-    initialOpen: settings.autoChatsSectionOpen,
+  const savedPhrasesRoot = qs(document, "#snp-saved-phrases-root");
+  savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
+  wireSavedPhrasesForm(savedPhrasesRoot, {
+    initialEnabled: settings.savedPhrasesEnabled,
+    onToggleEnabled: setSavedPhrasesEnabled,
+    initialOpen: settings.savedPhrasesSectionOpen,
     onToggle: (open) => {
-      void setAutoChatsSectionOpen(open);
+      void setSavedPhrasesSectionOpen(open);
     },
   });
 

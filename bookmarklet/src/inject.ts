@@ -1,10 +1,10 @@
 import PANEL_HTML from "@bookmarklet/panel.html";
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
-  AUTO_CHATS_CSS,
-  AUTO_CHATS_HTML,
-  getAutoChatsEnabled,
-  getAutoChatsSectionOpen,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
@@ -27,21 +27,21 @@ import {
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   qs,
-  setAutoChatsEnabled,
-  setAutoChatsSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
   setProfileBorderOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
-  syncAutoChats,
+  syncSavedPhrases,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
   watchOwnIdInDom,
-  wireAutoChatsForm,
+  wireSavedPhrasesForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
   wireProfileFiltersForm,
@@ -92,7 +92,7 @@ const main = () => {
   );
   installHidePhotoMenuButtons(isPhotosEnabled);
   installReadReceipt(() => premiumEnabled && premiumFlags.readReceipts);
-  syncAutoChats(getAutoChatsEnabled());
+  syncSavedPhrases(getSavedPhrasesEnabled());
 
   // Takes effect the next time the filter menu is opened. The other profile filters need to hook
   // the page's network requests from the start, which a bookmarklet can't.
@@ -104,9 +104,9 @@ const main = () => {
   shellStyle.textContent = PANEL_CSS;
   document.head.appendChild(shellStyle);
 
-  const autoChatsStyle = document.createElement("style");
-  autoChatsStyle.textContent = AUTO_CHATS_CSS;
-  document.head.appendChild(autoChatsStyle);
+  const savedPhrasesStyle = document.createElement("style");
+  savedPhrasesStyle.textContent = SAVED_PHRASES_CSS;
+  document.head.appendChild(savedPhrasesStyle);
 
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
@@ -182,16 +182,16 @@ const main = () => {
     onToggle: setPremiumSectionOpen,
   });
 
-  const autoChatsRoot = qs<HTMLElement>(panel, "#snp-auto-chats-root");
-  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
-  wireAutoChatsForm(autoChatsRoot, {
-    initialEnabled: getAutoChatsEnabled(),
+  const savedPhrasesRoot = qs<HTMLElement>(panel, "#snp-saved-phrases-root");
+  savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
+  wireSavedPhrasesForm(savedPhrasesRoot, {
+    initialEnabled: getSavedPhrasesEnabled(),
     onToggleEnabled: (enabled) => {
-      setAutoChatsEnabled(enabled);
-      syncAutoChats(enabled);
+      setSavedPhrasesEnabled(enabled);
+      syncSavedPhrases(enabled);
     },
-    initialOpen: getAutoChatsSectionOpen(),
-    onToggle: setAutoChatsSectionOpen,
+    initialOpen: getSavedPhrasesSectionOpen(),
+    onToggle: setSavedPhrasesSectionOpen,
   });
 
   const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");

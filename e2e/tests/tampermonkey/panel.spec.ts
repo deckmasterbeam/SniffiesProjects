@@ -6,8 +6,8 @@ import { expect, test } from "../../fixtures/tampermonkey.js";
 const KEYS = {
   premiumEnabled: "sniffies-premium-features-enabled",
   premiumFlags: "sniffies-premium-feature-flags",
-  autoChatsEnabled: "sniffies-auto-chats-enabled",
-  autoChats: "sniffies-auto-chats",
+  savedPhrasesEnabled: "sniffies-saved-phrases-enabled",
+  savedPhrases: "sniffies-saved-phrases",
   botBlockEnabled: "sniffies-bot-blocking-enabled",
   filtersEnabled: "sniffies-profile-filters-enabled",
   hasPlus: "sniffies-has-plus",
@@ -19,7 +19,7 @@ const KEYS = {
 
 const SECTIONS = [
   { id: "premium-details", key: "sniffies-premium-section-open" },
-  { id: "auto-chats-details", key: "sniffies-auto-chats-section-open" },
+  { id: "saved-phrases-details", key: "sniffies-saved-phrases-section-open" },
   { id: "bot-block-details", key: "sniffies-bot-blocking-section-open" },
   { id: "profile-filters-details", key: "sniffies-profile-filters-section-open" },
 ] as const;
@@ -136,7 +136,7 @@ test("every switch saves its setting to localStorage and keeps it across a reloa
   const page = await openPanel(context);
   const switches = [
     { input: "#premium-enabled", key: KEYS.premiumEnabled },
-    { input: "#auto-chats-enabled", key: KEYS.autoChatsEnabled },
+    { input: "#saved-phrases-enabled", key: KEYS.savedPhrasesEnabled },
     { input: "#bot-block-enabled", key: KEYS.botBlockEnabled },
     { input: "#profile-filters-enabled", key: KEYS.filtersEnabled },
   ];
@@ -303,7 +303,7 @@ test.describe("conditional UI", () => {
     await expect(banner).toBeHidden();
   });
 
-  test("Auto Chats puts a row above the chat field, where a saved message can be added and used", async ({
+  test("Saved Phrases puts a row above the chat field, where a saved message can be added and used", async ({
     context,
   }) => {
     const page = await openPanel(context);
@@ -315,20 +315,20 @@ test.describe("conditional UI", () => {
            <textarea data-testid="inputV2TextArea"></textarea></div></div>`,
       );
     });
-    const row = page.locator(".snp-auto-chats");
+    const row = page.locator(".snp-saved-phrases");
     // It is on by default.
-    await expect(page.locator("#auto-chats-enabled")).toBeChecked();
+    await expect(page.locator("#saved-phrases-enabled")).toBeChecked();
     await expect(row).toHaveCount(1);
 
-    await page.locator("#auto-chats-enabled").uncheck();
+    await page.locator("#saved-phrases-enabled").uncheck();
     await expect(row).toHaveCount(0);
-    await page.locator("#auto-chats-enabled").check();
+    await page.locator("#saved-phrases-enabled").check();
     await expect(row).toHaveCount(1);
-    await expect(row.locator(".snp-auto-chat")).toHaveCount(0);
+    await expect(row.locator(".snp-saved-phrase")).toHaveCount(0);
 
     await page.locator("#snp-close").click();
-    await row.getByRole("button", { name: "Add auto chat" }).click();
-    const dialog = page.getByRole("dialog", { name: "Add auto chat" });
+    await row.getByRole("button", { name: "Add saved phrase" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add saved phrase" });
     await dialog.getByLabel("Title (optional)").fill("Greet");
     await dialog.getByLabel("Message").fill("Hey, what's up?");
     await dialog.getByRole("button", { name: "Save" }).click();
@@ -336,7 +336,7 @@ test.describe("conditional UI", () => {
 
     const chip = row.getByRole("button", { name: "Greet", exact: true });
     await expect(chip).toBeVisible();
-    expect(JSON.parse((await readStorage(page, KEYS.autoChats))!)).toEqual([
+    expect(JSON.parse((await readStorage(page, KEYS.savedPhrases))!)).toEqual([
       { message: "Hey, what's up?", title: "Greet" },
     ]);
 
@@ -344,7 +344,7 @@ test.describe("conditional UI", () => {
     await expect(page.locator('[data-testid="inputV2TextArea"]')).toHaveValue("Hey, what's up?");
 
     await page.locator("#snp-fab").click();
-    await page.locator("#auto-chats-enabled").uncheck();
+    await page.locator("#saved-phrases-enabled").uncheck();
     await expect(row).toHaveCount(0);
   });
 });

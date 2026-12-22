@@ -1,4 +1,4 @@
-.snp-auto-chats {
+.snp-saved-phrases {
   display: flex;
   gap: 8px;
   padding: 0 16px;
@@ -10,12 +10,12 @@
 }
 
 /* The profile view has a chat input too. Only show the row inside a conversation. */
-.snp-auto-chats:has(+ :not([data-context="chatHistory"])) {
+.snp-saved-phrases:has(+ :not([data-context="chatHistory"])) {
   display: none;
 }
 
-.snp-auto-chat,
-.snp-auto-chat-add {
+.snp-saved-phrase,
+.snp-saved-phrase-add {
   box-sizing: border-box;
   flex: none;
   display: inline-flex;
@@ -24,12 +24,12 @@
   border-radius: 9999px;
 }
 
-.snp-auto-chat {
+.snp-saved-phrase {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(15, 30, 53, 0.48);
 }
 
-.snp-auto-chats button {
+.snp-saved-phrases button {
   margin: 0;
   padding: 0;
   border: none;
@@ -40,14 +40,14 @@
   cursor: pointer;
 }
 
-.snp-auto-chats .snp-auto-chat-add {
+.snp-saved-phrases .snp-saved-phrase-add {
   justify-content: center;
   width: 36px;
   background: rgb(75, 132, 230);
   font-size: 20px;
 }
 
-.snp-auto-chats .snp-auto-chat-fill {
+.snp-saved-phrases .snp-saved-phrase-fill {
   max-width: 200px;
   height: 100%;
   padding-left: 15px;
@@ -56,14 +56,14 @@
   text-overflow: ellipsis;
 }
 
-.snp-auto-chats .snp-auto-chat-remove {
+.snp-saved-phrases .snp-saved-phrase-remove {
   height: 100%;
   padding: 0 12px 0 8px;
   color: rgb(118, 142, 184);
   font-size: 16px;
 }
 
-.snp-auto-chat-dialog {
+.snp-saved-phrase-dialog {
   box-sizing: border-box;
   width: min(320px, calc(100vw - 32px));
   margin: auto;
@@ -76,24 +76,24 @@
   font-size: 14px;
 }
 
-.snp-auto-chat-dialog::backdrop {
+.snp-saved-phrase-dialog::backdrop {
   background: rgba(0, 0, 0, 0.6);
 }
 
-.snp-auto-chat-dialog form,
-.snp-auto-chat-dialog label {
+.snp-saved-phrase-dialog form,
+.snp-saved-phrase-dialog label {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 0;
 }
 
-.snp-auto-chat-dialog form {
+.snp-saved-phrase-dialog form {
   gap: 12px;
 }
 
-.snp-auto-chat-dialog input,
-.snp-auto-chat-dialog textarea {
+.snp-saved-phrase-dialog input,
+.snp-saved-phrase-dialog textarea {
   box-sizing: border-box;
   width: 100%;
   padding: 8px 10px;
@@ -106,17 +106,17 @@
   font-size: 16px;
 }
 
-.snp-auto-chat-dialog textarea {
+.snp-saved-phrase-dialog textarea {
   resize: vertical;
 }
 
-.snp-auto-chat-actions {
+.snp-saved-phrase-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
 
-.snp-auto-chat-dialog button {
+.snp-saved-phrase-dialog button {
   height: 36px;
   margin: 0;
   padding: 0 16px;
@@ -128,6 +128,6 @@
   cursor: pointer;
 }
 
-.snp-auto-chat-dialog .snp-auto-chat-save {
+.snp-saved-phrase-dialog .snp-saved-phrase-save {
   background: rgb(75, 132, 230);
 }

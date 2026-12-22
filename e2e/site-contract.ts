@@ -97,12 +97,12 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     source: "core/src/own-id-dom.ts",
   },
   CHAT_COMPOSER_SELECTOR: {
-    description: "The chat input row. Our auto chat row mounts just above it",
-    source: "core/src/auto-chat-hook.ts",
+    description: "The chat input row. Our saved phrases row mounts just above it",
+    source: "core/src/saved-phrases-hook.ts",
   },
   CHAT_TEXTAREA_SELECTOR: {
-    description: "The message textarea in the chat input row. Tapping an auto chat fills it",
-    source: "core/src/auto-chat-hook.ts",
+    description: "The message textarea in the chat input row. Tapping a saved phrase fills it",
+    source: "core/src/saved-phrases-hook.ts",
   },
 };
 

@@ -44,12 +44,12 @@ export const setGeoOverride = async (next: GeoOverride): Promise<void> => {
   await chrome.storage.local.set({ [SETTINGS_KEYS.geoOverride]: next });
 };
 
-export const setAutoChatsEnabled = async (enabled: boolean): Promise<void> => {
-  await chrome.storage.local.set({ [SETTINGS_KEYS.autoChatsEnabled]: enabled });
+export const setSavedPhrasesEnabled = async (enabled: boolean): Promise<void> => {
+  await chrome.storage.local.set({ [SETTINGS_KEYS.savedPhrasesEnabled]: enabled });
 };
 
-export const setAutoChatsSectionOpen = async (open: boolean): Promise<void> => {
-  await chrome.storage.local.set({ [SETTINGS_KEYS.autoChatsSectionOpen]: open });
+export const setSavedPhrasesSectionOpen = async (open: boolean): Promise<void> => {
+  await chrome.storage.local.set({ [SETTINGS_KEYS.savedPhrasesSectionOpen]: open });
 };
 
 export const setBotBlockingSectionOpen = async (open: boolean): Promise<void> => {

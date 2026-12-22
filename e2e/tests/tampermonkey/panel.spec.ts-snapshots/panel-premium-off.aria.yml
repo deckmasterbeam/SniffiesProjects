@@ -15,8 +15,8 @@
   - checkbox "Read Receipts" [checked] [disabled]
   - button "Read Receipts ›"
 - group:
-  - checkbox "Auto Chats" [checked]
-  - paragraph: Auto Chats
+  - checkbox "Saved Phrases" [checked]
+  - paragraph: Saved Phrases
   - text: ›
 - group:
   - checkbox "Block Bot Accounts" [checked]

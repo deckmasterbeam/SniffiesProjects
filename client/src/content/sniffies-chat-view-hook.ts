@@ -3,7 +3,7 @@ import {
   installHidePhotoMenuButtons,
   installReadReceipt,
   installSentPhotoHider,
-  syncAutoChats,
+  syncSavedPhrases,
 } from "@sniffies-projects/core";
 
 (() => {
@@ -29,7 +29,7 @@ import {
     } else if (msg?.source === "sniffies-bot-block-relay") {
       enabled = msg.premiumFeaturesEnabled === true;
       readReceiptsEnabled = msg.readReceiptsEnabled === true;
-      syncAutoChats(msg.autoChatsEnabled === true);
+      syncSavedPhrases(msg.savedPhrasesEnabled === true);
     }
   });
 })();

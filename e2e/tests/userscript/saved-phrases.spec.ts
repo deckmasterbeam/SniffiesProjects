@@ -7,8 +7,8 @@ import {
   seedUserscriptStorage,
 } from "../../fixtures/userscript.js";
 
-const ENABLED_KEY = "sniffies-auto-chats-enabled";
-const CHATS_KEY = "sniffies-auto-chats";
+const ENABLED_KEY = "sniffies-saved-phrases-enabled";
+const CHATS_KEY = "sniffies-saved-phrases";
 
 const COMPOSER = `
   <div id="chat">
@@ -33,79 +33,79 @@ test.beforeEach(async ({ context }) => {
 
 test("shows the row above the chat input once a chat opens", async ({ page }) => {
   await load(page);
-  const bar = page.locator(".snp-auto-chats");
+  const bar = page.locator(".snp-saved-phrases");
   await expect(bar).toHaveCount(1);
   await expect(bar.locator("+ [data-testid=chatInputComposer]")).toHaveCount(1);
-  await expect(bar.locator(".snp-auto-chat-add")).toBeVisible();
+  await expect(bar.locator(".snp-saved-phrase-add")).toBeVisible();
 });
 
 test("tapping a saved message fills the chat input", async ({ page }) => {
   await load(page, {
     [CHATS_KEY]: JSON.stringify([{ message: "Hey, what's up?", title: "Greeting" }]),
   });
-  await page.locator(".snp-auto-chat-fill", { hasText: "Greeting" }).click();
+  await page.locator(".snp-saved-phrase-fill", { hasText: "Greeting" }).click();
   await expect(page.locator('[data-testid="inputV2TextArea"]')).toHaveValue("Hey, what's up?");
   await expect(page.locator('[data-testid="inputV2TextArea"]')).toBeFocused();
 });
 
 test("the + button saves a new message from the dialog", async ({ page }) => {
   await load(page);
-  await page.locator(".snp-auto-chat-add").click();
-  const dialog = page.locator("dialog.snp-auto-chat-dialog");
+  await page.locator(".snp-saved-phrase-add").click();
+  const dialog = page.locator("dialog.snp-saved-phrase-dialog");
   await expect(dialog).toBeVisible();
   await dialog.locator('[name="title"]').fill("Hi");
   await dialog.locator('[name="message"]').fill("Hello there");
-  await dialog.locator(".snp-auto-chat-save").click();
+  await dialog.locator(".snp-saved-phrase-save").click();
 
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator(".snp-auto-chat-fill", { hasText: "Hi" })).toBeVisible();
+  await expect(page.locator(".snp-saved-phrase-fill", { hasText: "Hi" })).toBeVisible();
   expect(await saved(page)).toEqual([{ message: "Hello there", title: "Hi" }]);
 });
 
 test("cancelling the dialog saves nothing", async ({ page }) => {
   await load(page);
-  await page.locator(".snp-auto-chat-add").click();
+  await page.locator(".snp-saved-phrase-add").click();
   await page.locator('dialog [name="message"]').fill("never saved");
-  await page.locator(".snp-auto-chat-cancel").click();
-  await expect(page.locator("dialog.snp-auto-chat-dialog")).toHaveCount(0);
+  await page.locator(".snp-saved-phrase-cancel").click();
+  await expect(page.locator("dialog.snp-saved-phrase-dialog")).toHaveCount(0);
   expect(await saved(page)).toEqual([]);
 });
 
 test("a message of only spaces is not saved", async ({ page }) => {
   await load(page);
-  await page.locator(".snp-auto-chat-add").click();
+  await page.locator(".snp-saved-phrase-add").click();
   await page.locator('dialog [name="message"]').fill("   ");
-  await page.locator(".snp-auto-chat-save").click();
-  await expect(page.locator("dialog.snp-auto-chat-dialog")).toBeVisible();
+  await page.locator(".snp-saved-phrase-save").click();
+  await expect(page.locator("dialog.snp-saved-phrase-dialog")).toBeVisible();
   expect(await saved(page)).toEqual([]);
 });
 
 test("removing a message asks first, and keeps it on cancel", async ({ page }) => {
   await load(page, { [CHATS_KEY]: JSON.stringify([{ message: "bye" }]) });
-  const remove = page.locator(".snp-auto-chat-remove");
+  const remove = page.locator(".snp-saved-phrase-remove");
 
   page.once("dialog", (d) => d.dismiss());
   await remove.click();
-  await expect(page.locator(".snp-auto-chat")).toHaveCount(1);
+  await expect(page.locator(".snp-saved-phrase")).toHaveCount(1);
 
   page.once("dialog", (d) => d.accept());
   await remove.click();
-  await expect(page.locator(".snp-auto-chat")).toHaveCount(0);
+  await expect(page.locator(".snp-saved-phrase")).toHaveCount(0);
   expect(await saved(page)).toEqual([]);
 });
 
-test("switching Auto Chats off in the panel removes the row", async ({ page }) => {
+test("switching Saved Phrases off in the panel removes the row", async ({ page }) => {
   await load(page);
-  await expect(page.locator(".snp-auto-chats")).toHaveCount(1);
+  await expect(page.locator(".snp-saved-phrases")).toHaveCount(1);
   await page.locator("#snp-fab").click();
-  await page.locator("#auto-chats-details > summary").click();
-  await page.locator("#auto-chats-enabled").uncheck();
-  await expect(page.locator(".snp-auto-chats")).toHaveCount(0);
+  await page.locator("#saved-phrases-details > summary").click();
+  await page.locator("#saved-phrases-enabled").uncheck();
+  await expect(page.locator(".snp-saved-phrases")).toHaveCount(0);
 });
 
-test("shows no row when Auto Chats is off", async ({ page }) => {
+test("shows no row when Saved Phrases is off", async ({ page }) => {
   await load(page, { [ENABLED_KEY]: "false" });
-  await expect(page.locator(".snp-auto-chats")).toHaveCount(0);
+  await expect(page.locator(".snp-saved-phrases")).toHaveCount(0);
 });
 
 test("the row stays hidden on the profile view's chat input", async ({ page }) => {
@@ -113,5 +113,5 @@ test("the row stays hidden on the profile view's chat input", async ({ page }) =
   await page.locator('[data-testid="chatInputComposer"]').evaluate((el) => {
     el.setAttribute("data-context", "profile");
   });
-  await expect(page.locator(".snp-auto-chats")).toBeHidden();
+  await expect(page.locator(".snp-saved-phrases")).toBeHidden();
 });

@@ -1,15 +1,15 @@
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
-  AUTO_CHATS_CSS,
-  AUTO_CHATS_HTML,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
   DEFAULT_GEO_OVERRIDE,
   DEFAULT_PROFILE_FILTERS,
-  getAutoChatsEnabled,
-  getAutoChatsSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
@@ -32,18 +32,18 @@ import {
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   qs,
-  setAutoChatsEnabled,
-  setAutoChatsSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
-  syncAutoChats,
+  syncSavedPhrases,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
-  wireAutoChatsForm,
+  wireSavedPhrasesForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
@@ -112,7 +112,7 @@ function installHooks(): HookState {
   refreshBlockedBotsIfStale(reportState);
   installSelectionLimitOverride(getProfileFiltersEnabled);
   installPlusHook(setHasPlus);
-  syncAutoChats(getAutoChatsEnabled());
+  syncSavedPhrases(getSavedPhrasesEnabled());
 
   // Each premium hook is live only while the master switch and its own switch are both on.
   const isPhotosEnabled = (): boolean => premium.enabled && premium.flags.photos;
@@ -174,9 +174,9 @@ export function mountUI(state: HookState | null): void {
   profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
   document.head.appendChild(profileFiltersStyle);
 
-  const autoChatsStyle = document.createElement("style");
-  autoChatsStyle.textContent = AUTO_CHATS_CSS;
-  document.head.appendChild(autoChatsStyle);
+  const savedPhrasesStyle = document.createElement("style");
+  savedPhrasesStyle.textContent = SAVED_PHRASES_CSS;
+  document.head.appendChild(savedPhrasesStyle);
 
   const versionStyle = document.createElement("style");
   versionStyle.textContent = VERSION_BADGE_CSS;
@@ -259,16 +259,16 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const autoChatsRoot = qs<HTMLElement>(panel, "#snp-auto-chats-root");
-  autoChatsRoot.innerHTML = AUTO_CHATS_HTML;
-  wireAutoChatsForm(autoChatsRoot, {
-    initialEnabled: getAutoChatsEnabled(),
+  const savedPhrasesRoot = qs<HTMLElement>(panel, "#snp-saved-phrases-root");
+  savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
+  wireSavedPhrasesForm(savedPhrasesRoot, {
+    initialEnabled: getSavedPhrasesEnabled(),
     onToggleEnabled: (enabled) => {
-      setAutoChatsEnabled(enabled);
-      syncAutoChats(enabled);
+      setSavedPhrasesEnabled(enabled);
+      syncSavedPhrases(enabled);
     },
-    initialOpen: getAutoChatsSectionOpen(),
-    onToggle: setAutoChatsSectionOpen,
+    initialOpen: getSavedPhrasesSectionOpen(),
+    onToggle: setSavedPhrasesSectionOpen,
   });
 
   const botBlockRoot = qs<HTMLElement>(panel, "#snp-bot-block-root");

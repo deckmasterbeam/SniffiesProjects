@@ -19,7 +19,7 @@ const POPUP_HTML = `
   </details>
   <div id="snp-update-root"></div>
   <div id="snp-premium-root"></div>
-  <div id="snp-auto-chats-root"></div>
+  <div id="snp-saved-phrases-root"></div>
   <div id="snp-bot-block-root"></div>
   <div id="snp-profile-filters-root"></div>
   <div id="snp-problem-report-root"></div>

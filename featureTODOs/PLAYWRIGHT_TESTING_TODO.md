@@ -152,7 +152,7 @@ Options page and background:
 ## Features with unit tests but no spec
 
 - [x] **Read receipts** (`read-receipt-hook.ts`, #86): `tests/userscript/read-receipt.spec.ts`.
-- [x] **Auto chats** and **Report a problem**: `tests/userscript/auto-chat.spec.ts` and `problem-report.spec.ts`.
+- [x] **Saved phrases** and **Report a problem**: `tests/userscript/saved-phrases.spec.ts` and `problem-report.spec.ts`.
 - **Hide sent photos** (`hide-photo-click-hook.ts`, `hide-photo-menu-hook.ts`, `sent-photos.ts`,
   #69): the mock page lacks the Hide Photo button markup.
 - **Update prompt and version badge** (`update-check.ts`, `update-banner.ts`, `version-badge.ts`,

@@ -81,16 +81,16 @@ export const STRINGS = {
   readReceipt: {
     seen: "Seen",
   },
-  autoChat: {
-    label: "Auto Chats",
-    hint: "When chatting with someone, you can press the + sign above the chat input to create a new Auto Chat. When you click on an auto chat, the chat input is filled with that saved message.",
-    add: "Add auto chat",
+  savedPhrase: {
+    label: "Saved Phrases",
+    hint: "When chatting with someone, you can press the + sign above the chat input to save a new phrase. When you click on a saved phrase, the chat input is filled with it.",
+    add: "Add saved phrase",
     message: "Message",
     title: "Title (optional)",
     cancel: "Cancel",
     save: "Save",
-    remove: (text: string): string => `Remove auto chat: ${text}`,
-    removeConfirm: (text: string): string => `Remove auto chat "${text}"?`,
+    remove: (text: string): string => `Remove saved phrase: ${text}`,
+    removeConfirm: (text: string): string => `Remove saved phrase "${text}"?`,
   },
   filterMenu: {
     gender: "Gender",

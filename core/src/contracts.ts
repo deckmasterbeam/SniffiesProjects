@@ -45,7 +45,7 @@ export interface ProfileFiltersFormContract extends CollapsibleSectionContract {
   onToggleEnabled: (enabled: boolean) => void | Promise<void>;
 }
 
-export interface AutoChatsFormContract extends CollapsibleSectionContract {
+export interface SavedPhrasesFormContract extends CollapsibleSectionContract {
   initialEnabled: boolean;
   onToggleEnabled: (enabled: boolean) => void | Promise<void>;
 }

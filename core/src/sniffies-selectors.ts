@@ -40,7 +40,7 @@ export const SNIFFIES_SELECTORS = {
   READ_RECEIPT_PROMPT_SELECTOR: ".read-receipt-warn",
   /** The account's own marker on the map; its element id is the user id. */
   OWN_MARKER_SELECTOR: '[data-testid="cv-marker-container"][id]',
-  /** The chat input row. Our auto chat row mounts just above it. */
+  /** The chat input row. Our saved phrases row mounts just above it. */
   CHAT_COMPOSER_SELECTOR: '[data-testid="chatInputComposer"]',
   /** The message textarea inside the chat input row. */
   CHAT_TEXTAREA_SELECTOR: '[data-testid="inputV2TextArea"]',
