@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { IDS } from "@core/ids.js";
+import { expect, test } from "@playwright/test";
 import {
   SNIFFIES_ORIGIN,
   injectUserscript,
@@ -16,8 +17,8 @@ const storage = (page: import("@playwright/test").Page, key: string) =>
   page.evaluate((k) => localStorage.getItem(k), key);
 
 const openPremium = async (page: import("@playwright/test").Page) => {
-  await page.locator("#snp-fab").click();
-  await page.locator("#premium-details > summary").click();
+  await page.locator(`#${IDS.fab}`).click();
+  await page.locator(`#${IDS.premiumDetails} > summary`).click();
 };
 
 test.beforeEach(async ({ context }) => {
@@ -27,9 +28,9 @@ test.beforeEach(async ({ context }) => {
 test("FAB docks in the icon row and opens and closes the panel", async ({ page }) => {
   await injectUserscript(page);
   await page.goto(`${SNIFFIES_ORIGIN}/`);
-  const fab = page.locator("#snp-fab");
-  const panel = page.locator("#snp-panel");
-  await expect(page.locator(`${ICON_HOLDER} > #snp-fab`)).toBeVisible();
+  const fab = page.locator(`#${IDS.fab}`);
+  const panel = page.locator(`#${IDS.panel}`);
+  await expect(page.locator(`${ICON_HOLDER} > #${IDS.fab}`)).toBeVisible();
   await expect(panel).toBeHidden();
 
   await fab.click();
@@ -38,7 +39,7 @@ test("FAB docks in the icon row and opens and closes the panel", async ({ page }
   await expect(panel).toBeHidden();
 
   await fab.click();
-  await panel.locator("#snp-close").click();
+  await panel.locator(`#${IDS.close}`).click();
   await expect(panel).toBeHidden();
 });
 
@@ -46,12 +47,12 @@ test("master switch and per-feature switches persist across a reload", async ({ 
   await injectUserscript(page);
   await page.goto(`${SNIFFIES_ORIGIN}/`);
   await openPremium(page);
-  await page.locator("#premium-enabled").uncheck();
+  await page.locator(`#${IDS.premiumEnabled}`).uncheck();
   expect(await storage(page, PREMIUM_KEY)).toBe("false");
-  await page.locator("#premium-enabled").check();
+  await page.locator(`#${IDS.premiumEnabled}`).check();
   // Flags default to on, so turn two off.
-  await page.locator("#premium-flag-location").uncheck();
-  await page.locator("#premium-flag-photos").uncheck();
+  await page.locator(`#${IDS.premiumFlagLocation}`).uncheck();
+  await page.locator(`#${IDS.premiumFlagPhotos}`).uncheck();
   expect(JSON.parse((await storage(page, FLAGS_KEY))!)).toMatchObject({
     location: false,
     boundary: true,
@@ -59,12 +60,12 @@ test("master switch and per-feature switches persist across a reload", async ({ 
   });
 
   await page.reload();
-  await page.locator("#snp-fab").click();
+  await page.locator(`#${IDS.fab}`).click();
   // The section's own open/closed state is remembered too.
-  await expect(page.locator("#premium-enabled")).toBeChecked();
-  await expect(page.locator("#premium-flag-location")).not.toBeChecked();
-  await expect(page.locator("#premium-flag-boundary")).toBeChecked();
-  await expect(page.locator("#premium-flag-photos")).not.toBeChecked();
+  await expect(page.locator(`#${IDS.premiumEnabled}`)).toBeChecked();
+  await expect(page.locator(`#${IDS.premiumFlagLocation}`)).not.toBeChecked();
+  await expect(page.locator(`#${IDS.premiumFlagBoundary}`)).toBeChecked();
+  await expect(page.locator(`#${IDS.premiumFlagPhotos}`)).not.toBeChecked();
 });
 
 test("master off greys out the per-feature switches", async ({ page }) => {
@@ -73,11 +74,11 @@ test("master off greys out the per-feature switches", async ({ page }) => {
   await page.goto(`${SNIFFIES_ORIGIN}/`);
   await openPremium(page);
 
-  for (const id of ["location", "boundary", "photos"]) {
+  for (const id of ["location", "boundary", "photos", "read-receipts"]) {
     await expect(page.locator(`#premium-flag-${id}`)).toBeDisabled();
   }
-  await page.locator("#premium-enabled").check();
-  for (const id of ["location", "boundary", "photos"]) {
+  await page.locator(`#${IDS.premiumEnabled}`).check();
+  for (const id of ["location", "boundary", "photos", "read-receipts"]) {
     await expect(page.locator(`#premium-flag-${id}`)).toBeEnabled();
   }
 });
@@ -107,7 +108,7 @@ for (const [name, user, plus] of [
     // The notice is read when the panel is built, so it shows from the next load.
     await page.reload();
     await openPremium(page);
-    const notice = page.locator("#premium-plus-notice");
+    const notice = page.locator(`#${IDS.premiumPlusNotice}`);
     if (plus) {
       await expect(notice).toBeVisible();
     } else {

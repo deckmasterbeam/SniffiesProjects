@@ -1,0 +1,28 @@
+- heading "Sniffies Project Options" [level=1]
+- text: /v\d+\.\d+\.\d+/
+- button "Close": ✕
+- group:
+  - checkbox "Premium Features"
+  - paragraph: Premium Features
+  - text: ›
+  - paragraph: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, hiding/unhiding sent photos, and read receipts."
+  - checkbox "Location Spoofing" [checked] [disabled]
+  - button "Location Spoofing ›"
+  - checkbox "No Boundary Restrictions" [checked] [disabled]
+  - button "No Boundary Restrictions ›"
+  - checkbox "Hide Sent Photos" [checked] [disabled]
+  - button "Hide Sent Photos ›"
+  - checkbox "Read Receipts" [checked] [disabled]
+  - button "Read Receipts ›"
+- group:
+  - checkbox "Saved Phrases" [checked]
+  - paragraph: Saved Phrases
+  - text: ›
+- group:
+  - checkbox "Block Bot Accounts" [checked]
+  - paragraph: Block Bot Accounts
+  - text: ›
+- group:
+  - checkbox "Expanded Filters"
+  - paragraph: Expanded Filters
+  - text: ›

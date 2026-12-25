@@ -1,5 +1,5 @@
-import { createLogger } from "./log.js";
-import { WS_HOST, WS_USER_ID_PARAM } from "./sniffies-api.js";
+import { createLogger } from "@core/log.js";
+import { WS_HOST, WS_USER_ID_PARAM } from "@core/sniffies-api.js";
 
 type PatchedWebSocketCtor = typeof WebSocket & { __sniffiesUserIdPatched?: boolean };
 
@@ -45,10 +45,8 @@ export const installUserIdHook = (onUserId: (userId: string) => void): boolean =
   } as unknown as PatchedWebSocketCtor;
 
   PatchedWebSocket.prototype = NativeWebSocket.prototype;
-  (PatchedWebSocket as unknown as { CONNECTING: number }).CONNECTING = NativeWebSocket.CONNECTING;
-  (PatchedWebSocket as unknown as { OPEN: number }).OPEN = NativeWebSocket.OPEN;
-  (PatchedWebSocket as unknown as { CLOSING: number }).CLOSING = NativeWebSocket.CLOSING;
-  (PatchedWebSocket as unknown as { CLOSED: number }).CLOSED = NativeWebSocket.CLOSED;
+  // Inherit CONNECTING / OPEN / CLOSING / CLOSED from the real constructor.
+  Object.setPrototypeOf(PatchedWebSocket, NativeWebSocket);
   PatchedWebSocket.__sniffiesUserIdPatched = true;
 
   window.WebSocket = PatchedWebSocket;

@@ -1,0 +1,133 @@
+.snp-saved-phrases {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The profile view has a chat input too. Only show the row inside a conversation. */
+.snp-saved-phrases:has(+ :not([data-context="chatHistory"])) {
+  display: none;
+}
+
+.snp-saved-phrase,
+.snp-saved-phrase-add {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 9999px;
+}
+
+.snp-saved-phrase {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 30, 53, 0.48);
+}
+
+.snp-saved-phrases button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: Roboto, RedactionSquare, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.snp-saved-phrases .snp-saved-phrase-add {
+  justify-content: center;
+  width: 36px;
+  background: rgb(75, 132, 230);
+  font-size: 20px;
+}
+
+.snp-saved-phrases .snp-saved-phrase-fill {
+  max-width: 200px;
+  height: 100%;
+  padding-left: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.snp-saved-phrases .snp-saved-phrase-remove {
+  height: 100%;
+  padding: 0 12px 0 8px;
+  color: rgb(118, 142, 184);
+  font-size: 16px;
+}
+
+.snp-saved-phrase-dialog {
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgb(15, 30, 53);
+  color: #ffffff;
+  font-family: Roboto, RedactionSquare, sans-serif;
+  font-size: 14px;
+}
+
+.snp-saved-phrase-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.snp-saved-phrase-dialog form,
+.snp-saved-phrase-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.snp-saved-phrase-dialog form {
+  gap: 12px;
+}
+
+.snp-saved-phrase-dialog input,
+.snp-saved-phrase-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-family: inherit;
+  /* Below 16px, iOS zooms the page on focus. */
+  font-size: 16px;
+}
+
+.snp-saved-phrase-dialog textarea {
+  resize: vertical;
+}
+
+.snp-saved-phrase-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.snp-saved-phrase-dialog button {
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.snp-saved-phrase-dialog .snp-saved-phrase-save {
+  background: rgb(75, 132, 230);
+}

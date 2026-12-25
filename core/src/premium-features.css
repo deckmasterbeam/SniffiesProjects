@@ -1,8 +1,8 @@
-#snp-premium-root {
+#__premiumRoot__ {
   margin: 0 -16px;
 }
 
-#snp-premium-root .section {
+#__premiumRoot__ .section {
   background: transparent;
   border: none;
   border-radius: 0;
@@ -13,7 +13,7 @@
   box-shadow: inset 0 -1px #0f1e35;
 }
 
-#snp-premium-root .section h2 {
+#__premiumRoot__ .section h2 {
   margin: 0;
   font-size: 10px;
   font-weight: 700;
@@ -22,12 +22,12 @@
   color: #7a90a4;
 }
 
-#snp-premium-root details.collapsible {
+#__premiumRoot__ details.collapsible {
   padding: 0;
   display: block;
 }
 
-#snp-premium-root details.collapsible summary {
+#__premiumRoot__ details.collapsible summary {
   list-style: none;
   cursor: pointer;
   padding: 0 12px;
@@ -39,15 +39,15 @@
   user-select: none;
 }
 
-#snp-premium-root details.collapsible summary::-webkit-details-marker {
+#__premiumRoot__ details.collapsible summary::-webkit-details-marker {
   display: none;
 }
 
-#snp-premium-root details.collapsible summary:hover::after {
+#__premiumRoot__ details.collapsible summary:hover::after {
   color: #768eb8;
 }
 
-#snp-premium-root details.collapsible summary::after {
+#__premiumRoot__ details.collapsible summary::after {
   content: "›";
   margin-left: auto;
   font-size: 20px;
@@ -59,15 +59,15 @@
     color 0.25s;
 }
 
-#snp-premium-root details.collapsible[open] summary::after {
+#__premiumRoot__ details.collapsible[open] summary::after {
   transform: rotate(270deg);
 }
 
-#snp-premium-root details.collapsible summary h2 {
+#__premiumRoot__ details.collapsible summary h2 {
   margin: 0;
 }
 
-#snp-premium-root .collapsible-body {
+#__premiumRoot__ .collapsible-body {
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -76,7 +76,7 @@
 
 /* Form fields — shared with popup.css .row, .hint, .field, button.primary/secondary, .actions */
 
-#snp-premium-root .row {
+#__premiumRoot__ .row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -85,30 +85,30 @@
   color: #ffffff;
 }
 
-#snp-premium-root > .section .collapsible-body > .hint,
-#snp-premium-root > .section .collapsible-body > .notice {
+#__premiumRoot__ > .section .collapsible-body > .hint,
+#__premiumRoot__ > .section .collapsible-body > .notice {
   margin: 12px 12px 12px 56px;
 }
 
-#snp-premium-root #premium-config {
+#__premiumRoot__ #__premiumConfig__ {
   border-top: 1px solid #0f1e35;
   gap: 0;
   background: #07101e;
 }
 
-#snp-premium-root .premium-feature {
+#__premiumRoot__ .premium-feature {
   display: flex;
   flex-direction: column;
   gap: 0;
   box-shadow: inset 0 -1px #0f1e35;
 }
 
-#snp-premium-root .premium-feature .snp-label {
+#__premiumRoot__ .premium-feature .snp-label {
   font-size: 14px;
   line-height: 21px;
 }
 
-#snp-premium-root .premium-feature-head {
+#__premiumRoot__ .premium-feature-head {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -116,7 +116,7 @@
   min-height: 49px; /* 8 + 32 + 8 + 1px divider, as the Cruiser Stats rows */
 }
 
-#snp-premium-root .premium-feature-toggle {
+#__premiumRoot__ .premium-feature-toggle {
   flex: 1;
   display: flex;
   align-items: center;
@@ -129,11 +129,11 @@
   cursor: pointer;
 }
 
-#snp-premium-root .premium-feature-head:hover .premium-feature-toggle::after {
+#__premiumRoot__ .premium-feature-head:hover .premium-feature-toggle::after {
   color: #768eb8;
 }
 
-#snp-premium-root .premium-feature-toggle::after {
+#__premiumRoot__ .premium-feature-toggle::after {
   content: "›";
   margin-left: auto;
   font-size: 20px;
@@ -145,25 +145,25 @@
     color 0.25s;
 }
 
-#snp-premium-root .premium-feature-toggle[aria-expanded="true"]::after {
+#__premiumRoot__ .premium-feature-toggle[aria-expanded="true"]::after {
   transform: rotate(270deg);
 }
 
-#snp-premium-root .premium-feature-body {
+#__premiumRoot__ .premium-feature-body {
   padding: 0 12px 12px 72px;
 }
 
-#snp-premium-root .premium-feature-body[hidden] {
+#__premiumRoot__ .premium-feature-body[hidden] {
   display: none;
 }
 
-#snp-premium-root .hint {
+#__premiumRoot__ .hint {
   font-size: 12px;
   color: #aebcd0;
   margin: 0;
 }
 
-#snp-premium-root button.primary {
+#__premiumRoot__ button.primary {
   font-size: 12px;
   font-weight: 700;
   padding: 7px 16px;
@@ -176,17 +176,17 @@
   transition: background 0.15s;
 }
 
-#snp-premium-root button.primary:hover:not(:disabled) {
+#__premiumRoot__ button.primary:hover:not(:disabled) {
   background: #e04a00;
 }
 
-#snp-premium-root button.primary:disabled {
+#__premiumRoot__ button.primary:disabled {
   background: #0f1e35;
   color: #7a90a4;
   cursor: not-allowed;
 }
 
-#snp-premium-root .field {
+#__premiumRoot__ .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -194,7 +194,7 @@
   color: #7a90a4;
 }
 
-#snp-premium-root .field select {
+#__premiumRoot__ .field select {
   font-size: 13px;
   padding: 7px 10px;
   border-radius: 6px;
@@ -205,17 +205,17 @@
   transition: border-color 0.15s;
 }
 
-#snp-premium-root .field select:focus {
+#__premiumRoot__ .field select:focus {
   border-color: #ff5500;
 }
 
-#snp-premium-root .actions {
+#__premiumRoot__ .actions {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
-#snp-premium-root button.secondary {
+#__premiumRoot__ button.secondary {
   font-size: 12px;
   font-weight: 600;
   padding: 7px 16px;
@@ -229,18 +229,18 @@
     color 0.15s;
 }
 
-#snp-premium-root button.secondary:hover:not(:disabled) {
+#__premiumRoot__ button.secondary:hover:not(:disabled) {
   border-color: #7a90a4;
   color: #ffffff;
 }
 
-#snp-premium-root .premium-section {
+#__premiumRoot__ .premium-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-#snp-premium-root .notice {
+#__premiumRoot__ .notice {
   color: #ffffff;
   background: #0f1e35;
   border-radius: 6px;

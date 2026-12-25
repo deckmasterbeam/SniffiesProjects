@@ -1,9 +1,10 @@
 import { test as base, chromium, type BrowserContext } from "@playwright/test";
-import path from "node:path";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mockServerApis } from "./server-mocks.js";
 import { SNIFFIES_ORIGIN } from "./constants.js";
+import { mockServerApis } from "./server-mocks.js";
+import { useRecorded } from "./use-recorded.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXTENSION_PATH = path.resolve(__dirname, "../../client/dist");
@@ -15,12 +16,13 @@ export const test = base.extend<{
   context: BrowserContext;
   extensionId: string;
 }>({
-  context: async ({}, use) => {
+  context: async ({}, use, testInfo) => {
     // Chrome extensions (MV3 in particular) only load in a persistent
     // context, and only reliably in a headed browser — this is Playwright's
     // own documented recipe for extension testing, not a workaround.
     const context = await chromium.launchPersistentContext("", {
       headless: false,
+      recordVideo: { dir: testInfo.outputDir },
       args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`],
     });
 
@@ -34,8 +36,7 @@ export const test = base.extend<{
     );
     await mockServerApis(context);
 
-    await use(context);
-    await context.close();
+    await useRecorded(context, use, testInfo);
   },
 
   extensionId: async ({ context }, use) => {

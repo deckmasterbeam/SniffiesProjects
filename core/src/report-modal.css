@@ -1,4 +1,4 @@
-#snp-report-backdrop {
+#__reportBackdrop__ {
   display: none;
   position: fixed;
   inset: 0;
@@ -13,7 +13,7 @@
     sans-serif;
 }
 
-#snp-report-backdrop .snp-report-modal {
+#__reportBackdrop__ .snp-report-modal {
   width: min(320px, calc(100vw - 32px));
   background: #0e1825;
   border: 1px solid #1c2b3a;
@@ -25,24 +25,24 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-#snp-report-backdrop h3 {
+#__reportBackdrop__ h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
   color: #ffffff;
 }
 
-#snp-report-backdrop .hint {
+#__reportBackdrop__ .hint {
   font-size: 11px;
   color: #7a90a4;
   margin: 0;
 }
 
-#snp-report-backdrop .hint.error {
+#__reportBackdrop__ .hint.error {
   color: #ff4d4f;
 }
 
-#snp-report-backdrop .field {
+#__reportBackdrop__ .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -50,7 +50,7 @@
   color: #7a90a4;
 }
 
-#snp-report-backdrop .field textarea {
+#__reportBackdrop__ .field textarea {
   font-size: 13px;
   padding: 7px 10px;
   border-radius: 6px;
@@ -63,17 +63,17 @@
   transition: border-color 0.15s;
 }
 
-#snp-report-backdrop .field textarea:focus {
+#__reportBackdrop__ .field textarea:focus {
   border-color: #ff5500;
 }
 
-#snp-report-backdrop .actions {
+#__reportBackdrop__ .actions {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
 }
 
-#snp-report-backdrop button.primary {
+#__reportBackdrop__ button.primary {
   font-size: 12px;
   font-weight: 700;
   padding: 7px 16px;
@@ -86,17 +86,17 @@
   transition: background 0.15s;
 }
 
-#snp-report-backdrop button.primary:hover:not(:disabled) {
+#__reportBackdrop__ button.primary:hover:not(:disabled) {
   background: #e04a00;
 }
 
-#snp-report-backdrop button.primary:disabled {
+#__reportBackdrop__ button.primary:disabled {
   background: #1c2b3a;
   color: #7a90a4;
   cursor: not-allowed;
 }
 
-#snp-report-backdrop button.secondary {
+#__reportBackdrop__ button.secondary {
   font-size: 12px;
   font-weight: 600;
   padding: 7px 16px;
@@ -110,7 +110,7 @@
     color 0.15s;
 }
 
-#snp-report-backdrop button.secondary:hover:not(:disabled) {
+#__reportBackdrop__ button.secondary:hover:not(:disabled) {
   border-color: #7a90a4;
   color: #ffffff;
 }

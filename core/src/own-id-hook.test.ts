@@ -1,5 +1,5 @@
+import { installOwnIdHook } from "@core/own-id-hook.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installOwnIdHook } from "./own-id-hook.js";
 
 const API = "https://uswapi.sniffies.com";
 const { open, send } = XMLHttpRequest.prototype;
@@ -45,7 +45,7 @@ describe("installOwnIdHook", () => {
     expect(onUserId).not.toHaveBeenCalled();
   });
 
-  it("reads userIdFrom from an XHR request body, as Sniffies' own app sends it", () => {
+  it("reads userIdFrom from an XHR request body, as the Sniffies app sends it", () => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/api/messages/photo-visibility`);
     try {

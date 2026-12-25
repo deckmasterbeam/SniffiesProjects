@@ -1,11 +1,13 @@
-import { createLogger, type Logger } from "./log.js";
+import { createLogger, type Logger } from "@core/log.js";
 import {
   createProfileMatcher,
   type ProfileChecks,
   type ProfileFilterRule,
   type ProfileMatcher,
-} from "./profile-filter.js";
+} from "@core/profile-filter.js";
 import {
+  ADVANCED_SEARCH_PATH,
+  AUTHENTICATE_CURRENT_PATH,
   CHAT_DATA_PATH,
   MESSAGES_PATH,
   POST_AUTH_PATH,
@@ -13,6 +15,7 @@ import {
   WS_HOST,
   WS_USER_ID_PARAM,
   isSniffiesApiHost,
+  type AdvancedSearchPayload,
   type ChatDataPayload,
   type Conversation,
   type FilterableProfile,
@@ -20,9 +23,15 @@ import {
   type NearbyVisitorsPayload,
   type NewConversationFrame,
   type NewMsgFrame,
-} from "./sniffies-api.js";
+} from "@core/sniffies-api.js";
 
-type FilterKind = "post-authentication" | "soft-reload" | "chat-data" | "messages";
+type FilterKind =
+  | "post-authentication"
+  | "soft-reload"
+  | "search"
+  | "chat-data"
+  | "messages"
+  | "authenticate-current";
 
 const shapeLog = createLogger("profile-filter");
 const reportedShapes = new Set<string>();
@@ -56,6 +65,21 @@ export const filterPostAuthenticationPayload = (
   // The profile cards behind the chat list, not map markers.
   if (payload.partialVisitorData) {
     payload.partialVisitorData = filterProfiles(payload.partialVisitorData, matcher.chat);
+  }
+  return payload;
+};
+
+/** Removes hidden accounts from the filter menu's Apply results. */
+export const filterSearchPayload = (
+  payload: AdvancedSearchPayload,
+  matcher: ProfileMatcher,
+): AdvancedSearchPayload => {
+  expectShape(
+    Array.isArray(payload.result?.nearbyUsers),
+    "search result has no result.nearbyUsers list",
+  );
+  if (payload.result?.nearbyUsers) {
+    payload.result.nearbyUsers = filterProfiles(payload.result.nearbyUsers, matcher);
   }
   return payload;
 };
@@ -136,10 +160,14 @@ const applyFilter = (kind: FilterKind, payload: unknown, matcher: ProfileMatcher
     case "post-authentication":
     case "soft-reload":
       return filterPostAuthenticationPayload(payload as NearbyVisitorsPayload, matcher);
+    case "search":
+      return filterSearchPayload(payload as AdvancedSearchPayload, matcher);
     case "chat-data":
       return filterChatDataPayload(payload as ChatDataPayload, matcher);
     case "messages":
       return filterMessagesPayload(payload as MessagesPayload, matcher);
+    case "authenticate-current":
+      return payload;
   }
 };
 
@@ -231,8 +259,19 @@ export const shouldFilterWebSocketFrame = (raw: string, matcher: ProfileMatcher)
 type PatchedXHRPrototype = typeof XMLHttpRequest.prototype & {
   __sniffiesBotBlockPatched?: boolean;
 };
-type XhrWithFilterKind = XMLHttpRequest & { __sniffiesFilterKind?: FilterKind | null };
+type XhrWithFilterKind = XMLHttpRequest & {
+  __sniffiesFilterKind?: FilterKind | null;
+  __sniffiesSynchronous?: boolean;
+  /** Identifies the send being held back; cleared if the page cancels or reuses the request. */
+  __sniffiesHeldSend?: object | null;
+};
 
+/**
+ * Works out which Sniffies response, if any, a request's URL is for.
+ *
+ * @param url The request URL
+ * @returns The kind of response to filter, or null for any other request
+ */
 const classifyXhrUrl = (url: string): FilterKind | null => {
   try {
     const parsed = new URL(url, typeof location !== "undefined" ? location.href : undefined);
@@ -244,6 +283,12 @@ const classifyXhrUrl = (url: string): FilterKind | null => {
     }
     if (parsed.pathname === SOFT_RELOAD_PATH) {
       return "soft-reload";
+    }
+    if (parsed.pathname === ADVANCED_SEARCH_PATH) {
+      return "search";
+    }
+    if (parsed.pathname === AUTHENTICATE_CURRENT_PATH) {
+      return "authenticate-current";
     }
     if (parsed.pathname === CHAT_DATA_PATH) {
       return "chat-data";
@@ -257,11 +302,30 @@ const classifyXhrUrl = (url: string): FilterKind | null => {
   }
 };
 
+/**
+ * Patches XMLHttpRequest so the responses Sniffies reads are filtered, and the requests that load the
+ * map are rewritten, before the page sees them.
+ *
+ * @param matcher Decides which profiles are hidden
+ * @param log Where to log what was filtered
+ * @param raiseRadius Whether to widen the radius in map responses
+ * @param rewriteBody Rewrites the body of a map request before it is sent
+ * @param rewriteSaved Rewrites the saved filters in the account response
+ * @param settingsReady While pending, requests this hook changes are held back until it resolves
+ * @returns Whether the patch was installed, which is false if it already was
+ */
 const installXhrFilter = (
   matcher: ProfileMatcher,
   log: Logger,
   raiseRadius: () => boolean,
+  rewriteBody?: (body: string) => string,
+  rewriteSaved?: (payload: unknown) => unknown,
+  settingsReady?: Promise<void>,
 ): boolean => {
+  let holding = settingsReady !== undefined;
+  void settingsReady?.then(() => {
+    holding = false;
+  });
   const proto = XMLHttpRequest.prototype as PatchedXHRPrototype;
   if (proto.__sniffiesBotBlockPatched) {
     log("XHR filter not installed (already patched)");
@@ -270,6 +334,7 @@ const installXhrFilter = (
 
   const nativeOpen = proto.open;
   const nativeSend = proto.send;
+  const nativeAbort = proto.abort;
   const responseTextDescriptor = Object.getOwnPropertyDescriptor(proto, "responseText");
   const responseDescriptor = Object.getOwnPropertyDescriptor(proto, "response");
   if (!responseTextDescriptor?.get || !responseDescriptor?.get) {
@@ -284,11 +349,18 @@ const installXhrFilter = (
     ...rest: unknown[]
   ) {
     this.__sniffiesFilterKind = classifyXhrUrl(url.toString());
+    this.__sniffiesSynchronous = rest[0] === false;
+    this.__sniffiesHeldSend = null;
     return (nativeOpen as (...a: unknown[]) => unknown).apply(this, [method, url, ...rest]);
   } as typeof proto.open;
 
-  proto.send = function (this: XhrWithFilterKind, ...args: unknown[]) {
+  const transmit = function (this: XhrWithFilterKind, ...args: unknown[]): unknown {
     const kind = this.__sniffiesFilterKind;
+    if (kind === "post-authentication" || kind === "soft-reload" || kind === "search") {
+      if (rewriteBody && typeof args[0] === "string") {
+        args[0] = rewriteBody(args[0]);
+      }
+    }
     if (kind) {
       const responseType = this.responseType || "";
       if (responseType === "" || responseType === "text" || responseType === "json") {
@@ -297,10 +369,11 @@ const installXhrFilter = (
           if (cached) {
             return cached;
           }
-          const shouldFilter = matcher.isActive();
+          const shouldFilter = kind !== "authenticate-current" && matcher.isActive();
+          const shouldRestate = kind === "authenticate-current" && rewriteSaved !== undefined;
           const shouldRaise =
             raiseRadius() && (kind === "post-authentication" || kind === "soft-reload");
-          const shouldRewrite = shouldFilter || shouldRaise;
+          const shouldRewrite = shouldFilter || shouldRaise || shouldRestate;
           log(`${kind} response read`, {
             filtering: shouldFilter,
             ms: Math.round(performance.now()),
@@ -330,6 +403,9 @@ const installXhrFilter = (
             if (shouldRaise) {
               json = raiseRadiusInPayload(json as NearbyVisitorsPayload);
             }
+            if (shouldRestate) {
+              json = rewriteSaved!(json);
+            }
             if (responseType !== "json") {
               text = JSON.stringify(json);
             }
@@ -352,7 +428,27 @@ const installXhrFilter = (
       }
     }
     return (nativeSend as (...a: unknown[]) => unknown).apply(this, args);
+  };
+
+  proto.send = function (this: XhrWithFilterKind, ...args: unknown[]) {
+    if (!holding || !this.__sniffiesFilterKind || this.__sniffiesSynchronous) {
+      return transmit.apply(this, args);
+    }
+    const held = {};
+    this.__sniffiesHeldSend = held;
+    void settingsReady!.then(() => {
+      if (this.__sniffiesHeldSend === held) {
+        transmit.apply(this, args);
+      }
+    });
+    return undefined;
   } as typeof proto.send;
+
+  // A request cancelled while held fires no abort event. Synthesize one here if a caller needs it.
+  proto.abort = function (this: XhrWithFilterKind) {
+    this.__sniffiesHeldSend = null;
+    return nativeAbort.call(this);
+  };
 
   proto.__sniffiesBotBlockPatched = true;
   log("XHR filter installed");
@@ -471,9 +567,17 @@ const patchSocketInstance = (
   }
 };
 
+/**
+ * Patches WebSocket so live frames about hidden accounts never reach the page.
+ *
+ * @param matcher Decides which profiles are hidden
+ * @param log Where to log what was filtered
+ * @returns Whether the patch was installed, which is false if it already was
+ */
 const installWebSocketFilter = (matcher: ProfileMatcher, log: Logger): boolean => {
   const NativeWebSocket = (typeof WebSocket !== "undefined" ? WebSocket : undefined) as
-    PatchedWebSocketCtor | undefined;
+    | PatchedWebSocketCtor
+    | undefined;
   if (!NativeWebSocket || NativeWebSocket.__sniffiesBotBlockPatched) {
     log("WebSocket filter not installed (no WebSocket or already patched)");
     return false;
@@ -499,12 +603,9 @@ const installWebSocketFilter = (matcher: ProfileMatcher, log: Logger): boolean =
     return socket;
   } as unknown as PatchedWebSocketCtor;
 
-  // TODO: I hate this
   PatchedWebSocket.prototype = NativeWebSocket.prototype;
-  (PatchedWebSocket as unknown as { CONNECTING: number }).CONNECTING = NativeWebSocket.CONNECTING;
-  (PatchedWebSocket as unknown as { OPEN: number }).OPEN = NativeWebSocket.OPEN;
-  (PatchedWebSocket as unknown as { CLOSING: number }).CLOSING = NativeWebSocket.CLOSING;
-  (PatchedWebSocket as unknown as { CLOSED: number }).CLOSED = NativeWebSocket.CLOSED;
+  // Inherit CONNECTING / OPEN / CLOSING / CLOSED from the real constructor.
+  Object.setPrototypeOf(PatchedWebSocket, NativeWebSocket);
   PatchedWebSocket.__sniffiesBotBlockPatched = true;
 
   window.WebSocket = PatchedWebSocket;
@@ -517,14 +618,35 @@ export interface ProfileFilterHookResult {
   wsInstalled: boolean;
 }
 
+/**
+ * Installs the filters on Sniffies network traffic: its XHR responses and its live WebSocket.
+ *
+ * @param rules The filter rules, in priority order
+ * @param raiseRadius Whether to widen the radius in map responses
+ * @param rewriteBody Rewrites the body of a map request before it is sent
+ * @param rewriteSaved Rewrites the saved filters in the account response
+ * @param settingsReady While pending, requests this hook changes are held back until it resolves
+ * @returns Which of the two patches were installed
+ */
 export const installProfileFilterHook = (
   rules: readonly ProfileFilterRule[],
   raiseRadius: () => boolean = () => false,
+  rewriteBody?: (body: string) => string,
+  rewriteSaved?: (payload: unknown) => unknown,
+  /** Requests this hook changes are held until this resolves, for settings that load late. */
+  settingsReady?: Promise<void>,
 ): ProfileFilterHookResult => {
   const log = createLogger("profile-filter");
   const matcher = createProfileMatcher(rules);
   return {
-    xhrInstalled: installXhrFilter(matcher, log, raiseRadius),
+    xhrInstalled: installXhrFilter(
+      matcher,
+      log,
+      raiseRadius,
+      rewriteBody,
+      rewriteSaved,
+      settingsReady,
+    ),
     wsInstalled: installWebSocketFilter(matcher, log),
   };
 };

@@ -1,24 +1,10 @@
+import POPUP_BODY_HTML from "@client/popup/popup-body.html";
 import {
-  BOT_BLOCK_CSS,
-  BOT_BLOCK_HTML,
-  countDistinctBlockedBotsLast24h,
-  createLogger,
-  DEFAULT_GEO_OVERRIDE,
-  PREMIUM_FEATURES_CSS,
-  PREMIUM_FEATURES_HTML,
-  UPDATE_BANNER_CSS,
-  UPDATE_BANNER_HTML,
-  VERSION_BADGE_CSS,
-  VERSION_BADGE_HTML,
-  wireUpdateBanner,
-  wireVersionBadge,
-  wirePremiumFeaturesForm,
-  wireBotBlockForm,
-  PROFILE_FILTERS_HTML,
-  PROFILE_FILTERS_CSS,
-  wireProfileFiltersForm,
-} from "@sniffies-projects/core";
-import { DEBUG, FAVORITES_NOTIFICATIONS_ENABLED } from "../shared/env.js";
+  CLIENT_SECRET,
+  DEBUG,
+  FAVORITES_NOTIFICATIONS_ENABLED,
+  SERVER_BASE,
+} from "@client/shared/env.js";
 import {
   getLocalSettings,
   setBotBlockingEnabled,
@@ -31,37 +17,62 @@ import {
   setPremiumSectionOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
-} from "../shared/settings.js";
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
+} from "@client/shared/settings.js";
+import {
+  BOT_BLOCK_CSS,
+  BOT_BLOCK_HTML,
+  countDistinctBlockedBotsLast24h,
+  createLogger,
+  DEFAULT_GEO_OVERRIDE,
+  IDS,
+  injectStyles,
+  mountSection,
+  PREMIUM_FEATURES_CSS,
+  PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
+  PROFILE_FILTERS_CSS,
+  PROFILE_FILTERS_HTML,
+  qs,
+  render,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
+  UPDATE_BANNER_CSS,
+  UPDATE_BANNER_HTML,
+  VERSION_BADGE_CSS,
+  VERSION_BADGE_HTML,
+  wireBotBlockForm,
+  wirePremiumFeaturesForm,
+  wireProblemReport,
+  wireProfileFiltersForm,
+  wireSavedPhrasesForm,
+  wireUpdateBanner,
+  wireVersionBadge,
+} from "@sniffies-projects/core";
 
 const log = createLogger("popup");
 
 // Inject premium features form, bot-block form, profile filters form, and version badge styles from core
-const premiumStyle = document.createElement("style");
-premiumStyle.textContent = PREMIUM_FEATURES_CSS;
-document.head.appendChild(premiumStyle);
-
-const botBlockStyle = document.createElement("style");
-botBlockStyle.textContent = BOT_BLOCK_CSS;
-document.head.appendChild(botBlockStyle);
-
-const profileFiltersStyle = document.createElement("style");
-profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
-document.head.appendChild(profileFiltersStyle);
-
-const versionStyle = document.createElement("style");
-versionStyle.textContent = VERSION_BADGE_CSS;
-document.head.appendChild(versionStyle);
-
-const updateBannerStyle = document.createElement("style");
-updateBannerStyle.textContent = UPDATE_BANNER_CSS;
-document.head.appendChild(updateBannerStyle);
+injectStyles(
+  PREMIUM_FEATURES_CSS,
+  BOT_BLOCK_CSS,
+  PROFILE_FILTERS_CSS,
+  SAVED_PHRASES_CSS,
+  VERSION_BADGE_CSS,
+  UPDATE_BANNER_CSS,
+  PROBLEM_REPORT_CSS,
+);
 
 // ── Element references ────────────────────────────────────────────────────────
 
-const favoritesDetails = document.getElementById("favorites-details") as HTMLDetailsElement | null;
-const favoritesEnabledCheckbox = document.getElementById("favorites-enabled") as HTMLInputElement;
+qs(document, ".popup").innerHTML = render(POPUP_BODY_HTML);
 
-const openSettingsBtn = document.getElementById("open-settings");
+const favoritesDetails = document.getElementById(IDS.favoritesDetails) as HTMLDetailsElement | null;
+const favoritesEnabledCheckbox = document.getElementById(IDS.favoritesEnabled) as HTMLInputElement;
+
+const openSettingsBtn = document.getElementById(IDS.openSettings);
 // The settings page is a debug tool.
 if (!DEBUG && openSettingsBtn) {
   openSettingsBtn.style.display = "none";
@@ -72,17 +83,14 @@ if (!DEBUG && openSettingsBtn) {
 const init = async (): Promise<void> => {
   const settings = await getLocalSettings();
 
-  const versionRoot = document.getElementById("snp-version-root")!;
-  versionRoot.innerHTML = VERSION_BADGE_HTML;
+  const versionRoot = mountSection(document, IDS.versionRoot, VERSION_BADGE_HTML);
   wireVersionBadge(versionRoot, chrome.runtime.getManifest().version);
 
-  const updateRoot = document.getElementById("snp-update-root")!;
-  updateRoot.innerHTML = UPDATE_BANNER_HTML;
+  const updateRoot = mountSection(document, IDS.updateRoot, UPDATE_BANNER_HTML);
   wireUpdateBanner(updateRoot, "chrome", chrome.runtime.getManifest().version);
 
   // Premium features form — inject HTML from core and wire up logic
-  const premiumRoot = document.getElementById("snp-premium-root")!;
-  premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
+  const premiumRoot = mountSection(document, IDS.premiumRoot, PREMIUM_FEATURES_HTML);
   let premiumFlags = { ...settings.premiumFeatureFlags };
   wirePremiumFeaturesForm(premiumRoot, {
     initialEnabled: settings.premiumFeaturesEnabled,
@@ -103,6 +111,16 @@ const init = async (): Promise<void> => {
     },
   });
 
+  const savedPhrasesRoot = mountSection(document, IDS.savedPhrasesRoot, SAVED_PHRASES_HTML);
+  wireSavedPhrasesForm(savedPhrasesRoot, {
+    initialEnabled: settings.savedPhrasesEnabled,
+    onToggleEnabled: setSavedPhrasesEnabled,
+    initialOpen: settings.savedPhrasesSectionOpen,
+    onToggle: (open) => {
+      void setSavedPhrasesSectionOpen(open);
+    },
+  });
+
   // Favorites
   if (favoritesDetails) {
     favoritesDetails.open = settings.favoritesSectionOpen;
@@ -117,8 +135,7 @@ const init = async (): Promise<void> => {
   }
 
   // Bot blocking form — inject HTML from core and wire up logic
-  const botBlockRoot = document.getElementById("snp-bot-block-root")!;
-  botBlockRoot.innerHTML = BOT_BLOCK_HTML;
+  const botBlockRoot = mountSection(document, IDS.botBlockRoot, BOT_BLOCK_HTML);
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: settings.botBlockingEnabled,
     initialCount: countDistinctBlockedBotsLast24h(settings.blockedBotEventsByDay),
@@ -130,8 +147,7 @@ const init = async (): Promise<void> => {
   });
 
   // Profile filters form — inject HTML from core and wire up logic
-  const profileFiltersRoot = document.getElementById("snp-profile-filters-root")!;
-  profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
+  const profileFiltersRoot = mountSection(document, IDS.profileFiltersRoot, PROFILE_FILTERS_HTML);
   wireProfileFiltersForm(profileFiltersRoot, {
     initialEnabled: settings.profileFiltersEnabled,
     onToggleEnabled: setProfileFiltersEnabled,
@@ -139,6 +155,15 @@ const init = async (): Promise<void> => {
     onToggle: (open) => {
       void setProfileFiltersSectionOpen(open);
     },
+  });
+
+  const problemReportRoot = mountSection(document, IDS.problemReportRoot, PROBLEM_REPORT_HTML);
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => settings.sniffiesUserId,
+    clientType: "chrome-client",
+    version: chrome.runtime.getManifest().version,
   });
 };
 

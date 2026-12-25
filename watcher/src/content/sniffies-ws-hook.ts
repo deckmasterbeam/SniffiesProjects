@@ -75,12 +75,9 @@ import { createLogger } from "@sniffies-projects/core";
     return socket;
   } as unknown as PatchedCtor;
 
-  // TODO: idk why? Ask or refactor
   PatchedWebSocket.prototype = NativeWebSocket.prototype;
-  (PatchedWebSocket as unknown as { CONNECTING: number }).CONNECTING = NativeWebSocket.CONNECTING;
-  (PatchedWebSocket as unknown as { OPEN: number }).OPEN = NativeWebSocket.OPEN;
-  (PatchedWebSocket as unknown as { CLOSING: number }).CLOSING = NativeWebSocket.CLOSING;
-  (PatchedWebSocket as unknown as { CLOSED: number }).CLOSED = NativeWebSocket.CLOSED;
+  // Inherit CONNECTING / OPEN / CLOSING / CLOSED from the real constructor.
+  Object.setPrototypeOf(PatchedWebSocket, NativeWebSocket);
   PatchedWebSocket.__sniffiesPatched = true;
 
   window.WebSocket = PatchedWebSocket;

@@ -1,10 +1,11 @@
-import { createLogger } from "./log.js";
+import { whenBodyReady } from "@core/dom.js";
+import { createLogger } from "@core/log.js";
 import {
   HIDE_ALL_PHOTOS_BUTTON_SELECTOR,
   PROFILE_OPTIONS_MENU_SELECTOR,
   UNHIDE_ALL_PHOTOS_BUTTON_SELECTOR,
-} from "./sniffies-selectors.js";
-import { STRINGS } from "./strings.js";
+} from "@core/sniffies-selectors.js";
+import { STRINGS } from "@core/strings.js";
 
 const log = createLogger("hide-photo-menu");
 
@@ -26,7 +27,7 @@ const MENU_BUTTONS = [
   },
 ] as const;
 
-/** Clones one of the menu's own buttons, so it picks up Sniffies' styling. */
+/** Clones one of the menu's own buttons, so it picks up the Sniffies styling. */
 const buildButton = (
   template: HTMLButtonElement,
   { testId, label, icon }: (typeof MENU_BUTTONS)[number],
@@ -34,7 +35,7 @@ const buildButton = (
   const btn = template.cloneNode(true) as HTMLButtonElement;
   btn.removeAttribute(REPORT_INJECTED_ATTR);
   btn.removeAttribute("title");
-  // The same test id as Sniffies' own button, so installHidePhotoClick takes the click over.
+  // The same test id as the Sniffies button, so installHidePhotoClick takes the click over.
   btn.setAttribute("data-testid", testId);
   btn.setAttribute(INJECTED_ATTR, "");
   const span = btn.querySelector("span") ?? btn;
@@ -55,7 +56,7 @@ const mountButtons = (menu: Element): void => {
     return;
   }
   for (const spec of MENU_BUTTONS) {
-    // Paid accounts already have Sniffies' own button.
+    // Paid accounts already have the Sniffies button.
     if (!menu.querySelector(spec.selector)) {
       menu.append(buildButton(template, spec));
       log("added", spec.label);
@@ -63,10 +64,6 @@ const mountButtons = (menu: Element): void => {
   }
 };
 
-/**
- * Adds Hide All My Photos / Unhide All My Photos to the profile options menu when Sniffies didn't
- * render them (free accounts). The clicks are handled by installHidePhotoClick.
- */
 export const installHidePhotoMenuButtons = (isEnabled: () => boolean): (() => void) => {
   const observer = new MutationObserver((mutations) => {
     if (!isEnabled()) {
@@ -86,11 +83,6 @@ export const installHidePhotoMenuButtons = (isEnabled: () => boolean): (() => vo
       }
     }
   });
-  const start = (): void => observer.observe(document.body, { childList: true, subtree: true });
-  if (document.body) {
-    start();
-  } else {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  }
+  whenBodyReady(() => observer.observe(document.body, { childList: true, subtree: true }));
   return () => observer.disconnect();
 };

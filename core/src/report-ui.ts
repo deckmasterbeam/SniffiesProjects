@@ -1,11 +1,15 @@
-import RAW_REPORT_MODAL_HTML from "./report-modal.html";
-import { STRINGS, render } from "./strings.js";
-import REPORT_MODAL_CSS from "./report-modal.css";
-import type { ReportFormContract } from "./contracts.js";
+import type { ReportFormContract } from "@core/contracts.js";
+import { qs } from "@core/dom.js";
+import { IDS } from "@core/ids.js";
+import { render, renderCss } from "@core/render.js";
+import RAW_REPORT_MODAL_CSS from "@core/report-modal.css";
+import RAW_REPORT_MODAL_HTML from "@core/report-modal.html";
+import { STRINGS } from "@core/strings.js";
 
 const REPORT_MODAL_HTML = render(RAW_REPORT_MODAL_HTML);
+const REPORT_MODAL_CSS = renderCss(RAW_REPORT_MODAL_CSS);
 
-export { REPORT_MODAL_HTML, REPORT_MODAL_CSS };
+export { REPORT_MODAL_CSS, REPORT_MODAL_HTML };
 export type { ReportFormContract };
 
 export interface ReportModalHandle {
@@ -17,13 +21,11 @@ export const wireReportModal = (
   container: Element,
   options: ReportFormContract,
 ): ReportModalHandle => {
-  const el = <T extends Element>(id: string): T => container.querySelector<T>(`#${id}`) as T;
-
-  const backdrop = el<HTMLElement>("snp-report-backdrop");
-  const messageField = el<HTMLTextAreaElement>("snp-report-message");
-  const statusEl = el<HTMLElement>("snp-report-status");
-  const cancelBtn = el<HTMLButtonElement>("snp-report-cancel");
-  const submitBtn = el<HTMLButtonElement>("snp-report-submit");
+  const backdrop = qs<HTMLElement>(container, `#${IDS.reportBackdrop}`);
+  const messageField = qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`);
+  const statusEl = qs<HTMLElement>(container, `#${IDS.reportStatus}`);
+  const cancelBtn = qs<HTMLButtonElement>(container, `#${IDS.reportCancel}`);
+  const submitBtn = qs<HTMLButtonElement>(container, `#${IDS.reportSubmit}`);
 
   backdrop.style.display = "none";
 

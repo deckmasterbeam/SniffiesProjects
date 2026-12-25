@@ -151,7 +151,7 @@ button.secondary:disabled {
   color: var(--accent-hover);
 }
 
-#favorites-details {
+#__favoritesDetails__ {
   margin: 0 -16px;
 }
 
@@ -288,7 +288,7 @@ details.collapsible summary h2 {
   color: var(--text);
 }
 
-/* Scrollbar copied from Sniffies' dark mode */
+/* Scrollbar copied from Sniffies dark mode */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

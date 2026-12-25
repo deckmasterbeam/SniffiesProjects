@@ -1,7 +1,6 @@
-// @vitest-environment jsdom
+import { installHidePhotoMenuButtons } from "@core/hide-photo-menu-hook.js";
+import { STRINGS } from "@core/strings.js";
 import { afterEach, describe, expect, it } from "vitest";
-import { installHidePhotoMenuButtons } from "./hide-photo-menu-hook.js";
-import { STRINGS } from "./strings.js";
 
 const FREE_MENU = `
   <div data-testid="profileOptionsContainer">
@@ -42,7 +41,7 @@ describe("installHidePhotoMenuButtons", () => {
     expect(menu.querySelector("[data-testid=blockButton]")!.textContent).toBe("Block");
   });
 
-  it("leaves a menu that already has Sniffies' own buttons alone", async () => {
+  it("leaves a menu that already has the Sniffies buttons alone", async () => {
     const menu = await openMenu(PAID_MENU);
     expect(menu.querySelectorAll("button")).toHaveLength(2);
   });

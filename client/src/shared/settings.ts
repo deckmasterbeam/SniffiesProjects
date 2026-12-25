@@ -1,13 +1,13 @@
 import {
   DEFAULT_LOCAL_SETTINGS,
   ExtensionLocalSettings,
-  ProfileFilters,
   GeoOverride,
-  PremiumFeatureFlags,
-  parsePremiumFeatureFlags,
   PHONE_E164_REGEX,
+  PremiumFeatureFlags,
+  ProfileFilters,
   SETTINGS_KEYS,
   SNIFFIES_USER_ID_REGEX,
+  parsePremiumFeatureFlags,
   recordBlockedBotIds,
 } from "@sniffies-projects/core";
 
@@ -42,6 +42,14 @@ export const setHasPlus = async (hasPlus: boolean): Promise<void> => {
 
 export const setGeoOverride = async (next: GeoOverride): Promise<void> => {
   await chrome.storage.local.set({ [SETTINGS_KEYS.geoOverride]: next });
+};
+
+export const setSavedPhrasesEnabled = async (enabled: boolean): Promise<void> => {
+  await chrome.storage.local.set({ [SETTINGS_KEYS.savedPhrasesEnabled]: enabled });
+};
+
+export const setSavedPhrasesSectionOpen = async (open: boolean): Promise<void> => {
+  await chrome.storage.local.set({ [SETTINGS_KEYS.savedPhrasesSectionOpen]: open });
 };
 
 export const setBotBlockingSectionOpen = async (open: boolean): Promise<void> => {

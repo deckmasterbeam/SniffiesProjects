@@ -1,6 +1,7 @@
-import { test, expect, SNIFFIES_ORIGIN } from "../../fixtures/extension.js";
-import { setExtensionStorage } from "../../fixtures/storage.js";
+import { IDS } from "@core/ids.js";
 import { STRINGS } from "../../../core/src/strings.js";
+import { expect, SNIFFIES_ORIGIN, test } from "../../fixtures/extension.js";
+import { setExtensionStorage } from "../../fixtures/storage.js";
 
 test("extension loads and injects on the fixture page", async ({ context, extensionId }) => {
   expect(extensionId).toMatch(/^[a-p]{32}$/);
@@ -28,7 +29,7 @@ test("extension loads and injects on the fixture page", async ({ context, extens
   await expect(reportButton).toHaveText(STRINGS.report.menuButton, { timeout: 5_000 });
 
   await reportButton.click();
-  const modalStatus = page.locator("#snp-report-status");
-  await page.locator("#snp-report-submit").click();
+  const modalStatus = page.locator(`#${IDS.reportStatus}`);
+  await page.locator(`#${IDS.reportSubmit}`).click();
   await expect(modalStatus).toHaveText(STRINGS.report.submitted, { timeout: 5_000 });
 });

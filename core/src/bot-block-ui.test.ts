@@ -1,11 +1,10 @@
+import { BOT_BLOCK_HTML, wireBotBlockForm } from "@core/bot-block-ui.js";
+import { qs } from "@core/dom.js";
+import { IDS } from "@core/ids.js";
+import { STRINGS } from "@core/strings.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BOT_BLOCK_HTML, wireBotBlockForm } from "./bot-block-ui.js";
-import { STRINGS } from "./strings.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-const el = <T extends HTMLElement>(container: Element, id: string) =>
-  container.querySelector<T>(`#${id}`)!;
 
 const change = (el: HTMLElement) => el.dispatchEvent(new Event("change", { bubbles: true }));
 
@@ -31,7 +30,7 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled: vi.fn(),
       });
-      expect(el<HTMLInputElement>(container, "bot-block-enabled").checked).toBe(true);
+      expect(qs<HTMLInputElement>(container, `#${IDS.botBlockEnabled}`).checked).toBe(true);
     });
 
     it("shows the blocked count when positive", () => {
@@ -42,7 +41,7 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled: vi.fn(),
       });
-      expect(el(container, "bot-block-count").textContent).toBe(STRINGS.botBlock.count(3));
+      expect(qs(container, `#${IDS.botBlockCount}`).textContent).toBe(STRINGS.botBlock.count(3));
     });
 
     it("uses singular phrasing for a count of 1", () => {
@@ -53,7 +52,7 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled: vi.fn(),
       });
-      expect(el(container, "bot-block-count").textContent).toBe(STRINGS.botBlock.count(1));
+      expect(qs(container, `#${IDS.botBlockCount}`).textContent).toBe(STRINGS.botBlock.count(1));
     });
 
     it("leaves the count empty when zero", () => {
@@ -64,7 +63,7 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled: vi.fn(),
       });
-      expect(el(container, "bot-block-count").textContent).toBe("");
+      expect(qs(container, `#${IDS.botBlockCount}`).textContent).toBe("");
     });
   });
 
@@ -78,7 +77,7 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled,
       });
-      const checkbox = el<HTMLInputElement>(container, "bot-block-enabled");
+      const checkbox = qs<HTMLInputElement>(container, `#${IDS.botBlockEnabled}`);
       checkbox.checked = false;
       change(checkbox);
       expect(onToggleEnabled).toHaveBeenCalledWith(false);
@@ -94,7 +93,9 @@ describe("wireBotBlockForm", () => {
         onToggle: () => {},
         onToggleEnabled: vi.fn(),
       });
-      expect(container.querySelector<HTMLDetailsElement>("#bot-block-details")!.open).toBe(true);
+      expect(container.querySelector<HTMLDetailsElement>(`#${IDS.botBlockDetails}`)!.open).toBe(
+        true,
+      );
     });
 
     it("fires onToggle when the section is toggled", () => {
@@ -106,7 +107,7 @@ describe("wireBotBlockForm", () => {
         onToggle,
         onToggleEnabled: vi.fn(),
       });
-      const details = container.querySelector<HTMLDetailsElement>("#bot-block-details")!;
+      const details = container.querySelector<HTMLDetailsElement>(`#${IDS.botBlockDetails}`)!;
       details.dispatchEvent(new Event("toggle"));
       expect(onToggle).toHaveBeenCalledWith(details.open);
     });

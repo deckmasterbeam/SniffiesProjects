@@ -1,44 +1,24 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STRINGS } from "@sniffies-projects/core";
+import { IDS, STRINGS } from "@sniffies-projects/core";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const POPUP_HTML = `
-  <button id="open-settings"></button>
-  <div class="snp-title">
-    <h1>Sniffies Plug-ins</h1>
-    <span id="snp-version-root"></span>
-  </div>
-  <details id="favorites-details" class="section collapsible">
-    <summary><h2>Favorites</h2></summary>
-    <div class="collapsible-body">
-      <p id="favorites-hint" class="hint"></p>
-      <label class="row">
-        <input id="favorites-enabled" type="checkbox" />
-        <span id="favorites-enable-label">Enable</span>
-      </label>
-    </div>
-  </details>
-  <div id="snp-update-root"></div>
-  <div id="snp-premium-root"></div>
-  <div id="snp-bot-block-root"></div>
-  <div id="snp-profile-filters-root"></div>
-`;
+const POPUP_HTML = `<main class="popup"></main>`;
 
 const flushPromises = () => new Promise<void>((r) => setTimeout(r, 0));
 
 const getElements = () => ({
-  version: document.getElementById("snp-version") as HTMLElement,
-  favoritesEnabled: document.getElementById("favorites-enabled") as HTMLInputElement,
-  favoritesDetails: document.getElementById("favorites-details") as HTMLDetailsElement,
-  botBlockingEnabled: document.getElementById("bot-block-enabled") as HTMLInputElement,
-  botBlockingDetails: document.getElementById("bot-block-details") as HTMLDetailsElement,
-  botBlockingCount: document.getElementById("bot-block-count") as HTMLElement,
-  premiumEnabled: document.getElementById("premium-enabled") as HTMLInputElement,
-  premiumConfig: document.getElementById("premium-config") as HTMLElement,
-  premiumDetails: document.getElementById("premium-details") as HTMLDetailsElement,
-  plusNotice: document.getElementById("premium-plus-notice") as HTMLElement,
-  geoClear: document.getElementById("geo-clear") as HTMLButtonElement,
-  geoSaved: document.getElementById("geo-saved") as HTMLElement,
-  profileBorderTab: document.getElementById("profile-border-tab") as HTMLSelectElement,
+  version: document.getElementById(IDS.version) as HTMLElement,
+  favoritesEnabled: document.getElementById(IDS.favoritesEnabled) as HTMLInputElement,
+  favoritesDetails: document.getElementById(IDS.favoritesDetails) as HTMLDetailsElement,
+  botBlockingEnabled: document.getElementById(IDS.botBlockEnabled) as HTMLInputElement,
+  botBlockingDetails: document.getElementById(IDS.botBlockDetails) as HTMLDetailsElement,
+  botBlockingCount: document.getElementById(IDS.botBlockCount) as HTMLElement,
+  premiumEnabled: document.getElementById(IDS.premiumEnabled) as HTMLInputElement,
+  premiumConfig: document.getElementById(IDS.premiumConfig) as HTMLElement,
+  premiumDetails: document.getElementById(IDS.premiumDetails) as HTMLDetailsElement,
+  plusNotice: document.getElementById(IDS.premiumPlusNotice) as HTMLElement,
+  geoClear: document.getElementById(IDS.geoClear) as HTMLButtonElement,
+  geoSaved: document.getElementById(IDS.geoSaved) as HTMLElement,
+  profileBorderTab: document.getElementById(IDS.profileBorderTab) as HTMLSelectElement,
 });
 
 const loadModule = async () => {
@@ -49,31 +29,32 @@ const loadModule = async () => {
     writable: true,
     configurable: true,
   });
-  await import("./popup.js");
+  await import("@client/popup/popup.js");
   await flushPromises();
 };
 
-describe("popup — settings button", () => {
+describe("popup: settings button", () => {
   it("is hidden outside debug builds", async () => {
     await loadModule();
-    expect(document.getElementById("open-settings")!.style.display).toBe("none");
+    expect(document.getElementById(IDS.openSettings)!.style.display).toBe("none");
   });
 
   it("is shown in debug builds", async () => {
     vi.resetModules();
-    vi.doMock("../shared/env.js", async () => {
-      const actual = await vi.importActual<typeof import("../shared/env.js")>("../shared/env.js");
+    vi.doMock("@client/shared/env.js", async () => {
+      const actual =
+        await vi.importActual<typeof import("@client/shared/env.js")>("@client/shared/env.js");
       return { ...actual, DEBUG: true };
     });
     document.body.innerHTML = POPUP_HTML;
-    await import("./popup.js");
+    await import("@client/popup/popup.js");
     await flushPromises();
     vi.doUnmock("../shared/env.js");
-    expect(document.getElementById("open-settings")!.style.display).toBe("");
+    expect(document.getElementById(IDS.openSettings)!.style.display).toBe("");
   });
 });
 
-describe("popup — version badge", () => {
+describe("popup: version badge", () => {
   beforeEach(loadModule);
 
   it("renders the extension's manifest version", () => {
@@ -95,11 +76,11 @@ const loadWithStored = async (stored: Record<string, unknown>) => {
   vi.resetModules();
   (chrome.storage.local.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce(stored);
   document.body.innerHTML = POPUP_HTML;
-  await import("./popup.js");
+  await import("@client/popup/popup.js");
   await flushPromises();
 };
 
-describe("popup — premium features master toggle", () => {
+describe("popup: premium features master toggle", () => {
   it("is on by default with the configuration visible", async () => {
     await loadModule();
     const { premiumEnabled, premiumConfig } = getElements();
@@ -143,7 +124,7 @@ describe("popup — premium features master toggle", () => {
   });
 });
 
-describe("popup — profiles outside boundary", () => {
+describe("popup: profiles outside boundary", () => {
   beforeEach(loadModule);
 
   it("has no open-in picker, since those profiles open natively", () => {
@@ -151,7 +132,7 @@ describe("popup — profiles outside boundary", () => {
   });
 });
 
-describe("popup — favorites", () => {
+describe("popup: favorites", () => {
   beforeEach(loadModule);
 
   it("hides the favorites section when FAVORITES_NOTIFICATIONS_ENABLED is false", () => {
@@ -178,7 +159,7 @@ describe("popup — favorites", () => {
       writable: true,
       configurable: true,
     });
-    const mod = await import("./popup.js");
+    const mod = await import("@client/popup/popup.js");
     await flushPromises();
     const { favoritesEnabled } = getElements();
     favoritesEnabled.checked = true;
@@ -196,7 +177,7 @@ describe("popup — favorites", () => {
   });
 });
 
-describe("popup — bot blocking", () => {
+describe("popup: bot blocking", () => {
   beforeEach(loadModule);
 
   it("saves bot blocking section open state on toggle", () => {
@@ -207,7 +188,7 @@ describe("popup — bot blocking", () => {
   });
 });
 
-describe("popup — bot blocking count", () => {
+describe("popup: bot blocking count", () => {
   it("shows the distinct count blocked across today and yesterday", async () => {
     const today = new Date().toISOString().slice(0, 10);
     await chrome.storage.local.set({
@@ -233,7 +214,7 @@ describe("popup — bot blocking count", () => {
   });
 });
 
-describe("popup — location", () => {
+describe("popup: location", () => {
   it("shows no saved location and hides Clear when nothing has been captured", async () => {
     await loadModule();
     const { geoSaved, geoClear } = getElements();
@@ -255,11 +236,11 @@ describe("popup — location", () => {
   });
 });
 
-describe("popup — profile filters", () => {
+describe("popup: profile filters", () => {
   beforeEach(loadModule);
 
   it("is off by default and saves the switch when toggled", () => {
-    const enabled = document.getElementById("profile-filters-enabled") as HTMLInputElement;
+    const enabled = document.getElementById(IDS.profileFiltersEnabled) as HTMLInputElement;
     expect(enabled.checked).toBe(false);
     enabled.checked = true;
     enabled.dispatchEvent(new Event("change"));
@@ -267,9 +248,17 @@ describe("popup — profile filters", () => {
   });
 
   it("saves the section open state on toggle", () => {
-    const details = document.getElementById("profile-filters-details") as HTMLDetailsElement;
+    const details = document.getElementById(IDS.profileFiltersDetails) as HTMLDetailsElement;
     details.open = true;
     details.dispatchEvent(new Event("toggle"));
     expect(chrome.storage.local.set).toHaveBeenCalledWith({ profileFiltersSectionOpen: true });
+  });
+});
+
+describe("popup: problem report", () => {
+  beforeEach(loadModule);
+
+  it("shows no button when PROBLEM_REPORT_ENABLED is false", () => {
+    expect(document.getElementById(IDS.problemReportRoot)!.innerHTML).toBe("");
   });
 });

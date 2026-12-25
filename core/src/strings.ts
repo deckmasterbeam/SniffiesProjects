@@ -1,7 +1,23 @@
+import type { SniffiesBodyType, SniffiesPosition, SniffiesSexuality } from "@core/sniffies-api.js";
+
 export const STRINGS = {
+  panel: {
+    title: "Sniffies Project Options",
+    close: "Close",
+    bookmarkletLoaded:
+      "Sniffies Project loaded! Tap the Sniffies Project button on the map to open the panel.",
+  },
+  popup: {
+    settings: "Settings",
+    openSettings: "Open settings",
+  },
+  favorites: {
+    title: "Favorites",
+    enable: "Enable",
+  },
   updateBanner: {
     message:
-      'This extension is out of date. go to <a href="https://www.joshbarnett.dev/projects/sniffies-project/install/" target="_blank" rel="noopener noreferrer">https://www.joshbarnett.dev/projects/sniffies-project/install/</a> to update.',
+      'Sniffies Project is out of date. Go to <a href="https://www.joshbarnett.dev/projects/sniffies-project/install/" target="_blank" rel="noopener noreferrer">https://www.joshbarnett.dev/projects/sniffies-project/install/</a> to update.',
     dismiss: "Dismiss for 24 hours",
   },
   report: {
@@ -17,22 +33,35 @@ export const STRINGS = {
     menuButton: "Sniffies Project: Report",
     menuButtonTitle: "Report as suspected bot",
   },
+  problemReport: {
+    button: "Report a problem",
+    title: "Report a problem",
+    description: "What went wrong?",
+    email: "Contact email (optional, only if you'd like a reply)",
+    cancel: "Cancel",
+    send: "Send",
+    sending: "Sending...",
+    sent: "Sent. Thank you!",
+    failed: "Failed to send. Please try again.",
+  },
   botBlock: {
     label: "Block Bot Accounts",
     hint: "Hide bot profiles from the map.",
     count: (n: number): string => `${n} bot${n === 1 ? "" : "s"} blocked in the last 24 hours`,
   },
   profileFilters: {
+    bookmarkletHint:
+      'Lifts the "Choose up to 3" cap on the Sniffies Sexuality, Body Type, and Position filters.',
     label: "Expanded Filters",
-    hint: "Add Gender, Height, and Weight filters. Enable choosing any number of options in the Sexuality, Body Type, and Position filters.",
+    hint: "Add Gender, Height, and Weight filters. Choose any number of options in the Sexuality, Body Type, and Position filters.",
   },
   premium: {
     label: "Premium Features",
     plusNotice: "You have Sniffies Plus, so you don't need these features.",
-    hint: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, and hiding/unhiding sent photos.",
+    hint: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, hiding/unhiding sent photos, and read receipts.",
     location: {
       label: "Location Spoofing",
-      hint: 'Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override, manually dragging the map is not supported.',
+      hint: 'Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override; manually dragging the map is not.',
       clear: "Clear location",
       saved: (location: string): string => `Saved: ${location}`,
     },
@@ -49,11 +78,15 @@ export const STRINGS = {
     },
     photos: {
       label: "Hide Sent Photos",
-      hint: "Enables Sniffies 'Hide Photo' action on photos you've sent.",
+      hint: "Enables Sniffies \"Hide Photo\" action on photos you've sent.",
+    },
+    readReceipts: {
+      label: "Read Receipts",
+      hint: 'Shows "Seen" under the last message you sent that the other person has read. Updates when you open or reload a chat.',
     },
   },
   citySearch: {
-    note: 'Location spoofing only picks up on locations you search for. Moving the map before tapping "Travel here" won\'t be captured.',
+    note: 'Location spoofing only picks up on the location you search for. Moving the map before tapping "Travel here" won\'t be captured.',
     pending: (description: string): string =>
       `Captured "${description}". Location change pending until you click "Travel here".`,
   },
@@ -61,10 +94,24 @@ export const STRINGS = {
     hideAll: "Hide All My Photos",
     unhideAll: "Unhide All My Photos",
   },
+  readReceipt: {
+    seen: "Seen",
+  },
+  savedPhrase: {
+    label: "Saved Phrases",
+    hint: "When chatting with someone, you can press the + sign above the chat input to save a new phrase. When you click on a saved phrase, the chat input is filled with it.",
+    add: "Add saved phrase",
+    message: "Message",
+    title: "Title (optional)",
+    cancel: "Cancel",
+    save: "Save",
+    remove: (text: string): string => `Remove saved phrase: ${text}`,
+    removeConfirm: (text: string): string => `Remove saved phrase "${text}"?`,
+  },
   filterMenu: {
     gender: "Gender",
-    male: "Male",
-    female: "Female",
+    man: "Man",
+    woman: "Woman",
     nonbinary: "Nonbinary",
     notSpecified: "Not specified",
     onlineAfter: "Online After",
@@ -72,35 +119,69 @@ export const STRINGS = {
     static: "Static",
     height: "Height",
     weight: "Weight",
+    includeUnlisted: "Include profiles with none listed",
+    noneListed: "none listed",
     select: "Select",
+    cut: "Cut:",
+    cutLabel: "Cut",
+    uncutLabel: "Uncut",
     reloadToApply: "Reload to apply",
+    onlineAgo: (minutes: number): string =>
+      `< ${minutes < 60 ? `${minutes} min` : `${minutes / 60} hour${minutes === 60 ? "" : "s"}`} ago`,
     cruisersOnlineAfter: (time: string): string => `Cruisers online after ${time}`,
   },
   range: {
     makeASelection: (title: string): string => `${title}: Make a Selection`,
     min: "Min",
     max: "Max",
-    unit: "Unit",
     to: "to",
     cancel: "Cancel",
     done: "Done",
     selectAValue: "Select a value:",
+    chooseSeveral: "Choose up to 99:",
     includeUnlisted: (title: string): string => ` Include profiles with no ${title} listed`,
     upTo: (value: string): string => `Up to ${value}`,
+    between: (from: string, to: string): string => `${from} - ${to}`,
+    orMore: (value: string): string => `${value} +`,
+    /** Added to the top stop of a "from" wheel, which has no upper limit. */
+    moreSuffix: " +",
+    /** The wheel stop that leaves that end of a range (or a pick) open. */
+    openEnded: "-",
+    inches: (value: number): string => `${value}"`,
+    feetAndInches: (feet: number, inches: number): string => `${feet}'${inches}"`,
+    cm: (value: number): string => `${value}cm`,
+    lb: (value: number): string => `${value}lb`,
+    kg: (value: number): string => `${value}kg`,
+  },
+  /** Labels for the values of the stats Sniffies lets you pick several of, keyed by its values. */
+  stats: {
+    position: {
+      side: "Side",
+      "bottom-sub": "Submissive bottom",
+      bottom: "Bottom",
+      "bottom-power": "Power bottom",
+      "vers-bottom": "Vers bottom",
+      vers: "Vers",
+      "vers-top": "Vers top",
+      "top-sub": "Passive top",
+      top: "Top",
+      "top-dom": "Dom top (breeder)",
+    } satisfies Record<SniffiesPosition, string>,
+    bodyType: {
+      slim: "Slim",
+      athletic: "Athletic",
+      muscular: "Muscular",
+      average: "Average",
+      stocky: "Stocky",
+      chubby: "Chubby",
+      large: "Large",
+    } satisfies Record<SniffiesBodyType, string>,
+    sexuality: {
+      straight: "Straight",
+      "straight-curious": "Straight-curious",
+      bicurious: "Bicurious",
+      bi: "Bi",
+      gay: "Gay",
+    } satisfies Record<SniffiesSexuality, string>,
   },
 };
-
-const lookup = (path: string): string => {
-  let node: unknown = STRINGS;
-  for (const key of path.split(".")) {
-    node = (node as Record<string, unknown> | undefined)?.[key];
-  }
-  if (typeof node !== "string") {
-    throw new Error(`Unknown string key: ${path}`);
-  }
-  return node;
-};
-
-/** Replaces each `{{path.to.key}}` in an HTML template with its entry in `STRINGS`. */
-export const render = (html: string): string =>
-  html.replace(/\{\{([\w.]+)\}\}/g, (_, path: string) => lookup(path));

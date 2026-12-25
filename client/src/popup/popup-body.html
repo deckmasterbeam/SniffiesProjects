@@ -1,0 +1,37 @@
+<header class="popup-header">
+  <div class="snp-title">
+    <h1>{{panel.title}}</h1>
+    <span id="{{ids.versionRoot}}"></span>
+  </div>
+  <button
+    id="{{ids.openSettings}}"
+    class="primary"
+    type="button"
+    title="{{popup.settings}}"
+    aria-label="{{popup.openSettings}}"
+  >
+    ⚙
+  </button>
+</header>
+
+<div id="{{ids.updateRoot}}"></div>
+
+<div id="{{ids.premiumRoot}}"></div>
+
+<div id="{{ids.savedPhrasesRoot}}"></div>
+
+<details id="{{ids.favoritesDetails}}" class="section collapsible">
+  <summary><h2>{{favorites.title}}</h2></summary>
+  <div class="collapsible-body">
+    <label class="row">
+      <input id="{{ids.favoritesEnabled}}" type="checkbox" />
+      <span>{{favorites.enable}}</span>
+    </label>
+  </div>
+</details>
+
+<div id="{{ids.botBlockRoot}}"></div>
+
+<div id="{{ids.profileFiltersRoot}}"></div>
+
+<div id="{{ids.problemReportRoot}}"></div>

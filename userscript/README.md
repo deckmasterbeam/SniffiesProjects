@@ -1,4 +1,4 @@
-# Sniffies Tools — Userscript
+# Sniffies Project — Userscript
 
 Location spoofing for Sniffies, packaged as an iOS userscript.
 
@@ -7,19 +7,19 @@ Supported features:
 - Location spoofing
 - Bot reporting/blocking
 - New Profile filters: Gender, Height, Weight, and Online After filters
-- Existing Profile filters: no cap on how many options you can pick in Sniffies' Sexuality, Body Type and Position filters
+- Existing Profile filters: no cap on how many options you can pick in the Sniffies Sexuality, Body Type and Position filters
 
 ## Usage
 
 Open [sniffies.com](https://sniffies.com) in Safari. A 📍 button will appear in the nav bar — tap it to open features panel.
 
-Premium features: location spoofing, opening profiles outside your boundary and hiding sent photos are switched on and off together by the "Premium Features" section (on by default). For location spoofing, use Sniffies' Travel Mode to pick a place; it is saved and shown under the switch. If your account already has Sniffies Plus, the section says you don't need these.
+Premium features: location spoofing, opening profiles outside your boundary and hiding sent photos are switched on and off together by the "Premium Features" section (on by default). For location spoofing, use the Sniffies Travel Mode to pick a place; it is saved and shown under the switch. If your account already has Sniffies Plus, the section says you don't need these.
 
 Location spoofing: It may take a moment for Sniffies to pick up the location change. If it takes longer than a moment, reload the sniffies site, the location change should be picked up on reload.
 
 Bot reporting/blocking: a "Sniffies Project: Report" entry is added to the three-dot options menu on any open profile — tap it to flag the profile as a suspected bot (reports go to manual review, same as the Chrome client). The "Block Bot Accounts" section in the panel hides confirmed bots from the map, chat, and live updates — toggle it on/off; the blocked-account list itself is fetched from the server automatically and isn't editable from the panel.
 
-Profile filters: enable "Profile Filters" in the panel, then open the Cruisers section of Sniffies' Map Layers menu. Gender, Height, Weight and Online After need a page reload after each change ("Reload to apply"). See the "Profile filter support" table in the root `README.md`.
+Profile filters: enable "Profile Filters" in the panel, then open the Cruisers section of Sniffies Map Layers menu. Gender, Height, Weight and Online After need a page reload after each change ("Reload to apply"). See the "Profile filter support" table in the root `README.md`.
 
 Settings are persisted to `localStorage` under keys prefixed `sniffies-` (e.g. `sniffies-geo`, `sniffies-blocked-bots`) and survive page reloads.
 

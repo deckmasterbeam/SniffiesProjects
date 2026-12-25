@@ -1,5 +1,6 @@
-import { CITIES_INPUT_SELECTOR } from "./sniffies-selectors.js";
-import { STRINGS } from "./strings.js";
+import { whenBodyReady } from "@core/dom.js";
+import { CITIES_INPUT_SELECTOR } from "@core/sniffies-selectors.js";
+import { STRINGS } from "@core/strings.js";
 
 const STATUS_ELEMENT_ID = "snp-city-search-status";
 
@@ -18,7 +19,7 @@ export interface CitySearchStatusHandle {
   clear: () => void;
 }
 
-/** Mounts a status/instructional message next to Sniffies' own Travel Mode city search box. */
+/** Mounts a status/instructional message next to the Sniffies Travel Mode city search box. */
 export const installCitySearchStatusUI = (): CitySearchStatusHandle => {
   let pendingText: string | null = null;
 
@@ -52,22 +53,10 @@ export const installCitySearchStatusUI = (): CitySearchStatusHandle => {
       render();
     }
   });
-  const startObserving = (): void => {
+  whenBodyReady(() => {
     observer.observe(document.body, { childList: true, subtree: true });
-  };
-  if (document.body) {
-    startObserving();
     render();
-  } else {
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
-        startObserving();
-        render();
-      },
-      { once: true },
-    );
-  }
+  });
 
   return {
     showPending: (description) => {

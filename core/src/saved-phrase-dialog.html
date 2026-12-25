@@ -1,0 +1,14 @@
+<form method="dialog">
+  <label>
+    {{savedPhrase.title}}
+    <input name="title" autocomplete="off" />
+  </label>
+  <label>
+    {{savedPhrase.message}}
+    <textarea name="message" rows="4" required></textarea>
+  </label>
+  <div class="snp-saved-phrase-actions">
+    <button type="button" class="snp-saved-phrase-cancel">{{savedPhrase.cancel}}</button>
+    <button type="submit" class="snp-saved-phrase-save">{{savedPhrase.save}}</button>
+  </div>
+</form>

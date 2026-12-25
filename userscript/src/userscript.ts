@@ -1,68 +1,82 @@
+import FAB_ICON_PNG from "@icons/icon48.png";
 import {
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
-  DEFAULT_PROFILE_FILTERS,
   DEFAULT_GEO_OVERRIDE,
+  DEFAULT_PROFILE_FILTERS,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   hasCapturedCoords,
+  IDS,
+  injectStyles,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
-  installSentPhotoHider,
-  installProfileFiltersMenu,
-  installSelectionLimitOverride,
   installLocationOverrideController,
   installPlusHook,
-  mountFab,
+  installProfileFiltersMenu,
+  installReadReceipt,
+  installSelectionLimitOverride,
+  installSentPhotoHider,
+  mountPanel,
+  mountSection,
   PANEL_CSS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
+  PROBLEM_REPORT_CSS,
+  PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
+  syncSavedPhrases,
+  UPDATE_BANNER_CSS,
+  UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
+  wireProblemReport,
   wireProfileFiltersForm,
-  wireVersionBadge,
-  UPDATE_BANNER_CSS,
-  UPDATE_BANNER_HTML,
+  wireSavedPhrasesForm,
   wireUpdateBanner,
+  wireVersionBadge,
   type LocationOverrideController,
   type PremiumFeatureFlags,
 } from "@sniffies-projects/core";
-import FAB_ICON_PNG from "../../client/icons/icon48.png";
-import PANEL_HTML from "./panel.html";
 import {
   installReportFeature,
   refreshBlockedBotsIfStale,
   type ReportFeatureState,
-} from "./report.js";
-import { VERSION } from "./shared/env.js";
+} from "@userscript/report.js";
+import { CLIENT_SECRET, SERVER_BASE, VERSION } from "@userscript/shared/env.js";
 import {
   getBlockedBotEventsByDay,
   getBotBlockingEnabled,
   getBotBlockingSectionOpen,
-  getProfileFilters,
   getGeoOverride,
+  getProfileFilters,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
   setBotBlockingEnabled,
   setBotBlockingSectionOpen,
-  setProfileFilters,
   setGeoOverride,
+  setProfileFilters,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
-} from "./shared/local-storage.js";
-import { installUserIdLogging } from "./user-id-logger.js";
+} from "@userscript/shared/local-storage.js";
+import { installUserIdLogging } from "@userscript/user-id-logger.js";
 
 const log = createLogger("tools");
 
@@ -99,6 +113,7 @@ function installHooks(): HookState {
   refreshBlockedBotsIfStale(reportState);
   installSelectionLimitOverride(getProfileFiltersEnabled);
   installPlusHook(setHasPlus);
+  syncSavedPhrases(getSavedPhrasesEnabled());
 
   // Each premium hook is live only while the master switch and its own switch are both on.
   const isPhotosEnabled = (): boolean => premium.enabled && premium.flags.photos;
@@ -107,6 +122,7 @@ function installHooks(): HookState {
     isPhotosEnabled,
   );
   installHidePhotoMenuButtons(isPhotosEnabled);
+  installReadReceipt(() => premium.enabled && premium.flags.readReceipts);
 
   const geoController = installLocationOverrideController({
     initialOverride: getGeoOverride(),
@@ -143,56 +159,26 @@ export function mountUI(state: HookState | null): void {
     appliedProfileFilters: DEFAULT_PROFILE_FILTERS,
   };
 
-  const shellStyle = document.createElement("style");
-  shellStyle.textContent = PANEL_CSS;
-  document.head.appendChild(shellStyle);
+  injectStyles(
+    PANEL_CSS,
+    PREMIUM_FEATURES_CSS,
+    BOT_BLOCK_CSS,
+    PROFILE_FILTERS_CSS,
+    SAVED_PHRASES_CSS,
+    VERSION_BADGE_CSS,
+    UPDATE_BANNER_CSS,
+    PROBLEM_REPORT_CSS,
+  );
 
-  const premiumStyle = document.createElement("style");
-  premiumStyle.textContent = PREMIUM_FEATURES_CSS;
-  document.head.appendChild(premiumStyle);
+  const panel = mountPanel(FAB_ICON_PNG);
 
-  const botBlockStyle = document.createElement("style");
-  botBlockStyle.textContent = BOT_BLOCK_CSS;
-  document.head.appendChild(botBlockStyle);
-
-  const profileFiltersStyle = document.createElement("style");
-  profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
-  document.head.appendChild(profileFiltersStyle);
-
-  const versionStyle = document.createElement("style");
-  versionStyle.textContent = VERSION_BADGE_CSS;
-  document.head.appendChild(versionStyle);
-
-  const updateBannerStyle = document.createElement("style");
-  updateBannerStyle.textContent = UPDATE_BANNER_CSS;
-  document.head.appendChild(updateBannerStyle);
-
-  const fab = document.createElement("button");
-  fab.id = "snp-fab";
-  fab.title = "Sniffies Tools";
-  const fabIcon = document.createElement("i");
-  fabIcon.id = "snp-fab-icon";
-  fabIcon.classList.add("fa", "snp-fab-icon-base-size");
-  fabIcon.style.backgroundImage = `url("${FAB_ICON_PNG}")`;
-  fab.appendChild(fabIcon);
-  mountFab(fab);
-
-  const panel = document.createElement("div");
-  panel.id = "snp-panel";
-  panel.style.display = "none";
-  panel.innerHTML = PANEL_HTML;
-  document.body.appendChild(panel);
-
-  const versionRoot = panel.querySelector<HTMLElement>("#snp-version-root")!;
-  versionRoot.innerHTML = VERSION_BADGE_HTML;
+  const versionRoot = mountSection(panel, IDS.versionRoot, VERSION_BADGE_HTML);
   wireVersionBadge(versionRoot, VERSION);
 
-  const updateRoot = panel.querySelector<HTMLElement>("#snp-update-root")!;
-  updateRoot.innerHTML = UPDATE_BANNER_HTML;
+  const updateRoot = mountSection(panel, IDS.updateRoot, UPDATE_BANNER_HTML);
   wireUpdateBanner(updateRoot, "userscript", VERSION);
 
-  const premiumRoot = panel.querySelector<HTMLElement>("#snp-premium-root")!;
-  premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
+  const premiumRoot = mountSection(panel, IDS.premiumRoot, PREMIUM_FEATURES_HTML);
 
   // Re-run the spoof (or un-spoof) on any active location watches.
   const resyncLocation = (): void => {
@@ -236,8 +222,18 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const botBlockRoot = panel.querySelector<HTMLElement>("#snp-bot-block-root")!;
-  botBlockRoot.innerHTML = BOT_BLOCK_HTML;
+  const savedPhrasesRoot = mountSection(panel, IDS.savedPhrasesRoot, SAVED_PHRASES_HTML);
+  wireSavedPhrasesForm(savedPhrasesRoot, {
+    initialEnabled: getSavedPhrasesEnabled(),
+    onToggleEnabled: (enabled) => {
+      setSavedPhrasesEnabled(enabled);
+      syncSavedPhrases(enabled);
+    },
+    initialOpen: getSavedPhrasesSectionOpen(),
+    onToggle: setSavedPhrasesSectionOpen,
+  });
+
+  const botBlockRoot = mountSection(panel, IDS.botBlockRoot, BOT_BLOCK_HTML);
 
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: getBotBlockingEnabled(),
@@ -250,8 +246,7 @@ export function mountUI(state: HookState | null): void {
     },
   });
 
-  const profileFiltersRoot = panel.querySelector<HTMLElement>("#snp-profile-filters-root")!;
-  profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
+  const profileFiltersRoot = mountSection(panel, IDS.profileFiltersRoot, PROFILE_FILTERS_HTML);
 
   let removeFiltersMenu: (() => void) | null = null;
   const syncFiltersMenu = (enabled: boolean): void => {
@@ -278,12 +273,13 @@ export function mountUI(state: HookState | null): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const closeBtn = panel.querySelector<HTMLButtonElement>("#snp-close")!;
-  fab.addEventListener("click", () => {
-    panel.style.display = panel.style.display === "none" ? "flex" : "none";
-  });
-  closeBtn.addEventListener("click", () => {
-    panel.style.display = "none";
+  const problemReportRoot = mountSection(panel, IDS.problemReportRoot, PROBLEM_REPORT_HTML);
+  wireProblemReport(problemReportRoot, {
+    serverBase: SERVER_BASE,
+    clientSecret: CLIENT_SECRET,
+    getUserId: () => reportState.currentSniffiesUserId,
+    clientType: "userscript",
+    version: VERSION,
   });
 }
 

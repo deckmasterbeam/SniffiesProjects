@@ -1,6 +1,6 @@
+import { IDS } from "@core/ids.js";
+import { VERSION_BADGE_HTML, wireVersionBadge } from "@core/version-badge.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import VERSION_BADGE_HTML from "./version-badge.html";
-import { wireVersionBadge } from "./version-badge.js";
 
 let container: HTMLElement;
 
@@ -17,10 +17,10 @@ afterEach(() => {
 describe("wireVersionBadge", () => {
   it("renders the version prefixed with 'v'", () => {
     wireVersionBadge(container, "1.2.3");
-    expect(container.querySelector("#snp-version")!.textContent).toBe("v1.2.3");
+    expect(container.querySelector(`#${IDS.version}`)!.textContent).toBe("v1.2.3");
   });
 
-  it("does nothing when the container has no #snp-version element", () => {
+  it(`does nothing when the container has no #${IDS.version} element`, () => {
     const empty = document.createElement("div");
     expect(() => wireVersionBadge(empty, "1.2.3")).not.toThrow();
   });

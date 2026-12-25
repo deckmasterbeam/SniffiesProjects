@@ -4,7 +4,7 @@ import {
   parsePremiumFeatureFlags,
   type PremiumFeatureFlags,
   type ProfileBorderOpen,
-} from "./settings.js";
+} from "@core/settings.js";
 
 // All of core's localStorage keys and their getters/setters live here
 const PROFILE_BORDER_STORAGE_KEY = "sniffies-profile-border";
@@ -86,4 +86,41 @@ export const getHasPlus = (): boolean | null => {
 
 export const setHasPlus = (hasPlus: boolean): void => {
   localStorage.setItem(HAS_PLUS_STORAGE_KEY, String(hasPlus));
+};
+
+const SAVED_PHRASES_STORAGE_KEY = "sniffies-saved-phrases";
+
+export type SavedPhrase = { message: string; title?: string };
+
+export const getSavedPhrases = (): SavedPhrase[] => {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(SAVED_PHRASES_STORAGE_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((chat) => typeof chat?.message === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+export const setSavedPhrases = (chats: SavedPhrase[]): void => {
+  localStorage.setItem(SAVED_PHRASES_STORAGE_KEY, JSON.stringify(chats));
+};
+
+const SAVED_PHRASES_ENABLED_STORAGE_KEY = "sniffies-saved-phrases-enabled";
+const SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY = "sniffies-saved-phrases-section-open";
+
+export const getSavedPhrasesEnabled = (): boolean => {
+  const raw = localStorage.getItem(SAVED_PHRASES_ENABLED_STORAGE_KEY);
+  return raw === null ? DEFAULT_LOCAL_SETTINGS.savedPhrasesEnabled : raw === "true";
+};
+
+export const setSavedPhrasesEnabled = (enabled: boolean): void => {
+  localStorage.setItem(SAVED_PHRASES_ENABLED_STORAGE_KEY, String(enabled));
+};
+
+export const getSavedPhrasesSectionOpen = (): boolean => {
+  return localStorage.getItem(SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY) === "true";
+};
+
+export const setSavedPhrasesSectionOpen = (open: boolean): void => {
+  localStorage.setItem(SAVED_PHRASES_SECTION_OPEN_STORAGE_KEY, String(open));
 };
