@@ -1,16 +1,15 @@
 import PANEL_HTML from "@bookmarklet/panel.html";
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
-  SAVED_PHRASES_CSS,
-  SAVED_PHRASES_HTML,
-  getSavedPhrasesEnabled,
-  getSavedPhrasesSectionOpen,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
   getProfileBorderOpen,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
+  IDS,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installProfileBorderRedirect,
@@ -27,24 +26,28 @@ import {
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   qs,
-  setSavedPhrasesEnabled,
-  setSavedPhrasesSectionOpen,
+  render,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
   setProfileBorderOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
+  STRINGS,
   syncSavedPhrases,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
   watchOwnIdInDom,
-  wireSavedPhrasesForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
   wireProfileFiltersForm,
+  wireSavedPhrasesForm,
   wireUpdateBanner,
   wireVersionBadge,
 } from "@sniffies-projects/core";
@@ -63,7 +66,7 @@ const main = () => {
   if (!location.hostname.endsWith("sniffies.com")) {
     return;
   }
-  alert("Sniffies Tools loaded! Tap the Sniffies Tools button on the map to open the panel.");
+  alert(STRINGS.panel.bookmarkletLoaded);
 
   let ownUserId = "";
   watchOwnIdInDom((userId) => {
@@ -130,10 +133,10 @@ const main = () => {
 
   // Inject trigger button into the map's icon row
   const fab = document.createElement("button");
-  fab.id = "snp-fab";
-  fab.title = "Sniffies Tools";
+  fab.id = IDS.fab;
+  fab.title = STRINGS.panel.fabTitle;
   const fabIcon = document.createElement("i");
-  fabIcon.id = "snp-fab-icon";
+  fabIcon.id = IDS.fabIcon;
   fabIcon.classList.add("fa", "snp-fab-icon-base-size");
   fabIcon.style.backgroundImage = `url("${FAB_ICON_PNG}")`;
   fab.appendChild(fabIcon);
@@ -141,22 +144,22 @@ const main = () => {
 
   // Inject panel shell
   const panel = document.createElement("div");
-  panel.id = "snp-panel";
+  panel.id = IDS.panel;
   panel.style.display = "none";
-  panel.innerHTML = PANEL_HTML;
+  panel.innerHTML = render(PANEL_HTML);
   document.body.appendChild(panel);
 
-  const versionRoot = qs<HTMLElement>(panel, "#snp-version-root");
+  const versionRoot = qs<HTMLElement>(panel, `#${IDS.versionRoot}`);
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, __VERSION__);
 
-  const updateRoot = qs<HTMLElement>(panel, "#snp-update-root");
+  const updateRoot = qs<HTMLElement>(panel, `#${IDS.updateRoot}`);
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "bookmarklet", __VERSION__);
 
   // Location spoofing isn't supported here (it has to hook the page before it loads), and a
   // bookmarklet runs too late to see whether the account has Plus.
-  const premiumRoot = qs<HTMLElement>(panel, "#snp-premium-root");
+  const premiumRoot = qs<HTMLElement>(panel, `#${IDS.premiumRoot}`);
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
 
   wirePremiumFeaturesForm(premiumRoot, {
@@ -182,7 +185,7 @@ const main = () => {
     onToggle: setPremiumSectionOpen,
   });
 
-  const savedPhrasesRoot = qs<HTMLElement>(panel, "#snp-saved-phrases-root");
+  const savedPhrasesRoot = qs<HTMLElement>(panel, `#${IDS.savedPhrasesRoot}`);
   savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
   wireSavedPhrasesForm(savedPhrasesRoot, {
     initialEnabled: getSavedPhrasesEnabled(),
@@ -194,11 +197,11 @@ const main = () => {
     onToggle: setSavedPhrasesSectionOpen,
   });
 
-  const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");
+  const profileFiltersRoot = qs<HTMLElement>(panel, `#${IDS.profileFiltersRoot}`);
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
 
   wireProfileFiltersForm(profileFiltersRoot, {
-    hint: 'Lifts the "Choose up to 3" cap on Sniffies\' own Sexuality, Body Type and Position filters. Reopen the Map Layers menu after changing this.',
+    hint: STRINGS.profileFilters.bookmarkletHint,
     initialEnabled: profileFiltersEnabled,
     onToggleEnabled: (enabled) => {
       setProfileFiltersEnabled(enabled);
@@ -208,7 +211,7 @@ const main = () => {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const problemReportRoot = qs<HTMLElement>(panel, "#snp-problem-report-root");
+  const problemReportRoot = qs<HTMLElement>(panel, `#${IDS.problemReportRoot}`);
   problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
   wireProblemReport(problemReportRoot, {
     serverBase: __SERVER_BASE__,
@@ -219,7 +222,7 @@ const main = () => {
   });
 
   // Shell interaction
-  const closeBtn = qs<HTMLButtonElement>(panel, "#snp-close");
+  const closeBtn = qs<HTMLButtonElement>(panel, `#${IDS.close}`);
   fab.addEventListener("click", () => {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   });
@@ -231,7 +234,7 @@ const main = () => {
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 if (window.__sniffiesInjected) {
-  const panel = document.getElementById("snp-panel");
+  const panel = document.getElementById(IDS.panel);
   if (panel) {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   }

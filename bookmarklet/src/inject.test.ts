@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -8,7 +9,7 @@ const loadModule = async () => {
 };
 
 const panelDisplay = (): string | undefined =>
-  document.querySelector<HTMLElement>("#snp-panel")?.style.display;
+  document.querySelector<HTMLElement>(`#${IDS.panel}`)?.style.display;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -64,24 +65,26 @@ describe("bookmarklet", () => {
   });
 
   it("docks the button in the map's icon row", () => {
-    const fab = document.querySelector("#snp-fab")!;
+    const fab = document.querySelector(`#${IDS.fab}`)!;
     expect(fab.parentElement?.dataset.testid).toBe("iconHolderRightBottom");
   });
 
   it("only offers the profile-border feature", () => {
-    const panel = document.querySelector("#snp-panel")!;
-    expect(panel.querySelector("#premium-enabled")).not.toBeNull();
-    expect(panel.querySelector("#profile-border-tab")).not.toBeNull();
-    expect(panel.querySelector("#premium-geo")!.getAttribute("style")).toContain("none");
-    expect(panel.querySelector("#premium-plus-notice")!.getAttribute("style")).toContain("none");
-    expect(panel.querySelector("#snp-bot-block-root")).toBeNull();
+    const panel = document.querySelector(`#${IDS.panel}`)!;
+    expect(panel.querySelector(`#${IDS.premiumEnabled}`)).not.toBeNull();
+    expect(panel.querySelector(`#${IDS.profileBorderTab}`)).not.toBeNull();
+    expect(panel.querySelector(`#${IDS.premiumGeo}`)!.getAttribute("style")).toContain("none");
+    expect(panel.querySelector(`#${IDS.premiumPlusNotice}`)!.getAttribute("style")).toContain(
+      "none",
+    );
+    expect(panel.querySelector(`#${IDS.botBlockRoot}`)).toBeNull();
   });
 
   it("toggles the panel from the button and closes it from the close button", () => {
     expect(panelDisplay()).toBe("none");
-    document.querySelector<HTMLElement>("#snp-fab")!.click();
+    document.querySelector<HTMLElement>(`#${IDS.fab}`)!.click();
     expect(panelDisplay()).toBe("flex");
-    document.querySelector<HTMLElement>("#snp-close")!.click();
+    document.querySelector<HTMLElement>(`#${IDS.close}`)!.click();
     expect(panelDisplay()).toBe("none");
   });
 
@@ -92,7 +95,7 @@ describe("bookmarklet", () => {
 
   it("saves the master switch and leaves clicks alone once it is turned off", () => {
     open.mockClear();
-    const checkbox = document.querySelector<HTMLInputElement>("#premium-enabled")!;
+    const checkbox = document.querySelector<HTMLInputElement>(`#${IDS.premiumEnabled}`)!;
     checkbox.checked = false;
     checkbox.dispatchEvent(new Event("change"));
     expect(localStorage.getItem("sniffies-premium-features-enabled")).toBe("false");
@@ -106,9 +109,9 @@ describe("bookmarklet", () => {
     const cap = (): number | undefined => (option as { maxSelections?: number }).maxSelections;
     expect(cap()).toBeUndefined();
 
-    const checkbox = document.querySelector<HTMLInputElement>("#profile-filters-enabled")!;
+    const checkbox = document.querySelector<HTMLInputElement>(`#${IDS.profileFiltersEnabled}`)!;
     expect(checkbox.checked).toBe(false);
-    expect(document.querySelector("#profile-filters-hint")!.textContent).toContain("Position");
+    expect(document.querySelector(`#${IDS.profileFiltersHint}`)!.textContent).toContain("Position");
     checkbox.checked = true;
     checkbox.dispatchEvent(new Event("change"));
     expect(localStorage.getItem("sniffies-profile-filters-enabled")).toBe("true");
@@ -121,7 +124,7 @@ describe("bookmarklet", () => {
 
   it("toggles the existing panel instead of mounting again when re-run", async () => {
     await loadModule();
-    expect(document.querySelectorAll("#snp-panel")).toHaveLength(1);
+    expect(document.querySelectorAll(`#${IDS.panel}`)).toHaveLength(1);
     expect(panelDisplay()).toBe("flex");
   });
 });

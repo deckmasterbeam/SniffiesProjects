@@ -2,7 +2,8 @@ import type { ProblemReportOptions } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
 import PROBLEM_REPORT_CSS from "@core/problem-report.css";
 import RAW_PROBLEM_REPORT_HTML from "@core/problem-report.html";
-import { render, STRINGS } from "@core/strings.js";
+import { render } from "@core/render.js";
+import { STRINGS } from "@core/strings.js";
 
 const PROBLEM_REPORT_HTML = __PROBLEM_REPORT_ENABLED__ ? render(RAW_PROBLEM_REPORT_HTML) : "";
 

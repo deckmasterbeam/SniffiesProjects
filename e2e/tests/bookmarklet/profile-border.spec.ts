@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import { expect, test, type Page } from "@playwright/test";
 import {
   SNIFFIES_ORIGIN,
@@ -118,13 +119,13 @@ test("enabling in the panel saves to localStorage and takes effect without a rel
   await page.goto(`${SNIFFIES_ORIGIN}/`);
   await tapBookmarklet(page);
 
-  await page.locator("#snp-fab").click();
-  await page.locator("#premium-details > summary").click();
-  await page.locator("#premium-enabled").check();
+  await page.locator(`#${IDS.fab}`).click();
+  await page.locator(`#${IDS.premiumDetails} > summary`).click();
+  await page.locator(`#${IDS.premiumEnabled}`).check();
 
   expect(await page.evaluate((key) => localStorage.getItem(key), PREMIUM_KEY)).toBe("true");
 
-  await page.locator("#snp-close").click();
+  await page.locator(`#${IDS.close}`).click();
   const [popup] = await Promise.all([
     context.waitForEvent("page"),
     page.locator(OUTSIDE_MARKER).click(),
@@ -135,18 +136,18 @@ test("enabling in the panel saves to localStorage and takes effect without a rel
 test("panel settings persist across a page load and re-tap", async ({ page }) => {
   await page.goto(`${SNIFFIES_ORIGIN}/`);
   await tapBookmarklet(page);
-  await page.locator("#snp-fab").click();
-  await page.locator("#premium-details > summary").click();
-  await page.locator("#premium-border .premium-feature-toggle").click();
-  await page.locator("#profile-border-tab").selectOption("current-tab");
-  await page.locator("#profile-border-save").click();
-  await expect(page.locator("#profile-border-save")).toBeHidden();
+  await page.locator(`#${IDS.fab}`).click();
+  await page.locator(`#${IDS.premiumDetails} > summary`).click();
+  await page.locator(`#${IDS.premiumBorder} .premium-feature-toggle`).click();
+  await page.locator(`#${IDS.profileBorderTab}`).selectOption("current-tab");
+  await page.locator(`#${IDS.profileBorderSave}`).click();
+  await expect(page.locator(`#${IDS.profileBorderSave}`)).toBeHidden();
 
   await page.reload();
   await tapBookmarklet(page);
-  await page.locator("#snp-fab").click();
+  await page.locator(`#${IDS.fab}`).click();
 
   // The section's own open/closed state is remembered too.
-  await expect(page.locator("#premium-enabled")).toBeChecked();
-  await expect(page.locator("#profile-border-tab")).toHaveValue("current-tab");
+  await expect(page.locator(`#${IDS.premiumEnabled}`)).toBeChecked();
+  await expect(page.locator(`#${IDS.profileBorderTab}`)).toHaveValue("current-tab");
 });

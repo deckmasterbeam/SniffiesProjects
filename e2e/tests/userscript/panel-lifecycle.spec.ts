@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -41,7 +42,7 @@ test.describe("floating action button", () => {
     await withoutIconRow(context);
     await injectUserscript(page);
     await page.goto(`${SNIFFIES_ORIGIN}/`);
-    await expect(page.locator("body > #snp-fab")).toBeVisible();
+    await expect(page.locator(`body > #${IDS.fab}`)).toBeVisible();
 
     await page.evaluate(() => {
       document.body.insertAdjacentHTML(
@@ -49,8 +50,8 @@ test.describe("floating action button", () => {
         '<div data-testid="iconHolderRightBottom"><button class="lower-map-icon"></button></div>',
       );
     });
-    await expect(page.locator(`${ICON_HOLDER} > #snp-fab`)).toBeVisible();
-    await expect(page.locator("#snp-fab")).toHaveCount(1);
+    await expect(page.locator(`${ICON_HOLDER} > #${IDS.fab}`)).toBeVisible();
+    await expect(page.locator(`#${IDS.fab}`)).toHaveCount(1);
   });
 });
 
@@ -70,12 +71,12 @@ test.describe("user id logging", () => {
 
     await expect.poll(() => pings.length).toBe(1);
     expect(pings[0]).toMatchObject({ userId: OWN_ID, clientType: "userscript" });
-    await expect(page.locator("#snp-panel")).toBeHidden();
+    await expect(page.locator(`#${IDS.panel}`)).toBeHidden();
   });
 });
 
 test.describe("Sniffies Plus notice", () => {
-  const PLUS_NOTICE = "#premium-plus-notice";
+  const PLUS_NOTICE = `#${IDS.premiumPlusNotice}`;
 
   const accountWith = (membership?: Record<string, unknown>) => ({
     user: { private: membership ? { appstoreMembership: membership } : {} },
@@ -92,8 +93,8 @@ test.describe("Sniffies Plus notice", () => {
     await page.goto(`${SNIFFIES_ORIGIN}/`);
     await sendXhr(page, "POST", AUTH_CURRENT, {});
     await page.reload();
-    await page.locator("#snp-fab").click();
-    await page.locator("#premium-details > summary").click();
+    await page.locator(`#${IDS.fab}`).click();
+    await page.locator(`#${IDS.premiumDetails} > summary`).click();
     return page.locator(PLUS_NOTICE);
   };
 

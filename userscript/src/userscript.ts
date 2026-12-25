@@ -1,20 +1,19 @@
 import FAB_ICON_PNG from "@icons/icon48.png";
 import {
-  SAVED_PHRASES_CSS,
-  SAVED_PHRASES_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
   DEFAULT_GEO_OVERRIDE,
   DEFAULT_PROFILE_FILTERS,
-  getSavedPhrasesEnabled,
-  getSavedPhrasesSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
   getPremiumSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   hasCapturedCoords,
+  IDS,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installLocationOverrideController,
@@ -32,22 +31,26 @@ import {
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   qs,
-  setSavedPhrasesEnabled,
-  setSavedPhrasesSectionOpen,
+  render,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
   setPremiumSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
+  STRINGS,
   syncSavedPhrases,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
-  wireSavedPhrasesForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
   wireProfileFiltersForm,
+  wireSavedPhrasesForm,
   wireUpdateBanner,
   wireVersionBadge,
   type LocationOverrideController,
@@ -191,30 +194,30 @@ export function mountUI(state: HookState | null): void {
   document.head.appendChild(problemReportStyle);
 
   const fab = document.createElement("button");
-  fab.id = "snp-fab";
-  fab.title = "Sniffies Tools";
+  fab.id = IDS.fab;
+  fab.title = STRINGS.panel.fabTitle;
   const fabIcon = document.createElement("i");
-  fabIcon.id = "snp-fab-icon";
+  fabIcon.id = IDS.fabIcon;
   fabIcon.classList.add("fa", "snp-fab-icon-base-size");
   fabIcon.style.backgroundImage = `url("${FAB_ICON_PNG}")`;
   fab.appendChild(fabIcon);
   mountFab(fab);
 
   const panel = document.createElement("div");
-  panel.id = "snp-panel";
+  panel.id = IDS.panel;
   panel.style.display = "none";
-  panel.innerHTML = PANEL_HTML;
+  panel.innerHTML = render(PANEL_HTML);
   document.body.appendChild(panel);
 
-  const versionRoot = qs<HTMLElement>(panel, "#snp-version-root");
+  const versionRoot = qs<HTMLElement>(panel, `#${IDS.versionRoot}`);
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, VERSION);
 
-  const updateRoot = qs<HTMLElement>(panel, "#snp-update-root");
+  const updateRoot = qs<HTMLElement>(panel, `#${IDS.updateRoot}`);
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "userscript", VERSION);
 
-  const premiumRoot = qs<HTMLElement>(panel, "#snp-premium-root");
+  const premiumRoot = qs<HTMLElement>(panel, `#${IDS.premiumRoot}`);
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
 
   // Re-run the spoof (or un-spoof) on any active location watches.
@@ -259,7 +262,7 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const savedPhrasesRoot = qs<HTMLElement>(panel, "#snp-saved-phrases-root");
+  const savedPhrasesRoot = qs<HTMLElement>(panel, `#${IDS.savedPhrasesRoot}`);
   savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
   wireSavedPhrasesForm(savedPhrasesRoot, {
     initialEnabled: getSavedPhrasesEnabled(),
@@ -271,7 +274,7 @@ export function mountUI(state: HookState | null): void {
     onToggle: setSavedPhrasesSectionOpen,
   });
 
-  const botBlockRoot = qs<HTMLElement>(panel, "#snp-bot-block-root");
+  const botBlockRoot = qs<HTMLElement>(panel, `#${IDS.botBlockRoot}`);
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
 
   wireBotBlockForm(botBlockRoot, {
@@ -285,7 +288,7 @@ export function mountUI(state: HookState | null): void {
     },
   });
 
-  const profileFiltersRoot = qs<HTMLElement>(panel, "#snp-profile-filters-root");
+  const profileFiltersRoot = qs<HTMLElement>(panel, `#${IDS.profileFiltersRoot}`);
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
 
   let removeFiltersMenu: (() => void) | null = null;
@@ -313,7 +316,7 @@ export function mountUI(state: HookState | null): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const problemReportRoot = qs<HTMLElement>(panel, "#snp-problem-report-root");
+  const problemReportRoot = qs<HTMLElement>(panel, `#${IDS.problemReportRoot}`);
   problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,
@@ -323,7 +326,7 @@ export function mountUI(state: HookState | null): void {
     version: VERSION,
   });
 
-  const closeBtn = qs<HTMLButtonElement>(panel, "#snp-close");
+  const closeBtn = qs<HTMLButtonElement>(panel, `#${IDS.close}`);
   fab.addEventListener("click", () => {
     panel.style.display = panel.style.display === "none" ? "flex" : "none";
   });

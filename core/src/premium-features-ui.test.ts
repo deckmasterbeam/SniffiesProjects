@@ -1,5 +1,6 @@
 import type { PremiumFeaturesFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
+import { IDS } from "@core/ids.js";
 import { PREMIUM_FEATURES_HTML, wirePremiumFeaturesForm } from "@core/premium-features-ui.js";
 import {
   DEFAULT_PREMIUM_FEATURE_FLAGS,
@@ -45,8 +46,8 @@ const wire = (overrides: Partial<PremiumFeaturesFormContract> = {}) =>
 describe("master toggle", () => {
   it("greys out and disables the feature switches when off, keeping the list visible", () => {
     wire({ initialEnabled: true });
-    expect(qs<HTMLInputElement>(container, "#premium-enabled").checked).toBe(true);
-    expect(qs<HTMLInputElement>(container, "#premium-flag-location").disabled).toBe(false);
+    expect(qs<HTMLInputElement>(container, `#${IDS.premiumEnabled}`).checked).toBe(true);
+    expect(qs<HTMLInputElement>(container, `#${IDS.premiumFlagLocation}`).disabled).toBe(false);
     wirePremiumFeaturesForm(container, {
       initialOpen: false,
       onToggle: () => {},
@@ -57,19 +58,19 @@ describe("master toggle", () => {
       hasPlus: null,
       border: { initial: { ...DEFAULT_PROFILE_BORDER_OPEN }, onSave: vi.fn() },
     });
-    expect(qs(container, "#premium-config").classList.contains("snp-disabled")).toBe(true);
-    expect(qs<HTMLInputElement>(container, "#premium-flag-location").disabled).toBe(true);
-    expect(qs(container, "#premium-config").style.display).toBe("");
+    expect(qs(container, `#${IDS.premiumConfig}`).classList.contains("snp-disabled")).toBe(true);
+    expect(qs<HTMLInputElement>(container, `#${IDS.premiumFlagLocation}`).disabled).toBe(true);
+    expect(qs(container, `#${IDS.premiumConfig}`).style.display).toBe("");
   });
 
   it("reports changes and disables the feature switches", () => {
     const onToggleEnabled = vi.fn();
     wire({ onToggleEnabled });
-    const box = qs<HTMLInputElement>(container, "#premium-enabled");
+    const box = qs<HTMLInputElement>(container, `#${IDS.premiumEnabled}`);
     box.checked = false;
     fire(box, "change");
     expect(onToggleEnabled).toHaveBeenCalledWith(false);
-    expect(qs<HTMLInputElement>(container, "#premium-flag-boundary").disabled).toBe(true);
+    expect(qs<HTMLInputElement>(container, `#${IDS.premiumFlagBoundary}`).disabled).toBe(true);
   });
 });
 
@@ -80,8 +81,8 @@ describe("feature switches", () => {
       flags: { location: true, boundary: false, photos: true, readReceipts: true },
       onFlagChange,
     });
-    expect(qs<HTMLInputElement>(container, "#premium-flag-location").checked).toBe(true);
-    const boundary = qs<HTMLInputElement>(container, "#premium-flag-boundary");
+    expect(qs<HTMLInputElement>(container, `#${IDS.premiumFlagLocation}`).checked).toBe(true);
+    const boundary = qs<HTMLInputElement>(container, `#${IDS.premiumFlagBoundary}`);
     expect(boundary.checked).toBe(false);
     boundary.checked = true;
     fire(boundary, "change");
@@ -92,9 +93,11 @@ describe("feature switches", () => {
     const onFlagChange = vi.fn();
     wire({ onFlagChange });
     const toggle = container.querySelector<HTMLButtonElement>(
-      "#premium-photos .premium-feature-toggle",
+      `#${IDS.premiumPhotos} .premium-feature-toggle`,
     )!;
-    const body = container.querySelector<HTMLElement>("#premium-photos .premium-feature-body")!;
+    const body = container.querySelector<HTMLElement>(
+      `#${IDS.premiumPhotos} .premium-feature-body`,
+    )!;
     expect(body.hidden).toBe(true);
     toggle.click();
     expect(body.hidden).toBe(false);
@@ -110,35 +113,35 @@ describe("Plus notice", () => {
     [null, "none"],
   ])("hasPlus=%s -> display %j", (hasPlus, display) => {
     wire({ hasPlus });
-    expect(qs(container, "#premium-plus-notice").style.display).toBe(display);
+    expect(qs(container, `#${IDS.premiumPlusNotice}`).style.display).toBe(display);
   });
 });
 
 describe("location", () => {
   it("hides clear when nothing is saved", () => {
     wire();
-    expect(qs(container, "#geo-clear").style.display).toBe("none");
-    expect(qs(container, "#geo-saved").textContent).toBe("");
+    expect(qs(container, `#${IDS.geoClear}`).style.display).toBe("none");
+    expect(qs(container, `#${IDS.geoSaved}`).textContent).toBe("");
   });
 
   it("shows coords or the place name, and clears on click", () => {
     const onClear = vi.fn();
     const handle = wire({ geo: { initial: CAPTURED, onClear } });
-    expect(qs(container, "#geo-saved").textContent).toBe(
+    expect(qs(container, `#${IDS.geoSaved}`).textContent).toBe(
       STRINGS.premium.location.saved("47.60000, -122.30000"),
     );
     handle.setOverride(CAPTURED_LABEL);
-    expect(qs(container, "#geo-saved").textContent).toBe(
+    expect(qs(container, `#${IDS.geoSaved}`).textContent).toBe(
       STRINGS.premium.location.saved("London, England"),
     );
-    fire(qs(container, "#geo-clear"), "click");
-    expect(qs(container, "#geo-saved").textContent).toBe("");
+    fire(qs(container, `#${IDS.geoClear}`), "click");
+    expect(qs(container, `#${IDS.geoSaved}`).textContent).toBe("");
     expect(onClear).toHaveBeenCalledWith(expect.objectContaining({ latitude: 0, longitude: 0 }));
   });
 
   it("hides the location block when geo is unsupported", () => {
     wire({ geo: undefined });
-    expect(qs(container, "#premium-geo").style.display).toBe("none");
+    expect(qs(container, `#${IDS.premiumGeo}`).style.display).toBe("none");
   });
 });
 
@@ -146,8 +149,8 @@ describe("profiles outside boundary", () => {
   it("shows Save only when the tab choice differs, then saves", async () => {
     const onSave = vi.fn();
     wire({ border: { initial: { enabled: true, openInNewTab: true }, onSave } });
-    const select = qs<HTMLSelectElement>(container, "#profile-border-tab");
-    const save = qs(container, "#profile-border-save");
+    const select = qs<HTMLSelectElement>(container, `#${IDS.profileBorderTab}`);
+    const save = qs(container, `#${IDS.profileBorderSave}`);
     expect(select.value).toBe("new-tab");
     expect(save.style.display).toBe("none");
     select.value = "current-tab";

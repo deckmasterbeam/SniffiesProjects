@@ -1,3 +1,4 @@
+import POPUP_BODY_HTML from "@client/popup/popup-body.html";
 import {
   CLIENT_SECRET,
   DEBUG,
@@ -6,8 +7,6 @@ import {
 } from "@client/shared/env.js";
 import {
   getLocalSettings,
-  setSavedPhrasesEnabled,
-  setSavedPhrasesSectionOpen,
   setBotBlockingEnabled,
   setBotBlockingSectionOpen,
   setFavoritesEnabled,
@@ -18,15 +17,16 @@ import {
   setPremiumSectionOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
 } from "@client/shared/settings.js";
 import {
-  SAVED_PHRASES_CSS,
-  SAVED_PHRASES_HTML,
   BOT_BLOCK_CSS,
   BOT_BLOCK_HTML,
   countDistinctBlockedBotsLast24h,
   createLogger,
   DEFAULT_GEO_OVERRIDE,
+  IDS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
   PROBLEM_REPORT_CSS,
@@ -34,15 +34,18 @@ import {
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
   qs,
+  render,
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
   VERSION_BADGE_CSS,
   VERSION_BADGE_HTML,
-  wireSavedPhrasesForm,
   wireBotBlockForm,
   wirePremiumFeaturesForm,
   wireProblemReport,
   wireProfileFiltersForm,
+  wireSavedPhrasesForm,
   wireUpdateBanner,
   wireVersionBadge,
 } from "@sniffies-projects/core";
@@ -80,10 +83,12 @@ document.head.appendChild(problemReportStyle);
 
 // ── Element references ────────────────────────────────────────────────────────
 
-const favoritesDetails = document.getElementById("favorites-details") as HTMLDetailsElement | null;
-const favoritesEnabledCheckbox = document.getElementById("favorites-enabled") as HTMLInputElement;
+qs(document, ".popup").innerHTML = render(POPUP_BODY_HTML);
 
-const openSettingsBtn = document.getElementById("open-settings");
+const favoritesDetails = document.getElementById(IDS.favoritesDetails) as HTMLDetailsElement | null;
+const favoritesEnabledCheckbox = document.getElementById(IDS.favoritesEnabled) as HTMLInputElement;
+
+const openSettingsBtn = document.getElementById(IDS.openSettings);
 // The settings page is a debug tool.
 if (!DEBUG && openSettingsBtn) {
   openSettingsBtn.style.display = "none";
@@ -94,16 +99,16 @@ if (!DEBUG && openSettingsBtn) {
 const init = async (): Promise<void> => {
   const settings = await getLocalSettings();
 
-  const versionRoot = qs(document, "#snp-version-root");
+  const versionRoot = qs(document, `#${IDS.versionRoot}`);
   versionRoot.innerHTML = VERSION_BADGE_HTML;
   wireVersionBadge(versionRoot, chrome.runtime.getManifest().version);
 
-  const updateRoot = qs(document, "#snp-update-root");
+  const updateRoot = qs(document, `#${IDS.updateRoot}`);
   updateRoot.innerHTML = UPDATE_BANNER_HTML;
   wireUpdateBanner(updateRoot, "chrome", chrome.runtime.getManifest().version);
 
   // Premium features form — inject HTML from core and wire up logic
-  const premiumRoot = qs(document, "#snp-premium-root");
+  const premiumRoot = qs(document, `#${IDS.premiumRoot}`);
   premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
   let premiumFlags = { ...settings.premiumFeatureFlags };
   wirePremiumFeaturesForm(premiumRoot, {
@@ -125,7 +130,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const savedPhrasesRoot = qs(document, "#snp-saved-phrases-root");
+  const savedPhrasesRoot = qs(document, `#${IDS.savedPhrasesRoot}`);
   savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
   wireSavedPhrasesForm(savedPhrasesRoot, {
     initialEnabled: settings.savedPhrasesEnabled,
@@ -150,7 +155,7 @@ const init = async (): Promise<void> => {
   }
 
   // Bot blocking form — inject HTML from core and wire up logic
-  const botBlockRoot = qs(document, "#snp-bot-block-root");
+  const botBlockRoot = qs(document, `#${IDS.botBlockRoot}`);
   botBlockRoot.innerHTML = BOT_BLOCK_HTML;
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: settings.botBlockingEnabled,
@@ -163,7 +168,7 @@ const init = async (): Promise<void> => {
   });
 
   // Profile filters form — inject HTML from core and wire up logic
-  const profileFiltersRoot = qs(document, "#snp-profile-filters-root");
+  const profileFiltersRoot = qs(document, `#${IDS.profileFiltersRoot}`);
   profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
   wireProfileFiltersForm(profileFiltersRoot, {
     initialEnabled: settings.profileFiltersEnabled,
@@ -174,7 +179,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const problemReportRoot = qs(document, "#snp-problem-report-root");
+  const problemReportRoot = qs(document, `#${IDS.problemReportRoot}`);
   problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,

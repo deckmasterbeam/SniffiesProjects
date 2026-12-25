@@ -1,6 +1,21 @@
 import type { SniffiesBodyType, SniffiesPosition, SniffiesSexuality } from "@core/sniffies-api.js";
 
 export const STRINGS = {
+  panel: {
+    title: "Sniffies Project Options",
+    close: "Close",
+    fabTitle: "Sniffies Project Options",
+    bookmarkletLoaded:
+      "Sniffies Project loaded! Tap the Sniffies Project button on the map to open the panel.",
+  },
+  popup: {
+    settings: "Settings",
+    openSettings: "Open settings",
+  },
+  favorites: {
+    title: "Favorites",
+    enable: "Enable",
+  },
   updateBanner: {
     message:
       'This extension is out of date. go to <a href="https://www.joshbarnett.dev/projects/sniffies-project/install/" target="_blank" rel="noopener noreferrer">https://www.joshbarnett.dev/projects/sniffies-project/install/</a> to update.',
@@ -36,8 +51,10 @@ export const STRINGS = {
     count: (n: number): string => `${n} bot${n === 1 ? "" : "s"} blocked in the last 24 hours`,
   },
   profileFilters: {
+    bookmarkletHint:
+      'Lifts the "Choose up to 3" cap on Sniffies Sexuality, Body Type and Position filters.',
     label: "Expanded Filters",
-    hint: "Add Gender, Height, and Weight filters. Enable choosing any number of options in the Sexuality, Body Type, and Position filters.",
+    hint: "Add Gender, Height, and Weight filters. Choose any number of options in the Sexuality, Body Type, and Position filters.",
   },
   premium: {
     label: "Premium Features",
@@ -169,18 +186,3 @@ export const STRINGS = {
     } satisfies Record<SniffiesSexuality, string>,
   },
 };
-
-const lookup = (path: string): string => {
-  let node: unknown = STRINGS;
-  for (const key of path.split(".")) {
-    node = (node as Record<string, unknown> | undefined)?.[key];
-  }
-  if (typeof node !== "string") {
-    throw new Error(`Unknown string key: ${path}`);
-  }
-  return node;
-};
-
-/** Replaces each `{{path.to.key}}` in an HTML template with its entry in `STRINGS`. */
-export const render = (html: string): string =>
-  html.replace(/\{\{([\w.]+)\}\}/g, (_, path: string) => lookup(path));

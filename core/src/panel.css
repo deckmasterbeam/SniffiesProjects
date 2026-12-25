@@ -1,4 +1,4 @@
-#snp-fab {
+#__fab__ {
   position: fixed;
   bottom: calc(80px + 5vh);
   right: 16px;
@@ -21,11 +21,11 @@
   transition: opacity 0.15s;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
-#snp-fab:hover {
+#__fab__:hover {
   opacity: 1;
 }
 
-#snp-fab.snp-fab-docked {
+#__fab__.snp-fab-docked {
   position: static;
   bottom: auto;
   right: auto;
@@ -40,7 +40,7 @@
   color: inherit;
 }
 
-#snp-fab-icon {
+#__fabIcon__ {
   background-size: 24px 24px;
   background-position: center;
   background-repeat: no-repeat;
@@ -53,7 +53,7 @@
   height: 24px;
 }
 
-#snp-panel {
+#__panel__ {
   position: fixed;
   top: 60px;
   right: 12px;
@@ -78,23 +78,23 @@
   overflow-x: hidden;
 }
 
-#snp-panel::-webkit-scrollbar {
+#__panel__::-webkit-scrollbar {
   display: block;
   width: 8px;
 }
-#snp-panel::-webkit-scrollbar-button {
+#__panel__::-webkit-scrollbar-button {
   display: none;
 }
-#snp-panel::-webkit-scrollbar-track {
+#__panel__::-webkit-scrollbar-track {
   background: transparent;
 }
-#snp-panel::-webkit-scrollbar-thumb {
+#__panel__::-webkit-scrollbar-thumb {
   background: #aebcd0;
   border-radius: 4px;
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  #snp-panel {
+  #__panel__ {
     scrollbar-width: thin;
     scrollbar-color: #aebcd0 transparent;
   }

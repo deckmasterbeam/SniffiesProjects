@@ -1,5 +1,5 @@
-import UPDATE_BANNER_HTML from "@core/update-banner.html";
-import { wireUpdateBanner } from "@core/update-banner.js";
+import { IDS } from "@core/ids.js";
+import { UPDATE_BANNER_HTML, wireUpdateBanner } from "@core/update-banner.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 let container: HTMLElement;
@@ -29,7 +29,7 @@ describe("wireUpdateBanner", () => {
     fetchMock.mockResolvedValue(releasesResponse(["chrome-0.3"]));
     wireUpdateBanner(container, "chrome", "0.2");
     await vi.waitFor(() => {
-      expect(container.querySelector<HTMLElement>("#snp-update-banner")!.hidden).toBe(false);
+      expect(container.querySelector<HTMLElement>(`#${IDS.updateBanner}`)!.hidden).toBe(false);
     });
   });
 
@@ -38,16 +38,16 @@ describe("wireUpdateBanner", () => {
     wireUpdateBanner(container, "chrome", "0.2");
     await Promise.resolve();
     await Promise.resolve();
-    expect(container.querySelector<HTMLElement>("#snp-update-banner")!.hidden).toBe(true);
+    expect(container.querySelector<HTMLElement>(`#${IDS.updateBanner}`)!.hidden).toBe(true);
   });
 
   it("hides on dismiss and stays hidden for 24h, then returns", async () => {
     fetchMock.mockResolvedValue(releasesResponse(["chrome-0.3"]));
-    const banner = () => container.querySelector<HTMLElement>("#snp-update-banner")!;
+    const banner = () => container.querySelector<HTMLElement>(`#${IDS.updateBanner}`)!;
     wireUpdateBanner(container, "chrome", "0.2");
     await vi.waitFor(() => expect(banner().hidden).toBe(false));
 
-    container.querySelector<HTMLElement>("#snp-update-dismiss")!.click();
+    container.querySelector<HTMLElement>(`#${IDS.updateDismiss}`)!.click();
     expect(banner().hidden).toBe(true);
 
     // A fresh load within 24h doesn't re-show it.
@@ -63,7 +63,7 @@ describe("wireUpdateBanner", () => {
     vi.restoreAllMocks();
   });
 
-  it("does nothing when the container has no #snp-update-banner element", () => {
+  it(`does nothing when the container has no #${IDS.updateBanner} element`, () => {
     const empty = document.createElement("div");
     expect(() => wireUpdateBanner(empty, "chrome", "0.2")).not.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();

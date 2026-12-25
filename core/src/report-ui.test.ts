@@ -1,4 +1,5 @@
 import { qs } from "@core/dom.js";
+import { IDS } from "@core/ids.js";
 import { REPORT_MODAL_HTML, wireReportModal } from "@core/report-ui.js";
 import { STRINGS } from "@core/strings.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,20 +27,20 @@ afterEach(() => {
 describe("wireReportModal", () => {
   it("is hidden until opened", () => {
     wireReportModal(container, { onSubmit: vi.fn() });
-    expect(qs(container, "#snp-report-backdrop").style.display).toBe("none");
+    expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("none");
   });
 
   it("shows on open()", () => {
     const handle = wireReportModal(container, { onSubmit: vi.fn() });
     handle.open();
-    expect(qs(container, "#snp-report-backdrop").style.display).toBe("flex");
+    expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("flex");
   });
 
   it("hides on close()", () => {
     const handle = wireReportModal(container, { onSubmit: vi.fn() });
     handle.open();
     handle.close();
-    expect(qs(container, "#snp-report-backdrop").style.display).toBe("none");
+    expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("none");
   });
 
   describe("cancel", () => {
@@ -47,16 +48,16 @@ describe("wireReportModal", () => {
       const onCancel = vi.fn();
       const handle = wireReportModal(container, { onSubmit: vi.fn(), onCancel });
       handle.open();
-      click(qs(container, "#snp-report-cancel"));
+      click(qs(container, `#${IDS.reportCancel}`));
       expect(onCancel).toHaveBeenCalled();
-      expect(qs(container, "#snp-report-backdrop").style.display).toBe("none");
+      expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("none");
     });
 
     it("closes and calls onCancel when the backdrop itself is clicked", () => {
       const onCancel = vi.fn();
       const handle = wireReportModal(container, { onSubmit: vi.fn(), onCancel });
       handle.open();
-      qs(container, "#snp-report-backdrop").dispatchEvent(
+      qs(container, `#${IDS.reportBackdrop}`).dispatchEvent(
         new MouseEvent("click", { bubbles: true }),
       );
       expect(onCancel).toHaveBeenCalled();
@@ -68,15 +69,15 @@ describe("wireReportModal", () => {
       handle.open();
       click(container.querySelector<HTMLElement>(".snp-report-modal")!);
       expect(onCancel).not.toHaveBeenCalled();
-      expect(qs(container, "#snp-report-backdrop").style.display).toBe("flex");
+      expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("flex");
     });
 
     it("clears the message field on close", () => {
       const handle = wireReportModal(container, { onSubmit: vi.fn() });
       handle.open();
-      qs<HTMLTextAreaElement>(container, "#snp-report-message").value = "spam bot";
+      qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`).value = "spam bot";
       handle.close();
-      expect(qs<HTMLTextAreaElement>(container, "#snp-report-message").value).toBe("");
+      expect(qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`).value).toBe("");
     });
   });
 
@@ -85,8 +86,8 @@ describe("wireReportModal", () => {
       const onSubmit = vi.fn();
       const handle = wireReportModal(container, { onSubmit });
       handle.open();
-      qs<HTMLTextAreaElement>(container, "#snp-report-message").value = "  looks like a bot  ";
-      click(qs(container, "#snp-report-submit"));
+      qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`).value = "  looks like a bot  ";
+      click(qs(container, `#${IDS.reportSubmit}`));
       expect(onSubmit).toHaveBeenCalledWith("looks like a bot");
     });
 
@@ -94,16 +95,16 @@ describe("wireReportModal", () => {
       const onSubmit = vi.fn(() => new Promise<void>(() => {}));
       const handle = wireReportModal(container, { onSubmit });
       handle.open();
-      click(qs(container, "#snp-report-submit"));
-      expect(qs<HTMLButtonElement>(container, "#snp-report-submit").disabled).toBe(true);
+      click(qs(container, `#${IDS.reportSubmit}`));
+      expect(qs<HTMLButtonElement>(container, `#${IDS.reportSubmit}`).disabled).toBe(true);
     });
 
     it("shows a submitting status", () => {
       const onSubmit = vi.fn(() => new Promise<void>(() => {}));
       const handle = wireReportModal(container, { onSubmit });
       handle.open();
-      click(qs(container, "#snp-report-submit"));
-      expect(qs(container, "#snp-report-status").textContent).toBe(STRINGS.report.submitting);
+      click(qs(container, `#${IDS.reportSubmit}`));
+      expect(qs(container, `#${IDS.reportStatus}`).textContent).toBe(STRINGS.report.submitting);
     });
 
     it("shows a success status and closes after onSubmit resolves", async () => {
@@ -111,12 +112,12 @@ describe("wireReportModal", () => {
       const onSubmit = vi.fn(() => Promise.resolve());
       const handle = wireReportModal(container, { onSubmit });
       handle.open();
-      click(qs(container, "#snp-report-submit"));
+      click(qs(container, `#${IDS.reportSubmit}`));
       await vi.waitFor(() => {
-        expect(qs(container, "#snp-report-status").textContent).toBe(STRINGS.report.submitted);
+        expect(qs(container, `#${IDS.reportStatus}`).textContent).toBe(STRINGS.report.submitted);
       });
       vi.advanceTimersByTime(1200);
-      expect(qs(container, "#snp-report-backdrop").style.display).toBe("none");
+      expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("none");
       vi.useRealTimers();
     });
 
@@ -124,11 +125,11 @@ describe("wireReportModal", () => {
       const onSubmit = vi.fn(() => Promise.reject(new Error("network")));
       const handle = wireReportModal(container, { onSubmit });
       handle.open();
-      click(qs(container, "#snp-report-submit"));
+      click(qs(container, `#${IDS.reportSubmit}`));
       await vi.waitFor(() => {
-        expect(qs(container, "#snp-report-status").textContent).toBe(STRINGS.report.failed);
+        expect(qs(container, `#${IDS.reportStatus}`).textContent).toBe(STRINGS.report.failed);
       });
-      expect(qs<HTMLButtonElement>(container, "#snp-report-submit").disabled).toBe(false);
+      expect(qs<HTMLButtonElement>(container, `#${IDS.reportSubmit}`).disabled).toBe(false);
     });
 
     it("ignores a stale submit's success after the modal was reopened for a new target", async () => {
@@ -140,20 +141,20 @@ describe("wireReportModal", () => {
       const handle = wireReportModal(container, { onSubmit });
 
       handle.open();
-      click(qs(container, "#snp-report-submit"));
+      click(qs(container, `#${IDS.reportSubmit}`));
 
       handle.open();
-      qs<HTMLTextAreaElement>(container, "#snp-report-message").value = "second profile's report";
+      qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`).value = "second profile's report";
 
       resolveFirst();
       await Promise.resolve();
       await Promise.resolve();
 
-      expect(qs(container, "#snp-report-status").textContent).not.toBe(STRINGS.report.submitted);
-      expect(qs<HTMLTextAreaElement>(container, "#snp-report-message").value).toBe(
+      expect(qs(container, `#${IDS.reportStatus}`).textContent).not.toBe(STRINGS.report.submitted);
+      expect(qs<HTMLTextAreaElement>(container, `#${IDS.reportMessage}`).value).toBe(
         "second profile's report",
       );
-      expect(qs(container, "#snp-report-backdrop").style.display).toBe("flex");
+      expect(qs(container, `#${IDS.reportBackdrop}`).style.display).toBe("flex");
     });
 
     it("ignores a stale submit's failure after the modal was reopened for a new target", async () => {
@@ -168,7 +169,7 @@ describe("wireReportModal", () => {
       const handle = wireReportModal(container, { onSubmit });
 
       handle.open();
-      click(qs(container, "#snp-report-submit"));
+      click(qs(container, `#${IDS.reportSubmit}`));
 
       handle.open();
 
@@ -176,7 +177,7 @@ describe("wireReportModal", () => {
       await Promise.resolve();
       await Promise.resolve();
 
-      expect(qs(container, "#snp-report-status").textContent).not.toBe(STRINGS.report.failed);
+      expect(qs(container, `#${IDS.reportStatus}`).textContent).not.toBe(STRINGS.report.failed);
     });
   });
 });

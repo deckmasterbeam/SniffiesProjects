@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { SNIFFIES_ORIGIN, injectUserscript, mockSniffiesPage } from "../../fixtures/userscript.js";
@@ -6,7 +7,7 @@ const REPORTED_ID = "aaaaaaaaaaaaaaaaaaaaaaaa";
 const OWN_ID = "cccccccccccccccccccccccc";
 const ENDPOINT = "**/api/report";
 const REPORT_BUTTON = "[data-sniffies-report-injection]";
-const BACKDROP = "#snp-report-backdrop";
+const BACKDROP = `#${IDS.reportBackdrop}`;
 
 const HEADLINE = `
   <div data-testid="profileHeadlineTableContainer"><span class="headline">Looking for fun</span></div>`;
@@ -53,7 +54,7 @@ test("does nothing until the user's own id has been seen", async ({ page }) => {
   await load(page, { signedIn: false });
   await openMenu(page);
   await page.locator(REPORT_BUTTON).click();
-  await expect(page.locator("#snp-report-root")).toHaveCount(0);
+  await expect(page.locator(`#${IDS.reportRoot}`)).toHaveCount(0);
 });
 
 test("posts the report and closes after thanking the user", async ({ page, context }) => {
@@ -66,10 +67,10 @@ test("posts the report and closes after thanking the user", async ({ page, conte
   await page.evaluate((html) => document.body.insertAdjacentHTML("beforeend", html), HEADLINE);
   await openMenu(page);
   await page.locator(REPORT_BUTTON).click();
-  await page.locator("#snp-report-message").fill("Asked for money");
-  await page.locator("#snp-report-submit").click();
+  await page.locator(`#${IDS.reportMessage}`).fill("Asked for money");
+  await page.locator(`#${IDS.reportSubmit}`).click();
 
-  await expect(page.locator("#snp-report-status")).toHaveText("Reported. Thank you!");
+  await expect(page.locator(`#${IDS.reportStatus}`)).toHaveText("Reported. Thank you!");
   await expect(page.locator(BACKDROP)).toBeHidden();
   expect(sent).toEqual([
     {
@@ -87,12 +88,12 @@ test("a failed submit says so and lets the user try again", async ({ page, conte
   await load(page);
   await openMenu(page);
   await page.locator(REPORT_BUTTON).click();
-  await page.locator("#snp-report-submit").click();
+  await page.locator(`#${IDS.reportSubmit}`).click();
 
-  await expect(page.locator("#snp-report-status")).toHaveText(
+  await expect(page.locator(`#${IDS.reportStatus}`)).toHaveText(
     "Failed to submit report. Please try again.",
   );
-  await expect(page.locator("#snp-report-submit")).toBeEnabled();
+  await expect(page.locator(`#${IDS.reportSubmit}`)).toBeEnabled();
   await expect(page.locator(BACKDROP)).toBeVisible();
 });
 
@@ -107,7 +108,7 @@ test("cancel and a backdrop click both close without sending", async ({ page, co
 
   await page.locator(REPORT_BUTTON).click();
   await expect(page.locator(BACKDROP)).toBeVisible();
-  await page.locator("#snp-report-cancel").click();
+  await page.locator(`#${IDS.reportCancel}`).click();
   await expect(page.locator(BACKDROP)).toBeHidden();
 
   await page.locator(REPORT_BUTTON).click();

@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { BrowserContext } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { SNIFFIES_ORIGIN } from "../../fixtures/constants.js";
@@ -25,7 +26,7 @@ const openMockPage = async (context: BrowserContext) => {
 
 const openAndExpectRunning = async (context: BrowserContext) => {
   const page = await openMockPage(context);
-  await expect(page.locator("#snp-fab")).toBeVisible();
+  await expect(page.locator(`#${IDS.fab}`)).toBeVisible();
   expect(await page.evaluate("window.__sniffiesInjected")).toBe(true);
   return page;
 };

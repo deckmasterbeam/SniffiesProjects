@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import { expect, test, type Page } from "@playwright/test";
 import {
   BOT_ID,
@@ -55,15 +56,15 @@ const load = async (
 };
 
 const setBlocking = async (page: Page, on: boolean): Promise<void> => {
-  const panel = page.locator("#snp-panel");
+  const panel = page.locator(`#${IDS.panel}`);
   if (!(await panel.isVisible())) {
-    await page.locator("#snp-fab").click();
+    await page.locator(`#${IDS.fab}`).click();
   }
-  const details = page.locator("#bot-block-details");
+  const details = page.locator(`#${IDS.botBlockDetails}`);
   if (!(await details.evaluate((el: HTMLDetailsElement) => el.open))) {
     await details.locator("summary").click();
   }
-  await page.locator("#bot-block-enabled").setChecked(on);
+  await page.locator(`#${IDS.botBlockEnabled}`).setChecked(on);
 };
 
 test("removes a blocked account from the map init", async ({ page, context }) => {
@@ -126,7 +127,7 @@ test("a second injection neither mounts twice nor filters twice", async ({ page,
   page.on("pageerror", (error) => errors.push(error.message));
   await load(page, context, { injections: 2 });
 
-  await expect(page.locator("#snp-fab")).toHaveCount(1);
+  await expect(page.locator(`#${IDS.fab}`)).toHaveCount(1);
   expect(await mapIds(page)).toEqual({ visitors: [OK_ID], cards: [OK_ID] });
   expect(errors).toEqual([]);
 });
@@ -157,7 +158,7 @@ test("a full pass through the panel produces no console or page errors", async (
   await deliverFrames(page);
   await setBlocking(page, false);
   await setBlocking(page, true);
-  await page.locator("#snp-close").click();
+  await page.locator(`#${IDS.close}`).click();
 
   expect(errors).toEqual([]);
 });

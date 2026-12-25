@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { SNIFFIES_ORIGIN, injectUserscript, mockSniffiesPage } from "../../fixtures/userscript.js";
@@ -7,7 +8,7 @@ const ENDPOINT = "**/api/problem-report";
 const openDialog = async (page: Page): Promise<void> => {
   await injectUserscript(page);
   await page.goto(`${SNIFFIES_ORIGIN}/`);
-  await page.locator("#snp-fab").click();
+  await page.locator(`#${IDS.fab}`).click();
   // The button only exists in a build made with PROBLEM_REPORT_ENABLED=true (see e2e/README.md).
   const open = page.locator(".snp-problem-report-open");
   test.skip((await open.count()) === 0, "dist/ was built without PROBLEM_REPORT_ENABLED=true");

@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { deliverFrames, routeLiveSocket } from "../../fixtures/bot-block.js";
 import {
@@ -88,17 +89,17 @@ test("the master switch set in the panel is remembered across a reload, on and o
   await page.goto(`${SNIFFIES_ORIGIN}/`);
   expect(await mapIds(page)).toEqual(everyone);
 
-  const toggle = page.locator("#profile-filters-enabled");
-  await page.locator("#snp-fab").click();
+  const toggle = page.locator(`#${IDS.profileFiltersEnabled}`);
+  await page.locator(`#${IDS.fab}`).click();
   await toggle.check();
   await page.reload();
-  await page.locator("#snp-fab").click();
+  await page.locator(`#${IDS.fab}`).click();
   await expect(toggle).toBeChecked();
   expect(await mapIds(page)).toEqual(keeps);
 
   await toggle.uncheck();
   await page.reload();
-  await page.locator("#snp-fab").click();
+  await page.locator(`#${IDS.fab}`).click();
   await expect(toggle).not.toBeChecked();
   expect(await mapIds(page)).toEqual(everyone);
 });

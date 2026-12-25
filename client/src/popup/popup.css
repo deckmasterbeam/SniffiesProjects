@@ -151,7 +151,7 @@ button.secondary:disabled {
   color: var(--accent-hover);
 }
 
-#favorites-details {
+#__favoritesDetails__ {
   margin: 0 -16px;
 }
 

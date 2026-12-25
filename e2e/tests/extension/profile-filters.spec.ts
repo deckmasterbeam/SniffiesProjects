@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { BrowserContext, Page } from "@playwright/test";
 import { deliverFrames, routeLiveSocket } from "../../fixtures/bot-block.js";
 import { expect, SNIFFIES_ORIGIN, test } from "../../fixtures/extension.js";
@@ -73,7 +74,7 @@ test("filters combine: a profile has to pass all of them", async ({ context }) =
 const setSwitchInPopup = async (context: BrowserContext, extensionId: string, on: boolean) => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/src/popup/popup.html`);
-  await popup.locator("#profile-filters-enabled").setChecked(on);
+  await popup.locator(`#${IDS.profileFiltersEnabled}`).setChecked(on);
   await expect
     .poll(async () => (await getExtensionStorage(context)).profileFiltersEnabled)
     .toBe(on);
@@ -83,7 +84,7 @@ const setSwitchInPopup = async (context: BrowserContext, extensionId: string, on
 const expectSwitchInPopup = async (context: BrowserContext, extensionId: string, on: boolean) => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/src/popup/popup.html`);
-  await expect(popup.locator("#profile-filters-enabled")).toBeChecked({ checked: on });
+  await expect(popup.locator(`#${IDS.profileFiltersEnabled}`)).toBeChecked({ checked: on });
   await popup.close();
 };
 

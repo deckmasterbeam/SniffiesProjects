@@ -1,10 +1,11 @@
-import RAW_DIALOG_HTML from "@core/saved-phrase-dialog.html";
-import RAW_CSS from "@core/saved-phrases.css";
 import { qs, whenBodyReady } from "@core/dom.js";
 import { getSavedPhrases, setSavedPhrases, type SavedPhrase } from "@core/local-storage.js";
 import { makeButton } from "@core/make-button.js";
+import { render } from "@core/render.js";
+import RAW_DIALOG_HTML from "@core/saved-phrase-dialog.html";
+import RAW_CSS from "@core/saved-phrases.css";
 import { CHAT_COMPOSER_SELECTOR, CHAT_TEXTAREA_SELECTOR } from "@core/sniffies-selectors.js";
-import { render, STRINGS } from "@core/strings.js";
+import { STRINGS } from "@core/strings.js";
 
 const BAR_CLASS = "snp-saved-phrases";
 const DIALOG_CLASS = "snp-saved-phrase-dialog";

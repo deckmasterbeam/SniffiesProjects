@@ -1,5 +1,3 @@
-export { syncSavedPhrases } from "@core/saved-phrases-hook.js";
-export { SAVED_PHRASES_CSS, SAVED_PHRASES_HTML, wireSavedPhrasesForm } from "@core/saved-phrases-ui.js";
 export { countDistinctBlockedBotsLast24h, recordBlockedBotIds } from "@core/blocked-bot-log.js";
 export type { BlockedBotDailyLog } from "@core/blocked-bot-log.js";
 export { BOT_BLOCK_CSS, BOT_BLOCK_HTML, wireBotBlockForm } from "@core/bot-block-ui.js";
@@ -18,9 +16,8 @@ export { installGeoHook } from "@core/geo-hook.js";
 export type { GeoHookResult } from "@core/geo-hook.js";
 export { installHidePhotoClick } from "@core/hide-photo-click-hook.js";
 export { installHidePhotoMenuButtons } from "@core/hide-photo-menu-hook.js";
+export { IDS } from "@core/ids.js";
 export {
-  getSavedPhrasesEnabled,
-  getSavedPhrasesSectionOpen,
   getHasPlus,
   getPremiumFeatureFlags,
   getPremiumFeaturesEnabled,
@@ -28,8 +25,8 @@ export {
   getProfileBorderOpen,
   getProfileFiltersEnabled,
   getProfileFiltersSectionOpen,
-  setSavedPhrasesEnabled,
-  setSavedPhrasesSectionOpen,
+  getSavedPhrasesEnabled,
+  getSavedPhrasesSectionOpen,
   setHasPlus,
   setPremiumFeatureFlags,
   setPremiumFeaturesEnabled,
@@ -37,6 +34,8 @@ export {
   setProfileBorderOpen,
   setProfileFiltersEnabled,
   setProfileFiltersSectionOpen,
+  setSavedPhrasesEnabled,
+  setSavedPhrasesSectionOpen,
 } from "@core/local-storage.js";
 export { installLocationOverrideController } from "@core/location-override-controller.js";
 export type { LocationOverrideController } from "@core/location-override-controller.js";
@@ -46,7 +45,7 @@ export type { Logger } from "@core/log.js";
 export { mountFab } from "@core/mount-fab.js";
 export { watchOwnIdInDom } from "@core/own-id-dom.js";
 export { installOwnIdHook } from "@core/own-id-hook.js";
-export { default as PANEL_CSS } from "@core/panel.css";
+export { PANEL_CSS } from "@core/panel-ui.js";
 export { installPlusHook, isPlusMembership } from "@core/plus-hook.js";
 export {
   PREMIUM_FEATURES_CSS,
@@ -104,12 +103,19 @@ export {
   wireProfileFiltersForm,
 } from "@core/profile-filters-ui.js";
 export { findSeenMessageId, installReadReceipt } from "@core/read-receipt-hook.js";
+export { render } from "@core/render.js";
 export {
   installReportButtonInjection,
   refreshBlockedBotsIfStale,
 } from "@core/report-button-hook.js";
 export { REPORT_MODAL_CSS, REPORT_MODAL_HTML, wireReportModal } from "@core/report-ui.js";
 export type { ReportModalHandle } from "@core/report-ui.js";
+export { syncSavedPhrases } from "@core/saved-phrases-hook.js";
+export {
+  SAVED_PHRASES_CSS,
+  SAVED_PHRASES_HTML,
+  wireSavedPhrasesForm,
+} from "@core/saved-phrases-ui.js";
 export { installSelectionLimitOverride } from "@core/selection-limit-hook.js";
 export { installSentPhotoHider } from "@core/sent-photos.js";
 export type { SentPhotoHider, ThreadSnapshot } from "@core/sent-photos.js";

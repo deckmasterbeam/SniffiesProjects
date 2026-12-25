@@ -1,4 +1,5 @@
-import { render } from "@core/strings.js";
+import { IDS } from "@core/ids.js";
+import { render } from "@core/render.js";
 import UPDATE_BANNER_CSS from "@core/update-banner.css";
 import RAW_UPDATE_BANNER_HTML from "@core/update-banner.html";
 import { isUpdateAvailable, type ReleaseChannel } from "@core/update-check.js";
@@ -29,7 +30,7 @@ const dismiss = (channel: ReleaseChannel): void => {
 
 /**
  * Checks GitHub releases for a newer `channel` build and, if one is
- * published, un-hides the `#snp-update-banner` element inside `container`.
+ * published, un-hides the updateBanner element inside `container`.
  * The user can dismiss it, which keeps it hidden for 24h.
  */
 export const wireUpdateBanner = (
@@ -37,9 +38,9 @@ export const wireUpdateBanner = (
   channel: ReleaseChannel,
   currentVersion: string,
 ): void => {
-  const el = container.querySelector<HTMLElement>("#snp-update-banner");
+  const el = container.querySelector<HTMLElement>(`#${IDS.updateBanner}`);
   if (!el || isDismissed(channel)) return;
-  el.querySelector("#snp-update-dismiss")?.addEventListener("click", () => {
+  el.querySelector(`#${IDS.updateDismiss}`)?.addEventListener("click", () => {
     el.hidden = true;
     dismiss(channel);
   });

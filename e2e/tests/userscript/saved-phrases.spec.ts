@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
@@ -97,9 +98,9 @@ test("removing a message asks first, and keeps it on cancel", async ({ page }) =
 test("switching Saved Phrases off in the panel removes the row", async ({ page }) => {
   await load(page);
   await expect(page.locator(".snp-saved-phrases")).toHaveCount(1);
-  await page.locator("#snp-fab").click();
-  await page.locator("#saved-phrases-details > summary").click();
-  await page.locator("#saved-phrases-enabled").uncheck();
+  await page.locator(`#${IDS.fab}`).click();
+  await page.locator(`#${IDS.savedPhrasesDetails} > summary`).click();
+  await page.locator(`#${IDS.savedPhrasesEnabled}`).uncheck();
   await expect(page.locator(".snp-saved-phrases")).toHaveCount(0);
 });
 

@@ -1,20 +1,22 @@
-<details class="section collapsible" id="premium-details">
+<details class="section collapsible" id="{{ids.premiumDetails}}">
   <summary class="snp-row">
     <label class="snp-switch">
-      <input id="premium-enabled" type="checkbox" aria-label="{{premium.label}}" />
+      <input id="{{ids.premiumEnabled}}" type="checkbox" aria-label="{{premium.label}}" />
       <span class="snp-switch-slider"></span>
     </label>
     <p class="snp-label">{{premium.label}}</p>
   </summary>
   <div class="collapsible-body">
-    <p id="premium-plus-notice" class="hint notice" style="display: none">{{premium.plusNotice}}</p>
+    <p id="{{ids.premiumPlusNotice}}" class="hint notice" style="display: none">
+      {{premium.plusNotice}}
+    </p>
     <p class="hint">{{premium.hint}}</p>
-    <div id="premium-config" class="premium-section">
-      <div id="premium-geo" class="premium-feature">
+    <div id="{{ids.premiumConfig}}" class="premium-section">
+      <div id="{{ids.premiumGeo}}" class="premium-feature">
         <div class="premium-feature-head snp-row">
           <label class="snp-switch">
             <input
-              id="premium-flag-location"
+              id="{{ids.premiumFlagLocation}}"
               type="checkbox"
               aria-label="{{premium.location.label}}"
             />
@@ -27,18 +29,18 @@
         <div class="premium-feature-body premium-section" hidden>
           <p class="hint">{{premium.location.hint}}</p>
           <div class="actions">
-            <button id="geo-clear" class="secondary" type="button">
+            <button id="{{ids.geoClear}}" class="secondary" type="button">
               {{premium.location.clear}}
             </button>
-            <span id="geo-saved" class="hint" aria-live="polite"></span>
+            <span id="{{ids.geoSaved}}" class="hint" aria-live="polite"></span>
           </div>
         </div>
       </div>
-      <div id="premium-border" class="premium-feature">
+      <div id="{{ids.premiumBorder}}" class="premium-feature">
         <div class="premium-feature-head snp-row">
           <label class="snp-switch">
             <input
-              id="premium-flag-boundary"
+              id="{{ids.premiumFlagBoundary}}"
               type="checkbox"
               aria-label="{{premium.boundary.label}}"
             />
@@ -49,25 +51,34 @@
           </button>
         </div>
         <div class="premium-feature-body premium-section" hidden>
-          <p id="profile-border-hint" class="hint">{{premium.boundary.hint}}</p>
-          <label id="profile-border-tab-field" class="field">
+          <p id="{{ids.profileBorderHint}}" class="hint">{{premium.boundary.hint}}</p>
+          <label id="{{ids.profileBorderTabField}}" class="field">
             <span>{{premium.boundary.openIn}}</span>
-            <select id="profile-border-tab">
+            <select id="{{ids.profileBorderTab}}">
               <option value="current-tab">{{premium.boundary.currentTab}}</option>
               <option value="new-tab">{{premium.boundary.newTab}}</option>
             </select>
           </label>
           <div class="actions">
-            <button id="profile-border-save" class="primary" type="button" style="display: none">
+            <button
+              id="{{ids.profileBorderSave}}"
+              class="primary"
+              type="button"
+              style="display: none"
+            >
               {{premium.boundary.save}}
             </button>
           </div>
         </div>
       </div>
-      <div id="premium-photos" class="premium-feature">
+      <div id="{{ids.premiumPhotos}}" class="premium-feature">
         <div class="premium-feature-head snp-row">
           <label class="snp-switch">
-            <input id="premium-flag-photos" type="checkbox" aria-label="{{premium.photos.label}}" />
+            <input
+              id="{{ids.premiumFlagPhotos}}"
+              type="checkbox"
+              aria-label="{{premium.photos.label}}"
+            />
             <span class="snp-switch-slider"></span>
           </label>
           <button class="premium-feature-toggle" type="button" aria-expanded="false">
@@ -78,11 +89,11 @@
           <p class="hint">{{premium.photos.hint}}</p>
         </div>
       </div>
-      <div id="premium-read-receipts" class="premium-feature">
+      <div id="{{ids.premiumReadReceipts}}" class="premium-feature">
         <div class="premium-feature-head snp-row">
           <label class="snp-switch">
             <input
-              id="premium-flag-read-receipts"
+              id="{{ids.premiumFlagReadReceipts}}"
               type="checkbox"
               aria-label="{{premium.readReceipts.label}}"
             />

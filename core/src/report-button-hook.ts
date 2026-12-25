@@ -1,5 +1,6 @@
 import type { MarkerSelection, ReportButtonInjectionOptions } from "@core/contracts.js";
 import { whenBodyReady } from "@core/dom.js";
+import { IDS } from "@core/ids.js";
 import { createLogger } from "@core/log.js";
 import {
   REPORT_MODAL_CSS,
@@ -18,7 +19,7 @@ import { STRINGS } from "@core/strings.js";
 
 const log = createLogger("report-button");
 const REPORT_INJECTED_ATTR = "data-sniffies-report-injection";
-const REPORT_MODAL_ROOT_ID = "snp-report-root";
+const REPORT_MODAL_ROOT_ID = IDS.reportRoot;
 
 const CLICK_REINJECT_RETRY_WINDOW_MS = 1000;
 const CLICK_REINJECT_RETRY_INTERVAL_MS = 100;

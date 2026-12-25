@@ -1,3 +1,4 @@
+import { IDS } from "@core/ids.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SNIFFIES_ORIGIN } from "../../fixtures/constants.js";
@@ -14,7 +15,7 @@ test("the Tampermonkey userscript mounts on live sniffies.com", async ({ context
   const page = await context.newPage();
   await page.goto(`${SNIFFIES_ORIGIN}/`);
 
-  const fab = page.locator("#snp-fab");
+  const fab = page.locator(`#${IDS.fab}`);
   await expect(fab).toBeVisible({ timeout: 30_000 });
   // Let the site finish rendering, so the recording shows it and we know our button survived.
   await page.waitForTimeout(8_000);
