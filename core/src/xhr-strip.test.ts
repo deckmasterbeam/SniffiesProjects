@@ -89,7 +89,7 @@ describe("the stat takeover through real XHR sends", () => {
     expect(JSON.parse(sent[0] as string).filters).toEqual({ BASIC_FILTERS: {} });
   });
 
-  it("keeps Sniffies' own stats in the request", () => {
+  it("keeps the Sniffies stats in the request", () => {
     install(owned);
     request(
       "POST",

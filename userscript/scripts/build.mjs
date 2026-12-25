@@ -36,7 +36,7 @@ const buildLocation = process.env.GITHUB_ACTIONS === "true" ? "remote" : "local"
 
 const METADATA = `\
 // ==UserScript==
-// @name         ${prod ? "" : "(dev) "}Sniffies Tools Userscript
+// @name         ${prod ? "" : "(dev) "}Sniffies Project Userscript
 // @namespace    https://sniffies.com
 // @author       Beam
 // @version      ${pkg.version}

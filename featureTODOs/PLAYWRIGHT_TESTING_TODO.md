@@ -17,7 +17,7 @@ Items are open unless ticked.
     hand-built ones in `fixtures/bot-block.ts`;
   - small builders like `mockSniffies({ visitors, blockedIds, chats })`;
   - decide whether the page layer stays hand-built (`sniffies-mock.html`, `fixtures/filter-menu.ts`)
-    or serves real captured HTML/JS, which runs Sniffies' own handlers but pulls in third-party
+    or serves real captured HTML/JS, which runs Sniffies handlers but pulls in third-party
     scripts that may break offline.
 - **Split mocked and live suites in config.** Mocked tests get their own project with no dependency
   on `setup` (manual login), so a plain `npm test` runs only them; the canary stays behind `setup`.
@@ -31,7 +31,7 @@ Items are open unless ticked.
 
 ## Profile filters
 
-Covered: the filters through Sniffies' network traffic, the stat takeover, and the menu mounting,
+Covered: the filters through Sniffies network traffic, the stat takeover, and the menu mounting,
 Gender, Height, Online After and metric units through the mock menu.
 
 - [x] Stat takeover with the filters off, in the userscript (the extension is covered).
@@ -39,7 +39,7 @@ Gender, Height, Online After and metric units through the mock menu.
       filters mirror (`snp-applied-profile-filters`).
 - The Position / Body Type / Sexuality sheets (a wheel with check marks) and the Endowment sheet
   (range plus cut / uncut) open, and their picks survive a reload.
-- Sniffies' Cruiser Stats switch shows on while a pick is set, and every row stays usable with it
+- Sniffies Cruiser Stats switch shows on while a pick is set, and every row stays usable with it
   off (needs `input#CRUISER_STATS` in the mock menu).
 - "Reload to apply" appears when filters differ from what the page loaded with and a reload clears
   it, for every row (only Gender and Height are checked).
@@ -161,7 +161,7 @@ Options page and background:
   `travel-capture-hook.ts`).
 - **Own-id and user-id logging** (`own-id-hook.ts`, `user-id-hook.ts`, `log-init.ts`, and the
   extension's relay).
-- **Selection limit override** (`selection-limit-hook.ts`): no page-level check that Sniffies'
+- **Selection limit override** (`selection-limit-hook.ts`): no page-level check that Sniffies
   picker model is the shape it looks for.
 - **Plus hook** (`plus-hook.ts`): the userscript notice, for an active, a free and an ended membership, is covered
   by `tests/userscript/panel-lifecycle.spec.ts`. Still open: the bookmarklet and the extension popup.

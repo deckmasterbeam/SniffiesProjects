@@ -8,7 +8,7 @@ export interface MountedRow {
   placeApply: (apply: HTMLElement) => void;
 }
 
-/** One row we add to Sniffies' Cruisers filter menu. Add an entry to ROWS for a new filter. */
+/** One row we add to the Sniffies Cruisers filter menu. Add an entry to ROWS for a new filter. */
 export interface Row {
   id: string;
   /** The Sniffies row this one is cloned from and placed after; null while it isn't on screen. */

@@ -65,7 +65,7 @@ export interface FilterableProfile {
   };
 }
 
-// What Sniffies' profile editor offers
+// What the Sniffies profile editor offers
 export const HEIGHT_LIMITS = { inches: { min: 48, max: 84 }, cm: { min: 120, max: 210 } } as const;
 export const WEIGHT_LIMITS = { lb: { min: 90, max: 400 }, kg: { min: 40, max: 180 } } as const;
 

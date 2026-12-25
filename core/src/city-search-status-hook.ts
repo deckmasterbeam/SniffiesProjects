@@ -19,7 +19,7 @@ export interface CitySearchStatusHandle {
   clear: () => void;
 }
 
-/** Mounts a status/instructional message next to Sniffies' own Travel Mode city search box. */
+/** Mounts a status/instructional message next to the Sniffies Travel Mode city search box. */
 export const installCitySearchStatusUI = (): CitySearchStatusHandle => {
   let pendingText: string | null = null;
 

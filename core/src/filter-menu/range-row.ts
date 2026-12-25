@@ -49,7 +49,7 @@ const buildRangeRow =
         root.closest("smart-select-filter"),
         checkbox,
       );
-    // Every native Cruiser Stats line is ours, so Sniffies' own Cruiser Stats switch has no say.
+    // Every native Cruiser Stats line is ours, so the Sniffies Cruiser Stats switch has no say.
     item.classList.add("parent-enabled");
 
     label.addEventListener("click", (event) => {

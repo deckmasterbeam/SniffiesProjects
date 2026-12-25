@@ -23,3 +23,26 @@ export const whenBodyReady = (start: () => void): (() => void) => {
   document.addEventListener("DOMContentLoaded", start, { once: true });
   return () => document.removeEventListener("DOMContentLoaded", start);
 };
+
+/** Adds each stylesheet to the page in its own `<style>` element. */
+export const injectStyles = (...sheets: string[]): void => {
+  for (const css of sheets) {
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+};
+
+/**
+ * Fills one of the panel or popup's mount points with a section's markup.
+ *
+ * @param root Where to look for the mount point
+ * @param id Id of the mount point
+ * @param html The section's markup
+ * @returns The mount point, ready to be wired up
+ */
+export const mountSection = (root: ParentNode, id: string, html: string): HTMLElement => {
+  const section = qs(root, `#${id}`);
+  section.innerHTML = html;
+  return section;
+};

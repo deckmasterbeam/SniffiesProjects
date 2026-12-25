@@ -1,4 +1,5 @@
 import { IDS } from "@core/ids.js";
+import { STRINGS } from "@core/strings.js";
 import type { BrowserContext, Page } from "@playwright/test";
 import { SNIFFIES_ORIGIN } from "../../fixtures/constants.js";
 import { mockSniffiesPage } from "../../fixtures/core.js";
@@ -79,7 +80,7 @@ const expandFeature = (page: Page, id: string) =>
 test("the FAB and the close button open and close the panel", async ({ context }) => {
   const page = await openPanel(context);
   const panel = page.locator(`#${IDS.panel}`);
-  await expect(panel.getByRole("heading", { name: "Sniffies Plug-ins" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: STRINGS.panel.title })).toBeVisible();
   await expect(panel.locator(`#${IDS.version}`)).toHaveText(/^v\d+\.\d+\.\d+/);
 
   await page.locator(`#${IDS.fab}`).click();

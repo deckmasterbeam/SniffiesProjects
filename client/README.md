@@ -1,4 +1,4 @@
-# Sniffies Tools — Chrome Extension
+# Sniffies Project — Chrome Extension
 
 Chrome extension that enhances sniffies.com with additional features.
 
@@ -9,7 +9,7 @@ Supported features:
 - Profile online notification service _(in progress)_
 - Bot reporting and blocking _(in progress)_
 - New Profile filters: Gender, Height, Weight, Online After filters
-- Existing Profile filters: no cap on how many options you can pick in Sniffies' Sexuality, Body Type and Position filters
+- Existing Profile filters: no cap on how many options you can pick in the Sniffies Sexuality, Body Type and Position filters
 
 ## Building
 

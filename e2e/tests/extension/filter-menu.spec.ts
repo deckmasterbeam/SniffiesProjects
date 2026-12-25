@@ -31,7 +31,7 @@ const load = async (
   return { page, posted };
 };
 
-test("every row mounts in its place and is visible, with Sniffies' own Endowment line hidden", async ({
+test("every row mounts in its place and is visible, with the Sniffies Endowment line hidden", async ({
   context,
 }) => {
   const { page } = await load(context);

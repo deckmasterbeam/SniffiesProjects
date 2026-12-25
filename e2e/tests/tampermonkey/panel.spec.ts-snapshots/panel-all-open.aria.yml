@@ -1,4 +1,4 @@
-- heading "Sniffies Plug-ins" [level=1]
+- heading "Sniffies Project Options" [level=1]
 - text: /v\d+\.\d+\.\d+/
 - button "Close": ✕
 - group:
@@ -8,13 +8,13 @@
   - paragraph: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, hiding/unhiding sent photos, and read receipts."
   - checkbox "Location Spoofing" [checked]
   - button "Location Spoofing ›" [expanded]
-  - paragraph: Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override, manually dragging the map is not supported.
+  - paragraph: Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override; manually dragging the map is not.
   - checkbox "No Boundary Restrictions" [checked]
   - button "No Boundary Restrictions ›" [expanded]
-  - paragraph: Click on profiles even if they would be outside the boundary.
+  - paragraph: Click on profiles even if they are outside the boundary.
   - checkbox "Hide Sent Photos" [checked]
   - button "Hide Sent Photos ›" [expanded]
-  - paragraph: Enables Sniffies 'Hide Photo' action on photos you've sent.
+  - paragraph: Enables Sniffies "Hide Photo" action on photos you've sent.
   - checkbox "Read Receipts" [checked]
   - button "Read Receipts ›" [expanded]
   - paragraph: Shows "Seen" under the last message you sent that the other person has read. Updates when you open or reload a chat.
@@ -32,5 +32,5 @@
   - checkbox "Expanded Filters"
   - paragraph: Expanded Filters
   - text: ›
-  - paragraph: Add Gender, Height, and Weight filters. Enable choosing any number of options in the Sexuality, Body Type, and Position filters.
+  - paragraph: Add Gender, Height, and Weight filters. Choose any number of options in the Sexuality, Body Type, and Position filters.
 - button "Report a problem"

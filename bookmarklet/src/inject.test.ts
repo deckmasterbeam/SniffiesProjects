@@ -77,7 +77,7 @@ describe("bookmarklet", () => {
     expect(panel.querySelector(`#${IDS.premiumPlusNotice}`)!.getAttribute("style")).toContain(
       "none",
     );
-    expect(panel.querySelector(`#${IDS.botBlockRoot}`)).toBeNull();
+    expect(panel.querySelector(`#${IDS.botBlockRoot}`)!.innerHTML).toBe("");
   });
 
   it("toggles the panel from the button and closes it from the close button", () => {
@@ -104,7 +104,7 @@ describe("bookmarklet", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("lifts the selection cap on Sniffies' own stat filters once Profile Filters is enabled", () => {
+  it("lifts the selection cap on the Sniffies filters once Profile Filters is enabled", () => {
     const option = { name: "PROFILE.STATS.STATS.BODY_TYPE", key: "stats.body" };
     const cap = (): number | undefined => (option as { maxSelections?: number }).maxSelections;
     expect(cap()).toBeUndefined();

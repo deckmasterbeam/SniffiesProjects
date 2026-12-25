@@ -37,7 +37,7 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
     source: "core/src/mount-fab.ts",
   },
   TRAVEL_HERE_BUTTON_SELECTOR: {
-    description: "Confirm button in Sniffies' own Travel Mode UI",
+    description: "Confirm button in the Sniffies Travel Mode UI",
     source: "core/src/city-search-hook.ts",
   },
   CITIES_INPUT_SELECTOR: {
@@ -60,7 +60,7 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
   },
   HIDE_PHOTO_BUTTON_SELECTOR: {
     description:
-      "Sniffies' own Hide Photo tooltip button on a sent chat photo. The hide-photo hook takes over its click",
+      "Sniffies Hide Photo tooltip button on a sent chat photo. The hide-photo hook takes over its click",
     source: "core/src/hide-photo-click-hook.ts",
   },
   PHOTO_MESSAGE_SELECTOR: {
@@ -84,7 +84,7 @@ const SELECTOR_METADATA: Record<SniffiesSelectorName, SelectorMeta> = {
   },
   READ_MARKER_SELECTOR: {
     description:
-      "Sniffies' own Seen marker in a message row (paid accounts). The read-receipt hook skips drawing its own when present",
+      "The Sniffies Seen marker in a message row (paid accounts). The read-receipt hook skips drawing its own when present",
     source: "core/src/read-receipt-hook.ts",
   },
   READ_RECEIPT_PROMPT_SELECTOR: {

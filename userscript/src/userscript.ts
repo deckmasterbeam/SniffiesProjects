@@ -14,6 +14,7 @@ import {
   getSavedPhrasesSectionOpen,
   hasCapturedCoords,
   IDS,
+  injectStyles,
   installHidePhotoClick,
   installHidePhotoMenuButtons,
   installLocationOverrideController,
@@ -22,7 +23,8 @@ import {
   installReadReceipt,
   installSelectionLimitOverride,
   installSentPhotoHider,
-  mountFab,
+  mountPanel,
+  mountSection,
   PANEL_CSS,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
@@ -30,8 +32,6 @@ import {
   PROBLEM_REPORT_HTML,
   PROFILE_FILTERS_CSS,
   PROFILE_FILTERS_HTML,
-  qs,
-  render,
   SAVED_PHRASES_CSS,
   SAVED_PHRASES_HTML,
   setHasPlus,
@@ -40,7 +40,6 @@ import {
   setPremiumSectionOpen,
   setSavedPhrasesEnabled,
   setSavedPhrasesSectionOpen,
-  STRINGS,
   syncSavedPhrases,
   UPDATE_BANNER_CSS,
   UPDATE_BANNER_HTML,
@@ -56,7 +55,6 @@ import {
   type LocationOverrideController,
   type PremiumFeatureFlags,
 } from "@sniffies-projects/core";
-import PANEL_HTML from "@userscript/panel.html";
 import {
   installReportFeature,
   refreshBlockedBotsIfStale,
@@ -161,64 +159,26 @@ export function mountUI(state: HookState | null): void {
     appliedProfileFilters: DEFAULT_PROFILE_FILTERS,
   };
 
-  const shellStyle = document.createElement("style");
-  shellStyle.textContent = PANEL_CSS;
-  document.head.appendChild(shellStyle);
+  injectStyles(
+    PANEL_CSS,
+    PREMIUM_FEATURES_CSS,
+    BOT_BLOCK_CSS,
+    PROFILE_FILTERS_CSS,
+    SAVED_PHRASES_CSS,
+    VERSION_BADGE_CSS,
+    UPDATE_BANNER_CSS,
+    PROBLEM_REPORT_CSS,
+  );
 
-  const premiumStyle = document.createElement("style");
-  premiumStyle.textContent = PREMIUM_FEATURES_CSS;
-  document.head.appendChild(premiumStyle);
+  const panel = mountPanel(FAB_ICON_PNG);
 
-  const botBlockStyle = document.createElement("style");
-  botBlockStyle.textContent = BOT_BLOCK_CSS;
-  document.head.appendChild(botBlockStyle);
-
-  const profileFiltersStyle = document.createElement("style");
-  profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
-  document.head.appendChild(profileFiltersStyle);
-
-  const savedPhrasesStyle = document.createElement("style");
-  savedPhrasesStyle.textContent = SAVED_PHRASES_CSS;
-  document.head.appendChild(savedPhrasesStyle);
-
-  const versionStyle = document.createElement("style");
-  versionStyle.textContent = VERSION_BADGE_CSS;
-  document.head.appendChild(versionStyle);
-
-  const updateBannerStyle = document.createElement("style");
-  updateBannerStyle.textContent = UPDATE_BANNER_CSS;
-  document.head.appendChild(updateBannerStyle);
-
-  const problemReportStyle = document.createElement("style");
-  problemReportStyle.textContent = PROBLEM_REPORT_CSS;
-  document.head.appendChild(problemReportStyle);
-
-  const fab = document.createElement("button");
-  fab.id = IDS.fab;
-  fab.title = STRINGS.panel.fabTitle;
-  const fabIcon = document.createElement("i");
-  fabIcon.id = IDS.fabIcon;
-  fabIcon.classList.add("fa", "snp-fab-icon-base-size");
-  fabIcon.style.backgroundImage = `url("${FAB_ICON_PNG}")`;
-  fab.appendChild(fabIcon);
-  mountFab(fab);
-
-  const panel = document.createElement("div");
-  panel.id = IDS.panel;
-  panel.style.display = "none";
-  panel.innerHTML = render(PANEL_HTML);
-  document.body.appendChild(panel);
-
-  const versionRoot = qs<HTMLElement>(panel, `#${IDS.versionRoot}`);
-  versionRoot.innerHTML = VERSION_BADGE_HTML;
+  const versionRoot = mountSection(panel, IDS.versionRoot, VERSION_BADGE_HTML);
   wireVersionBadge(versionRoot, VERSION);
 
-  const updateRoot = qs<HTMLElement>(panel, `#${IDS.updateRoot}`);
-  updateRoot.innerHTML = UPDATE_BANNER_HTML;
+  const updateRoot = mountSection(panel, IDS.updateRoot, UPDATE_BANNER_HTML);
   wireUpdateBanner(updateRoot, "userscript", VERSION);
 
-  const premiumRoot = qs<HTMLElement>(panel, `#${IDS.premiumRoot}`);
-  premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
+  const premiumRoot = mountSection(panel, IDS.premiumRoot, PREMIUM_FEATURES_HTML);
 
   // Re-run the spoof (or un-spoof) on any active location watches.
   const resyncLocation = (): void => {
@@ -262,8 +222,7 @@ export function mountUI(state: HookState | null): void {
     premiumFormHandle.setOverride(next);
   });
 
-  const savedPhrasesRoot = qs<HTMLElement>(panel, `#${IDS.savedPhrasesRoot}`);
-  savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
+  const savedPhrasesRoot = mountSection(panel, IDS.savedPhrasesRoot, SAVED_PHRASES_HTML);
   wireSavedPhrasesForm(savedPhrasesRoot, {
     initialEnabled: getSavedPhrasesEnabled(),
     onToggleEnabled: (enabled) => {
@@ -274,8 +233,7 @@ export function mountUI(state: HookState | null): void {
     onToggle: setSavedPhrasesSectionOpen,
   });
 
-  const botBlockRoot = qs<HTMLElement>(panel, `#${IDS.botBlockRoot}`);
-  botBlockRoot.innerHTML = BOT_BLOCK_HTML;
+  const botBlockRoot = mountSection(panel, IDS.botBlockRoot, BOT_BLOCK_HTML);
 
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: getBotBlockingEnabled(),
@@ -288,8 +246,7 @@ export function mountUI(state: HookState | null): void {
     },
   });
 
-  const profileFiltersRoot = qs<HTMLElement>(panel, `#${IDS.profileFiltersRoot}`);
-  profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
+  const profileFiltersRoot = mountSection(panel, IDS.profileFiltersRoot, PROFILE_FILTERS_HTML);
 
   let removeFiltersMenu: (() => void) | null = null;
   const syncFiltersMenu = (enabled: boolean): void => {
@@ -316,22 +273,13 @@ export function mountUI(state: HookState | null): void {
     onToggle: setProfileFiltersSectionOpen,
   });
 
-  const problemReportRoot = qs<HTMLElement>(panel, `#${IDS.problemReportRoot}`);
-  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  const problemReportRoot = mountSection(panel, IDS.problemReportRoot, PROBLEM_REPORT_HTML);
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,
     clientSecret: CLIENT_SECRET,
     getUserId: () => reportState.currentSniffiesUserId,
     clientType: "userscript",
     version: VERSION,
-  });
-
-  const closeBtn = qs<HTMLButtonElement>(panel, `#${IDS.close}`);
-  fab.addEventListener("click", () => {
-    panel.style.display = panel.style.display === "none" ? "flex" : "none";
-  });
-  closeBtn.addEventListener("click", () => {
-    panel.style.display = "none";
   });
 }
 

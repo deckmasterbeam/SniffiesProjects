@@ -41,7 +41,7 @@ describe("installHidePhotoMenuButtons", () => {
     expect(menu.querySelector("[data-testid=blockButton]")!.textContent).toBe("Block");
   });
 
-  it("leaves a menu that already has Sniffies' own buttons alone", async () => {
+  it("leaves a menu that already has the Sniffies buttons alone", async () => {
     const menu = await openMenu(PAID_MENU);
     expect(menu.querySelectorAll("button")).toHaveLength(2);
   });

@@ -1,4 +1,4 @@
-- heading "Sniffies Plug-ins" [level=1]
+- heading "Sniffies Project Options" [level=1]
 - text: /v\d+\.\d+\.\d+/
 - button "Close": ✕
 - group:

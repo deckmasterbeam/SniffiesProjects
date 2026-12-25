@@ -4,7 +4,6 @@ export const STRINGS = {
   panel: {
     title: "Sniffies Project Options",
     close: "Close",
-    fabTitle: "Sniffies Project Options",
     bookmarkletLoaded:
       "Sniffies Project loaded! Tap the Sniffies Project button on the map to open the panel.",
   },
@@ -18,7 +17,7 @@ export const STRINGS = {
   },
   updateBanner: {
     message:
-      'This extension is out of date. go to <a href="https://www.joshbarnett.dev/projects/sniffies-project/install/" target="_blank" rel="noopener noreferrer">https://www.joshbarnett.dev/projects/sniffies-project/install/</a> to update.',
+      'Sniffies Project is out of date. Go to <a href="https://www.joshbarnett.dev/projects/sniffies-project/install/" target="_blank" rel="noopener noreferrer">https://www.joshbarnett.dev/projects/sniffies-project/install/</a> to update.',
     dismiss: "Dismiss for 24 hours",
   },
   report: {
@@ -52,7 +51,7 @@ export const STRINGS = {
   },
   profileFilters: {
     bookmarkletHint:
-      'Lifts the "Choose up to 3" cap on Sniffies Sexuality, Body Type and Position filters.',
+      'Lifts the "Choose up to 3" cap on the Sniffies Sexuality, Body Type, and Position filters.',
     label: "Expanded Filters",
     hint: "Add Gender, Height, and Weight filters. Choose any number of options in the Sexuality, Body Type, and Position filters.",
   },
@@ -62,7 +61,7 @@ export const STRINGS = {
     hint: "Unlocks features that Sniffies normally paywalls: location spoofing, no boundary restrictions, hiding/unhiding sent photos, and read receipts.",
     location: {
       label: "Location Spoofing",
-      hint: 'Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override, manually dragging the map is not supported.',
+      hint: 'Use the Sniffies "Travel Mode" to select a location to travel to. In that mode, search for any location, then click "Travel here". Only searching by name is supported for the override; manually dragging the map is not.',
       clear: "Clear location",
       saved: (location: string): string => `Saved: ${location}`,
     },
@@ -79,7 +78,7 @@ export const STRINGS = {
     },
     photos: {
       label: "Hide Sent Photos",
-      hint: "Enables Sniffies 'Hide Photo' action on photos you've sent.",
+      hint: "Enables Sniffies \"Hide Photo\" action on photos you've sent.",
     },
     readReceipts: {
       label: "Read Receipts",
@@ -87,7 +86,7 @@ export const STRINGS = {
     },
   },
   citySearch: {
-    note: 'Location spoofing only picks up on locations you search for. Moving the map before tapping "Travel here" won\'t be captured.',
+    note: 'Location spoofing only picks up on the location you search for. Moving the map before tapping "Travel here" won\'t be captured.',
     pending: (description: string): string =>
       `Captured "${description}". Location change pending until you click "Travel here".`,
   },

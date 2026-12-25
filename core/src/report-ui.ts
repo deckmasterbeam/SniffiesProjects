@@ -1,7 +1,7 @@
 import type { ReportFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
-import { IDS, renderCss } from "@core/ids.js";
-import { render } from "@core/render.js";
+import { IDS } from "@core/ids.js";
+import { render, renderCss } from "@core/render.js";
 import RAW_REPORT_MODAL_CSS from "@core/report-modal.css";
 import RAW_REPORT_MODAL_HTML from "@core/report-modal.html";
 import { STRINGS } from "@core/strings.js";

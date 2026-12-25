@@ -1,8 +1,7 @@
 /**
  * Element ids shared across the project.
  *
- * HTML templates use `{{ids.name}}`
- * stylesheets use `#__name__`
+ * HTML templates refer to them as `{{ids.name}}` and stylesheets as `#__name__`.
  */
 export const IDS = {
   // Floating button and panel shell
@@ -37,9 +36,7 @@ export const IDS = {
   // Popup only
   openSettings: "open-settings",
   favoritesDetails: "favorites-details",
-  favoritesHint: "favorites-hint",
   favoritesEnabled: "favorites-enabled",
-  favoritesEnableLabel: "favorites-enable-label",
 
   // Bot blocking section
   botBlockDetails: "bot-block-details",
@@ -77,14 +74,10 @@ export const IDS = {
   savedPhrasesEnabled: "saved-phrases-enabled",
 } as const;
 
-/** The id behind a template or stylesheet placeholder. Throws if there is a name thats not in `IDS` */
+/** The id behind a template or stylesheet placeholder. Throws on a name that isn't in `IDS`. */
 export const lookupId = (name: string): string => {
   if (!Object.hasOwn(IDS, name)) {
     throw new Error(`Unknown id: ${name}`);
   }
   return IDS[name as keyof typeof IDS];
 };
-
-/** Replaces each `#__name__` selector in a stylesheet with `#` and that id. */
-export const renderCss = (css: string): string =>
-  css.replace(/#__([a-zA-Z]+)__/g, (_, name: string) => `#${lookupId(name)}`);

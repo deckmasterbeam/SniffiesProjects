@@ -27,6 +27,8 @@ import {
   createLogger,
   DEFAULT_GEO_OVERRIDE,
   IDS,
+  injectStyles,
+  mountSection,
   PREMIUM_FEATURES_CSS,
   PREMIUM_FEATURES_HTML,
   PROBLEM_REPORT_CSS,
@@ -53,33 +55,15 @@ import {
 const log = createLogger("popup");
 
 // Inject premium features form, bot-block form, profile filters form, and version badge styles from core
-const premiumStyle = document.createElement("style");
-premiumStyle.textContent = PREMIUM_FEATURES_CSS;
-document.head.appendChild(premiumStyle);
-
-const botBlockStyle = document.createElement("style");
-botBlockStyle.textContent = BOT_BLOCK_CSS;
-document.head.appendChild(botBlockStyle);
-
-const profileFiltersStyle = document.createElement("style");
-profileFiltersStyle.textContent = PROFILE_FILTERS_CSS;
-document.head.appendChild(profileFiltersStyle);
-
-const savedPhrasesStyle = document.createElement("style");
-savedPhrasesStyle.textContent = SAVED_PHRASES_CSS;
-document.head.appendChild(savedPhrasesStyle);
-
-const versionStyle = document.createElement("style");
-versionStyle.textContent = VERSION_BADGE_CSS;
-document.head.appendChild(versionStyle);
-
-const updateBannerStyle = document.createElement("style");
-updateBannerStyle.textContent = UPDATE_BANNER_CSS;
-document.head.appendChild(updateBannerStyle);
-
-const problemReportStyle = document.createElement("style");
-problemReportStyle.textContent = PROBLEM_REPORT_CSS;
-document.head.appendChild(problemReportStyle);
+injectStyles(
+  PREMIUM_FEATURES_CSS,
+  BOT_BLOCK_CSS,
+  PROFILE_FILTERS_CSS,
+  SAVED_PHRASES_CSS,
+  VERSION_BADGE_CSS,
+  UPDATE_BANNER_CSS,
+  PROBLEM_REPORT_CSS,
+);
 
 // ── Element references ────────────────────────────────────────────────────────
 
@@ -99,17 +83,14 @@ if (!DEBUG && openSettingsBtn) {
 const init = async (): Promise<void> => {
   const settings = await getLocalSettings();
 
-  const versionRoot = qs(document, `#${IDS.versionRoot}`);
-  versionRoot.innerHTML = VERSION_BADGE_HTML;
+  const versionRoot = mountSection(document, IDS.versionRoot, VERSION_BADGE_HTML);
   wireVersionBadge(versionRoot, chrome.runtime.getManifest().version);
 
-  const updateRoot = qs(document, `#${IDS.updateRoot}`);
-  updateRoot.innerHTML = UPDATE_BANNER_HTML;
+  const updateRoot = mountSection(document, IDS.updateRoot, UPDATE_BANNER_HTML);
   wireUpdateBanner(updateRoot, "chrome", chrome.runtime.getManifest().version);
 
   // Premium features form — inject HTML from core and wire up logic
-  const premiumRoot = qs(document, `#${IDS.premiumRoot}`);
-  premiumRoot.innerHTML = PREMIUM_FEATURES_HTML;
+  const premiumRoot = mountSection(document, IDS.premiumRoot, PREMIUM_FEATURES_HTML);
   let premiumFlags = { ...settings.premiumFeatureFlags };
   wirePremiumFeaturesForm(premiumRoot, {
     initialEnabled: settings.premiumFeaturesEnabled,
@@ -130,8 +111,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const savedPhrasesRoot = qs(document, `#${IDS.savedPhrasesRoot}`);
-  savedPhrasesRoot.innerHTML = SAVED_PHRASES_HTML;
+  const savedPhrasesRoot = mountSection(document, IDS.savedPhrasesRoot, SAVED_PHRASES_HTML);
   wireSavedPhrasesForm(savedPhrasesRoot, {
     initialEnabled: settings.savedPhrasesEnabled,
     onToggleEnabled: setSavedPhrasesEnabled,
@@ -155,8 +135,7 @@ const init = async (): Promise<void> => {
   }
 
   // Bot blocking form — inject HTML from core and wire up logic
-  const botBlockRoot = qs(document, `#${IDS.botBlockRoot}`);
-  botBlockRoot.innerHTML = BOT_BLOCK_HTML;
+  const botBlockRoot = mountSection(document, IDS.botBlockRoot, BOT_BLOCK_HTML);
   wireBotBlockForm(botBlockRoot, {
     userEnabledReporting: settings.botBlockingEnabled,
     initialCount: countDistinctBlockedBotsLast24h(settings.blockedBotEventsByDay),
@@ -168,8 +147,7 @@ const init = async (): Promise<void> => {
   });
 
   // Profile filters form — inject HTML from core and wire up logic
-  const profileFiltersRoot = qs(document, `#${IDS.profileFiltersRoot}`);
-  profileFiltersRoot.innerHTML = PROFILE_FILTERS_HTML;
+  const profileFiltersRoot = mountSection(document, IDS.profileFiltersRoot, PROFILE_FILTERS_HTML);
   wireProfileFiltersForm(profileFiltersRoot, {
     initialEnabled: settings.profileFiltersEnabled,
     onToggleEnabled: setProfileFiltersEnabled,
@@ -179,8 +157,7 @@ const init = async (): Promise<void> => {
     },
   });
 
-  const problemReportRoot = qs(document, `#${IDS.problemReportRoot}`);
-  problemReportRoot.innerHTML = PROBLEM_REPORT_HTML;
+  const problemReportRoot = mountSection(document, IDS.problemReportRoot, PROBLEM_REPORT_HTML);
   wireProblemReport(problemReportRoot, {
     serverBase: SERVER_BASE,
     clientSecret: CLIENT_SECRET,

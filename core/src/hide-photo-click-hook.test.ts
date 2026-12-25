@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe("installHidePhotoClick", () => {
-  it("hides the clicked photo's message and swallows the click before Sniffies' handler", () => {
+  it("hides the clicked photo's message and swallows the click before the Sniffies handler", () => {
     const { hideOne, label } = setup();
     const sniffiesHandler = vi.fn();
     document.querySelector(".message-tooltip")!.addEventListener("click", sniffiesHandler);

@@ -9,7 +9,7 @@ export interface ProfileBorderHookResult {
 /**
  * Installs a capturing document click listener that opens a profile marker's
  * page directly when it falls outside the viewer's boundary radius
- * (dataset.withinRadius === "false"), bypassing Sniffies' own paywall-gated
+ * (dataset.withinRadius === "false"), bypassing Sniffies paywall-gated
  * click handling. Uses stopImmediatePropagation so other capture-phase click
  * listeners on document (e.g. favorites marker handling) don't also fire for
  * the same click.

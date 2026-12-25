@@ -36,7 +36,7 @@ test("the map request leaves without the stats the extension owns", async ({ con
   await expectRequestStripped(page, posted);
 });
 
-test("Sniffies' saved filters load with those stats off", async ({ context }) => {
+test("Sniffies saved filters load with those stats off", async ({ context }) => {
   await mockSniffiesApi(context);
   const page = await load(context, OWNED_FILTERS);
   await expectSavedFiltersLoadedDisabled(page);

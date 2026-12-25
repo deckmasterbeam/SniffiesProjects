@@ -27,7 +27,7 @@ const MENU_BUTTONS = [
   },
 ] as const;
 
-/** Clones one of the menu's own buttons, so it picks up Sniffies' styling. */
+/** Clones one of the menu's own buttons, so it picks up the Sniffies styling. */
 const buildButton = (
   template: HTMLButtonElement,
   { testId, label, icon }: (typeof MENU_BUTTONS)[number],
@@ -35,7 +35,7 @@ const buildButton = (
   const btn = template.cloneNode(true) as HTMLButtonElement;
   btn.removeAttribute(REPORT_INJECTED_ATTR);
   btn.removeAttribute("title");
-  // The same test id as Sniffies' own button, so installHidePhotoClick takes the click over.
+  // The same test id as the Sniffies button, so installHidePhotoClick takes the click over.
   btn.setAttribute("data-testid", testId);
   btn.setAttribute(INJECTED_ATTR, "");
   const span = btn.querySelector("span") ?? btn;
@@ -56,7 +56,7 @@ const mountButtons = (menu: Element): void => {
     return;
   }
   for (const spec of MENU_BUTTONS) {
-    // Paid accounts already have Sniffies' own button.
+    // Paid accounts already have the Sniffies button.
     if (!menu.querySelector(spec.selector)) {
       menu.append(buildButton(template, spec));
       log("added", spec.label);

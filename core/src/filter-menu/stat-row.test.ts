@@ -28,7 +28,7 @@ describe("installProfileFiltersMenu", () => {
     const nativeLine = (key: string): Element =>
       document.querySelector(`label[for="${key}"]`)!.closest("ui-menu-item-group")!;
 
-    it("always replaces Sniffies' row with ours, showing Select until something is picked", () => {
+    it("always replaces Sniffies row with ours, showing Select until something is picked", () => {
       install(filters());
       expect(nativeLine("stats.endowment").classList.contains("snp-native-hidden")).toBe(true);
       expect(nativeLine("sexuality.spectrum").classList.contains("snp-native-hidden")).toBe(true);
@@ -49,7 +49,7 @@ describe("installProfileFiltersMenu", () => {
       expect(statValue("endowment")).toBe(`1" - 3.5", cut, ${STRINGS.filterMenu.noneListed}`);
     });
 
-    it("forces the native row off so Sniffies' own check never sees the stat", () => {
+    it("forces the native row off so Sniffies check never sees the stat", () => {
       install(filters());
       const native = document.querySelector<HTMLElement>('label[for="sexuality.spectrum"]')!;
       native.classList.add("active");
@@ -63,7 +63,7 @@ describe("installProfileFiltersMenu", () => {
       );
     });
 
-    describe("Sniffies' own Cruiser Stats switch, which it turns off once its stats are", () => {
+    describe("Sniffies Cruiser Stats switch, which it turns off once its stats are", () => {
       const withMaster = (): HTMLInputElement => {
         // Sniffies has already switched Cruiser Stats off: its stats are all off.
         document.querySelector(".smart-options-container")!.classList.remove("active");
@@ -120,7 +120,7 @@ describe("installProfileFiltersMenu", () => {
     });
 
     describe("pick sheet", () => {
-      it("is a wheel with a '-' on top and the options below, like Sniffies' own", () => {
+      it("is a wheel with a '-' on top and the options below, like Sniffies", () => {
         install(filters());
         openSheet("sexuality");
         expect(wheelLabels("multi")).toEqual([

@@ -1,9 +1,9 @@
 import type { PremiumFeaturesFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
-import { IDS, renderCss } from "@core/ids.js";
+import { IDS } from "@core/ids.js";
 import RAW_CSS from "@core/premium-features.css";
 import RAW_PREMIUM_FEATURES_HTML from "@core/premium-features.html";
-import { render } from "@core/render.js";
+import { render, renderCss } from "@core/render.js";
 import { hasCapturedCoords, type GeoOverride, type ProfileBorderOpen } from "@core/settings.js";
 import { STRINGS } from "@core/strings.js";
 import SWITCH_CSS from "@core/switch.css";

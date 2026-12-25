@@ -106,7 +106,7 @@ describe("statTakeover", () => {
       spy.mockRestore();
     });
 
-    it("stays quiet with a filters object, with or without Sniffies' own stats in it", async () => {
+    it("stays quiet with a filters object, with or without Sniffies stats in it", async () => {
       const spy = vi.spyOn(console, "warn").mockImplementation(() => {});
       const rewrite = await freshRewrite(true);
       rewrite(JSON.stringify({ filters: { BASIC_FILTERS: {} } }));
@@ -175,7 +175,7 @@ describe("statTakeover", () => {
         "stats.endowment": { min: 20, max: 30, cut: "cut" },
       }),
     );
-    // Sniffies' endowment is in cm; ours is in inches.
+    // Sniffies endowment is in cm; ours is in inches.
     expect(loadNativePicks()).toEqual({
       position: ["top"],
       endowment: { min: 20, max: 30, cut: "cut" },
@@ -213,7 +213,7 @@ describe("statTakeover", () => {
     const enabled = (payload: ReturnType<typeof saved>) =>
       payload.user.private.options.filters.USERS[0]!.enabledValues;
 
-    it("loads our stats as off and keeps Sniffies' own, remembering the ones that were on", () => {
+    it("loads our stats as off and keeps Sniffies, remembering the ones that were on", () => {
       const { takeover } = setup();
       const out = takeover.disableSavedStats(saved()) as ReturnType<typeof saved>;
       expect(enabled(out)).toEqual({

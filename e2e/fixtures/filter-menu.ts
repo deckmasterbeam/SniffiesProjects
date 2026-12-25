@@ -72,7 +72,7 @@ export const FILTER_MENU_HTML = `
 export const OPTIONS_PATH = "/api/visitor/current/options";
 
 /**
- * Adds the menu to every page load. Like Sniffies' own, its Cruising Now switch is a disabled
+ * Adds the menu to every page load. Like the "Cruising Now" switch, the menu row is a disabled
  * checkbox for show: clicking the row is what toggles it and saves the filter.
  */
 export const addFilterMenu = (page: Page, { cruisingNow = false } = {}): Promise<unknown> =>
@@ -111,7 +111,7 @@ export const seedLocalStorageOnce = (page: Page, data: Record<string, string>): 
 export const wheelItems = (page: Page, wheel: string): Locator =>
   page.locator(`.snp-wheel[data-wheel="${wheel}"] .snp-wheel-item`);
 
-/** The id (or tag, for Sniffies' own elements) of the element next to one of ours. */
+/** The id (or tag, for the Sniffies elements) of the element next to one of ours. */
 export const neighbour = (
   page: Page,
   id: string,

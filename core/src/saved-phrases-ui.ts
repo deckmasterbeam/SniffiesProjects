@@ -1,10 +1,10 @@
 import type { SavedPhrasesFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
-import { IDS, renderCss } from "@core/ids.js";
+import { IDS } from "@core/ids.js";
 import RAW_SAVED_PHRASES_HTML from "@core/saved-phrases.html";
 // Same look as the Expanded Filters section, whose stylesheet covers both.
 import RAW_CSS from "@core/profile-filters.css";
-import { render } from "@core/render.js";
+import { render, renderCss } from "@core/render.js";
 import SWITCH_CSS from "@core/switch.css";
 
 const SAVED_PHRASES_HTML = render(RAW_SAVED_PHRASES_HTML);

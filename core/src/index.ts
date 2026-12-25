@@ -10,7 +10,7 @@ export type { CitySearchResult } from "@core/city-search-hook.js";
 export { installCitySearchStatusUI } from "@core/city-search-status-hook.js";
 export type { CitySearchStatusHandle } from "@core/city-search-status-hook.js";
 export type * from "@core/contracts.js";
-export { qs } from "@core/dom.js";
+export { injectStyles, mountSection, qs } from "@core/dom.js";
 export { installProfileFiltersMenu } from "@core/filter-menu/menu.js";
 export { installGeoHook } from "@core/geo-hook.js";
 export type { GeoHookResult } from "@core/geo-hook.js";
@@ -42,10 +42,9 @@ export type { LocationOverrideController } from "@core/location-override-control
 export { logInit } from "@core/log-init.js";
 export { createLogger } from "@core/log.js";
 export type { Logger } from "@core/log.js";
-export { mountFab } from "@core/mount-fab.js";
 export { watchOwnIdInDom } from "@core/own-id-dom.js";
 export { installOwnIdHook } from "@core/own-id-hook.js";
-export { PANEL_CSS } from "@core/panel-ui.js";
+export { PANEL_CSS, mountPanel, togglePanel } from "@core/panel-ui.js";
 export { installPlusHook, isPlusMembership } from "@core/plus-hook.js";
 export {
   PREMIUM_FEATURES_CSS,

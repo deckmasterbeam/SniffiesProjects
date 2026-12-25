@@ -3,7 +3,7 @@ import { rangeLabel, type RangeOptions } from "@core/profile-filter/range.js";
 import { CM_PER_INCH } from "@core/sniffies-api.js";
 import { STRINGS } from "@core/strings.js";
 
-// Sniffies' server applies these, so it never sends profiles that don't list the stat. While a
+// Sniffies server applies these, so it never sends profiles that don't list the stat. While a
 // stat's "include unlisted" switch is on, we strip it from the outgoing request and match it here.
 
 export const STAT_IDS = ["age", "position", "bodyType", "sexuality", "endowment"] as const;

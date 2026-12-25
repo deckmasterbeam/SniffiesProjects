@@ -37,7 +37,7 @@ describe("installProfileFiltersMenu", () => {
       expect(row("weight").classList.contains("snp-native-hidden")).toBe(false);
     });
 
-    it("stay usable while Sniffies' Cruiser Stats switch is off", () => {
+    it("stay usable while the Sniffies Cruiser Stats switch is off", () => {
       document.querySelector(".smart-options-container")!.classList.remove("active");
       install(filters({ weight: range({ min: 68, max: 79 }) }));
       const line = row("height").querySelector(".list-item")!;
@@ -133,7 +133,7 @@ describe("installProfileFiltersMenu", () => {
       expect(picked("max")).toBe("-");
     });
 
-    it("offers Sniffies' ranges: height in 1in steps, weight in 5lb steps", () => {
+    it("offers Sniffies ranges: height in 1in steps, weight in 5lb steps", () => {
       install(filters());
       openSheet("height");
       const heights = wheelLabels("min");
@@ -171,7 +171,7 @@ describe("installProfileFiltersMenu", () => {
       expect(wheelLabels("min").at(-1)).toBe("180kg +");
     });
 
-    it("Done stores the range in Sniffies' units, switches the filter on and closes", () => {
+    it("Done stores the range in Sniffies units, switches the filter on and closes", () => {
       install(filters());
       openSheet("height");
       pick("min", `5'10"`);
@@ -305,14 +305,14 @@ describe("installProfileFiltersMenu", () => {
       expect(document.getElementById("snp-range-flyout")).toBeNull();
     });
 
-    it("doesn't let clicks in the sheet reach Sniffies' close-on-outside-click handler", () => {
+    it("doesn't let clicks in the sheet reach the Sniffies close-on-outside-click handler", () => {
       install(filters());
       const outside = vi.fn();
       document.addEventListener("click", outside);
       openSheet("height");
       pick("min", `5'10"`);
       document.removeEventListener("click", outside);
-      // Only the click that opened the sheet (inside Sniffies' menu) got through.
+      // Only the click that opened the sheet (inside the Sniffies menu) got through.
       expect(outside).toHaveBeenCalledOnce();
     });
   });

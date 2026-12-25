@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 type WithLimit = { maxSelections?: number };
 
-// How Sniffies' bundle reads the cap when it builds a stat's picker.
+// How the Sniffies bundle reads the cap when it builds a stat's picker.
 const sniffiesReadsCap = (option: object): number => {
   const e = option as WithLimit;
   return e.maxSelections ? e.maxSelections : 3;
@@ -39,7 +39,7 @@ describe("installSelectionLimitOverride", () => {
 
   it("answers nothing for any other object", () => {
     installSelectionLimitOverride(() => true);
-    // Sniffies' profile editor reads maxSelections off mappings shaped like this one, where a
+    // The Sniffies profile editor reads maxSelections off mappings shaped like this one, where a
     // missing value means "single choice" — that must stay missing.
     const profileMapping = { options: [], defaultValue: "bi", unsetValue: null };
     for (const other of [{}, [], profileMapping, { name: "x", key: "y" }, { key: "stats.body" }]) {

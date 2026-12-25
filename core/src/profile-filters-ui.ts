@@ -1,9 +1,9 @@
 import type { ProfileFiltersFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
-import { IDS, renderCss } from "@core/ids.js";
+import { IDS } from "@core/ids.js";
 import RAW_CSS from "@core/profile-filters.css";
 import RAW_PROFILE_FILTERS_HTML from "@core/profile-filters.html";
-import { render } from "@core/render.js";
+import { render, renderCss } from "@core/render.js";
 import SWITCH_CSS from "@core/switch.css";
 
 const PROFILE_FILTERS_HTML = render(RAW_PROFILE_FILTERS_HTML);

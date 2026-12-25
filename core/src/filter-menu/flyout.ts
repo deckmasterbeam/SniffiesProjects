@@ -291,7 +291,7 @@ export const openMultiFlyout = (
     const node = document.createElement("div");
     node.className = "snp-wheel-item";
     node.setAttribute("role", "option");
-    // The check mark is drawn by CSS, as Sniffies' own wheel does, in a box at the item's left.
+    // The check mark is drawn by CSS, as the Sniffies wheel does, in a box at the item's left.
     const check = document.createElement("span");
     check.className = "snp-wheel-check";
     check.setAttribute("aria-hidden", "true");

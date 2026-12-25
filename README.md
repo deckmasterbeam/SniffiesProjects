@@ -1,4 +1,4 @@
-# Sniffies Tools
+# Sniffies Project
 
 A monorepo of tools to recreate and expand functionality for [sniffies.com](https://sniffies.com)
 
@@ -10,7 +10,7 @@ These features recreate or bypass premium Sniffies functionality. In the extensi
 
 #### Location spoofing
 
-Override the GPS coordinates Sniffies sees, letting you browse any location on the map. This works by intercepting Sniffies' "Travel Here" location search, extracting the coordinates from the response, and injecting them into the browser's geolocation API. Because of this implementation, the project can only see location searches, not map drags within "Travel Here".
+Override the GPS coordinates Sniffies sees, letting you browse any location on the map. This works by intercepting the Sniffies "Travel Here" location search, extracting the coordinates from the response, and injecting them into the browser's geolocation API. Because of this implementation, the project can only see location searches, not map drags within "Travel Here".
 
 #### Opening profiles outside geofence
 
@@ -34,7 +34,7 @@ Flag a profile as a suspected bot from its profile screen; confirmed reports get
 
 ### Profile filters
 
-Extra filters in the Sniffies' filter menu, and no cap on how many options you can pick in some of Sniffies' existing filters.
+Extra filters in the Sniffies filter menu, and no cap on how many options you can pick in some of Sniffies existing filters.
 
 #### Profile filter support
 
@@ -49,7 +49,7 @@ Extra filters in the Sniffies' filter menu, and no cap on how many options you c
 | Body Type    | Choose any number of options                                               | Yes              | Yes        | Yes         |
 | Position     | Choose any number of options                                               | Yes              | Yes        | Yes         |
 
-Gender, Height, Weight, Online After (and Blocked bots) work by filtering Sniffies' network responses as the page loads, which a bookmarklet is too late for. Changing them needs a page reload to take effect.
+Gender, Height, Weight, Online After (and Blocked bots) work by filtering Sniffies network responses as the page loads, which a bookmarklet is too late for. Changing them needs a page reload to take effect.
 
 ## Packages
 
@@ -85,7 +85,7 @@ Location spoofing packaged as a userscript for the [Userscripts](https://apps.ap
 
 ### `bookmarklet/` — iOS Safari Bookmarklet
 
-Reduced-feature version for iOS Safari with no app required. A bookmarklet can't hook the page's init behavior, so it supports opening profiles outside your boundary, hiding sent photos, and the raised selection caps on Sniffies' own stat filters, but not location spoofing, bot filtering, or the Gender / Height / Weight / Online After filters — use the userscript for those.
+Reduced-feature version for iOS Safari with no app required. A bookmarklet can't hook the page's init behavior, so it supports opening profiles outside your boundary, hiding sent photos, and the raised selection caps on the Sniffies native filters, but not location spoofing, bot filtering, or the Gender / Height / Weight / Online After filters — use the userscript for those.
 
 **Install:** Create a Safari bookmark and replace its URL with the bookmarklet code from `bookmarklet/README.md`.
 

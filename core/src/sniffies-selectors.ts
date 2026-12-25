@@ -24,7 +24,7 @@ export const SNIFFIES_SELECTORS = {
   CONNECTED_NOW_FILTER_LABEL_SELECTOR: 'label[for="CONNECTED_NOW"]',
   /** "Endowment" line under Cruiser Stats in the stats menu. Height and Weight lines mount after it. */
   ENDOWMENT_FILTER_LABEL_SELECTOR: 'label[for="stats.endowment"]',
-  /** Sniffies' own "Hide Photo" tooltip button on a sent chat photo (paywalled for free users). */
+  /** Sniffies "Hide Photo" tooltip button on a sent chat photo (paywalled for free users). */
   HIDE_PHOTO_BUTTON_SELECTOR: '[aria-label="Hide Photo"]',
   /** A photo message in a chat. Holds the photo container, whose id is `message-<message _id>`. */
   PHOTO_MESSAGE_SELECTOR: "chat-photo-message",
@@ -34,9 +34,9 @@ export const SNIFFIES_SELECTORS = {
   UNHIDE_ALL_PHOTOS_BUTTON_SELECTOR: '[data-testid="unhideAllPhotosButton"]',
   /** One chat message row; Sniffies adds `.read` and a `.read-marker` child to the last seen one. */
   CHAT_MESSAGE_CONTAINER_SELECTOR: ".chat-message-container",
-  /** Sniffies' own "Seen" marker inside a chat message row (paid accounts only). */
+  /** Sniffies "Seen" marker inside a chat message row (paid accounts only). */
   READ_MARKER_SELECTOR: ".read-marker",
-  /** Sniffies' "Have they seen it? Upgrade to find out" row in a chat (free accounts only). */
+  /** Sniffies "Have they seen it? Upgrade to find out" row in a chat (free accounts only). */
   READ_RECEIPT_PROMPT_SELECTOR: ".read-receipt-warn",
   /** The account's own marker on the map; its element id is the user id. */
   OWN_MARKER_SELECTOR: '[data-testid="cv-marker-container"][id]',

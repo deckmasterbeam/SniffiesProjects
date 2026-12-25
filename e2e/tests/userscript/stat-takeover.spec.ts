@@ -40,7 +40,7 @@ test("the map request leaves without the stats the userscript owns", async ({ pa
   await expectRequestStripped(page, posted);
 });
 
-test("Sniffies' saved filters load with those stats off", async ({ page, context }) => {
+test("Sniffies saved filters load with those stats off", async ({ page, context }) => {
   await mockSniffiesApi(context);
   await load(page, OWNED_FILTERS);
   await expectSavedFiltersLoadedDisabled(page);

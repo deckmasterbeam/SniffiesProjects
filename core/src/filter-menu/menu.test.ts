@@ -21,7 +21,7 @@ describe("installProfileFiltersMenu", () => {
   const { install, uninstall, onChange } = useMenu();
 
   describe("placement", () => {
-    it("mounts Gender after Profile Type without touching Sniffies' own row", () => {
+    it("mounts Gender after Profile Type without touching the Sniffies row", () => {
       install(filters());
       const rows = [...document.querySelectorAll("filter-type-component")];
       expect(rows.map((r) => r.querySelector("p")?.textContent)).toEqual([

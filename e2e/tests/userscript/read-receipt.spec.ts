@@ -52,7 +52,7 @@ test("marks the newest message they have read as Seen", async ({ page }) => {
   await expect(page.locator("[data-sniffies-read-marker]")).toHaveCount(1);
 });
 
-test("hides Sniffies' upgrade prompt so it can't cover the marker", async ({ page }) => {
+test("hides Sniffies upgrade prompt so it can't cover the marker", async ({ page }) => {
   await load(page);
   await expect(page.locator("#upgrade")).toHaveCSS("visibility", "hidden");
 });

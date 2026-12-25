@@ -27,9 +27,9 @@ real `sniffies.com` origin (so the extension's content scripts inject exactly as
 live site), but no request ever leaves the machine. Server endpoints (`report`, `favorites`, etc.)
 are stubbed the same way via [`fixtures/server-mocks.ts`](fixtures/server-mocks.ts).
 
-**Sniffies' own API** is faked with [`fixtures/sniffies-api.ts`](fixtures/sniffies-api.ts)
+**Sniffies API** is faked with [`fixtures/sniffies-api.ts`](fixtures/sniffies-api.ts)
 (`mockApi` answers API paths by path only, on any of the hosts Sniffies has used, and records what
-the page sent; `sendXhr` makes a request the way Sniffies' code does). Specs that need the data
+the page sent; `sendXhr` makes a request the way Sniffies code does). Specs that need the data
 build on it: [`fixtures/bot-block.ts`](fixtures/bot-block.ts) (map init, chat init, a chat thread and
 the live WebSocket) and [`fixtures/stat-takeover.ts`](fixtures/stat-takeover.ts) (the filter
 menu's stats). Two things to know: route a WebSocket (`page.routeWebSocket`) _before_ the page
@@ -162,7 +162,7 @@ session cookies, never commit it). No password is ever typed by test code.
 yarn test:canary
 ```
 
-Run this manually — before a release, or when a feature that depends on Sniffies' DOM/network shape
+Run this manually — before a release, or when a feature that depends on Sniffies DOM/network shape
 (profile injection, bot blocking, profile-border redirect) mysteriously stops working — not on
 every push.
 

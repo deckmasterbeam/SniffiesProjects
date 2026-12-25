@@ -45,7 +45,7 @@ describe("installOwnIdHook", () => {
     expect(onUserId).not.toHaveBeenCalled();
   });
 
-  it("reads userIdFrom from an XHR request body, as Sniffies' own app sends it", () => {
+  it("reads userIdFrom from an XHR request body, as the Sniffies app sends it", () => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/api/messages/photo-visibility`);
     try {

@@ -2,8 +2,8 @@ import RAW_CSS from "@core/bot-block.css";
 import RAW_BOT_BLOCK_HTML from "@core/bot-block.html";
 import type { BotBlockFormContract } from "@core/contracts.js";
 import { qs } from "@core/dom.js";
-import { IDS, renderCss } from "@core/ids.js";
-import { render } from "@core/render.js";
+import { IDS } from "@core/ids.js";
+import { render, renderCss } from "@core/render.js";
 import { STRINGS } from "@core/strings.js";
 import SWITCH_CSS from "@core/switch.css";
 
